@@ -36,70 +36,10 @@ class ESGPipeline:
         return self.fact_db[company_name][topic]
 
     # ==========================================
-    # 實驗組 1: Baseline [Zero-shot]
-    # ==========================================
-    def run_zero_shot(self, company_name: str, topic: str, metric_code: str, source_file: str) -> dict:
-        print(f"\n [執行 Baseline: Zero-shot] {company_name} - {metric_code} ({topic})")
-        facts = self._get_facts(company_name, topic)
-        
-        final_text = self.generator.generate_final_report(
-            company_name=company_name, 
-            topic=topic, 
-            fact_data=facts, 
-            metric_code=metric_code,
-            is_zero_shot=True 
-        )
-        
-        return {
-            "method": "Zero-shot",
-            "company": company_name,
-            "topic": topic,
-            "metric_code": metric_code,
-            "source_file": source_file,
-            "ground_truth_facts": facts,
-            "shadow_query": None,
-            "retrieved_style_source": None,
-            "retrieved_style_text": None,
-            "generated_text": final_text
-        }
-
-    # ==========================================
-    # 實驗組 2: Baseline [Naive RAG]
-    # ==========================================
-    def run_naive_rag(self, company_name: str, topic: str, metric_code: str, source_file: str) -> dict:
-        print(f"\n [執行 Baseline: Naive RAG] {company_name} - {metric_code} ({topic})")
-        facts = self._get_facts(company_name, topic)
-        
-        raw_fact_string = json.dumps(facts, ensure_ascii=False)
-        best_style = self.retriever.retrieve_best_style(shadow_query=raw_fact_string, topic=topic)
-        
-        # 💡 修復 Bug 2：拿掉多餘的 source_file=source_file 傳遞
-        final_text = self.generator.generate_final_report(
-            company_name=company_name, 
-            topic=topic, 
-            fact_data=facts, 
-            style_template=best_style.get("normalized_text", ""),
-            metric_code=metric_code
-        )
-        
-        return {
-            "method": "Naive RAG",
-            "company": company_name,
-            "topic": topic,
-            "metric_code": metric_code,
-            "source_file": source_file,
-            "ground_truth_facts": facts,
-            "shadow_query": raw_fact_string,
-            "retrieved_style_source": best_style.get("source_company"),
-            "retrieved_style_text": best_style.get("normalized_text"),
-            "generated_text": final_text
-        }
-
-    # ==========================================
-    # 實驗組 3: Proposed [Modular RAG with Shadow Query]
+    # Proposed: Modular RAG with Shadow Query
     # ==========================================
     def run_proposed(self, company_name: str, topic: str, metric_code: str, source_file: str) -> dict:
-        print(f"\n [執行 Proposed: Modular RAG] {company_name} - {metric_code} ({topic})")
+        print(f"\n [執行 Modular RAG] {company_name} - {metric_code} ({topic})")
         facts = self._get_facts(company_name, topic)
         
         shadow_query = self.shadow_agent.generate_shadow_query(company_name, topic)

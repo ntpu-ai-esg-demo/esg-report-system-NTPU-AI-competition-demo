@@ -53,91 +53,56 @@ class GenerationAgent:
         return guidance.get(metric_code, "請根據該主題的常規要求，篩選最相關的數據進行揭露。")
 
 
-    def generate_final_report(self, company_name: str, topic: str, fact_data: dict, metric_code: str = "Unknown", style_template: str = None, is_zero_shot: bool = False) -> str:
+    def generate_final_report(self, company_name: str, topic: str, fact_data: dict, metric_code: str = "Unknown", style_template: str = None) -> str:
             """
-            組裝 Prompt，根據是否為 Zero-shot 動態切換提示詞，並呼叫 Claude 生成。
+            組裝 Prompt 並呼叫 Claude 生成報告段落（Proposed Modular RAG）。
             """
             facts_str = json.dumps(fact_data, ensure_ascii=False, indent=2)
             metric_guidance = self._get_sasb_guidance(metric_code)
-            
+
             sasb_constraint = ""
             if metric_code in self.sasb_rules:
                 checkpoints = [cp["name"] for cp in self.sasb_rules[metric_code].get("checkpoints", [])]
                 sasb_constraint = f"\n【SASB 合規要求】: 請確保內容涵蓋以下資訊 (若事實資料有提供): {', '.join(checkpoints)}"
 
-            # ==========================================
-            # 依照實驗組別切換 Prompt
-            # ==========================================
-            if is_zero_shot:
-                system_prompt = """
-                你是一位專業、嚴謹的 ESG 永續報告撰寫顧問。
-                
-                【總體寫作原則】：
-                1. 嚴格遵循指標任務：依照【要生成的SASB指標】指示，從數據包中「僅篩選」對應數據。
-                2. 事實絕對忠實：只能使用「事實資料」中提供的數值與事實，嚴禁捏造、推算、補齊未提供資訊。
-                3. 專業語氣：請以專業、客觀、流暢的永續顧問語氣撰寫。
-                4. 長度控制：輸出段落約250至350字。
-                5. 語言要求：一律使用繁體中文。
-                6. 最終輸出必須是「可直接放入企業永續報告的正式段落」，不得出現提示語、說明語。
-                7. 嚴禁在輸出中提及指標代碼、SASB、資料包、JSON、佔位符、揭露要求、本題專屬任務、合規要求、本段落、本文等字樣。
-                8. 若資料缺漏，請以自然方式省略該資訊，不得解釋「資料未提供」「後續補充」「僅就…揭露」等。
-                """
-                
-                user_prompt = f"""
-                【公司】：{company_name}
-                【主題】：{topic}
-                
-                【撰寫聚焦】：
-                {metric_guidance}
-                {sasb_constraint}
+            system_prompt = """
+            你是一位專業、嚴謹的 ESG 永續報告撰寫顧問。
 
-                【事實資料】：
-                {facts_str}
+            【總體寫作原則】：
+            1. 依照【要生成的SASB指標】的指示，從大包數據中「僅篩選」對應的數據來寫。
+            2. 事實絕對忠實：你只能使用「真實數據包」中提供的數值與事實，嚴禁捏造、推算、補齊未提供的資訊。
+            3. 風格參考與融合：以下有提供特定公司的風格範本，請模仿其正式語氣與句型。
+            4. 長度控制：輸出段落約250至350字。
+            5. 語言要求：請一律使用繁體中文。
+            6. 最終輸出必須是「可直接放入企業永續報告的正式段落」，不得出現任何提示語、說明語或方法論語句。
+            7. 嚴禁在輸出中提及指標代碼、SASB、資料包、JSON、佔位符、揭露要求、本題專屬任務、合規要求、本段落、本文等字樣。
+            8. 若資料缺漏，請以自然方式省略該資訊，不得解釋「資料未提供」「後續補充」「僅就…揭露」等。
 
-                請輸出約250至350字的最終 ESG 報告段落：
-                """
-                
-            else:
-                system_prompt = """
-                你是一位專業、嚴謹的 ESG 永續報告撰寫顧問。
-                
-                【總體寫作原則】：
-                1. 依照【要生成的SASB指標】的指示，從大包數據中「僅篩選」對應的數據來寫。
-                2. 事實絕對忠實：你只能使用「真實數據包」中提供的數值與事實，嚴禁捏造、推算、補齊未提供的資訊。
-                3. 風格參考與融合：以下有提供特定公司的風格範本，請模仿其正式語氣與句型。
-                4. 長度控制：輸出段落約250至350字。
-                5. 語言要求：請一律使用繁體中文。
-                6. 最終輸出必須是「可直接放入企業永續報告的正式段落」，不得出現任何提示語、說明語或方法論語句。
-                7. 嚴禁在輸出中提及指標代碼、SASB、資料包、JSON、佔位符、揭露要求、本題專屬任務、合規要求、本段落、本文等字樣。
-                8. 若資料缺漏，請以自然方式省略該資訊，不得解釋「資料未提供」「後續補充」「僅就…揭露」等。
+            【風格參考與落地規則】：
+            1. 最終輸出應明顯呈現其句型節奏、專業措辭與敘事方式與揭露順序，使段落看起來像來自同類企業永續報告，而非一般性摘要。
+            2. 若範本中有 [佔位符] 且事實資料有對應資訊，請精準填入。
+            3. 若數據包有 SASB 要求的關鍵資訊但範本中沒有佔位符，請依照參考範本語氣自然補入。
+            4. 若 Context 與 Reference 發生衝突，保留 Reference 的寫法風格，但事實內容以 Context 為準，風格範本不僅作為語氣參考，也應作為段落組織方式與揭露順序的參考。
+            """
 
+            user_prompt = f"""
+            【公司】：{company_name}
+            【主題】：{topic}
 
-                【風格參考與落地規則】：
-                1. 最終輸出應明顯呈現其句型節奏、專業措辭與敘事方式與揭露順序，使段落看起來像來自同類企業永續報告，而非一般性摘要。
-                2. 若範本中有 [佔位符] 且事實資料有對應資訊，請精準填入。
-                3. 若數據包有 SASB 要求的關鍵資訊但範本中沒有佔位符，請依照參考範本語氣自然補入。
-                4. 若 Context 與 Reference 發生衝突，保留 Reference 的寫法風格，但事實內容以 Context 為準，風格範本不僅作為語氣參考，也應作為段落組織方式與揭露順序的參考。
+            【撰寫聚焦】：
+            {metric_guidance}
+            {sasb_constraint}
 
-                """
-                
-                user_prompt = f"""
-                【公司】：{company_name}
-                【主題】：{topic}
-                
-                【撰寫聚焦】：
-                {metric_guidance}
-                {sasb_constraint}
+            【事實資料】：
+            {facts_str}
 
-                【事實資料】：
-                {facts_str}
+            【風格參考】：
+            {style_template}
 
-                【風格參考】：
-                {style_template}
+            請依據風格參考，輸出約250至350字的最終 ESG 報告段落：
+            """
 
-                請依據風格參考，輸出約250至350字的最終 ESG 報告段落：
-                """
-
-            print(f" 正在使用 Claude 生成 {company_name} 的最終報告 (Metric: {metric_code}, Zero-shot: {is_zero_shot})...")
+            print(f" 正在使用 Claude 生成 {company_name} 的最終報告 (Metric: {metric_code})...")
             
             # 呼叫 Anthropic Claude API (注意參數結構與 OpenAI 不同)
             try:
