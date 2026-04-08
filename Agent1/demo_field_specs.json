@@ -1,0 +1,122 @@
+{
+  "_comment": "Demo 範圍：半導體業 × IFRS TC-SC 三大主題（E1溫室氣體排放、E2製造之能源管理、E3水管理）",
+  "records": [
+    {
+      "company_id": "semiconductor",
+      "indicator": "E1",
+      "indicator_name": "溫室氣體排放",
+      "sasb_code": "TC-SC-110a.1",
+      "stage2": {
+        "layer1": {
+          "_field_specs": [
+            {
+              "key": "scope1",
+              "desc": "範疇一直接溫室氣體排放量（不含 PFCs）",
+              "unit": "公噸 CO2 當量（tCO2e）"
+            },
+            {
+              "key": "pfcs",
+              "desc": "全氟化合物（PFCs）溫室氣體排放量",
+              "unit": "公噸 CO2 當量（tCO2e）"
+            }
+          ]
+        },
+        "layer2": {
+          "_field_specs": [
+            {
+              "key": "has_ghg_reduction_target",
+              "question": "是否已設定溫室氣體減量目標（含目標年與基準年）？"
+            },
+            {
+              "key": "has_third_party_assurance",
+              "question": "GHG 排放數據是否經第三方獨立查驗保證？"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "company_id": "semiconductor",
+      "indicator": "E2",
+      "indicator_name": "製造之能源管理",
+      "sasb_code": "TC-SC-130a.1",
+      "stage2": {
+        "layer1": {
+          "_field_specs": [
+            {
+              "key": "total_energy",
+              "desc": "總能源消耗量",
+              "unit": "十億焦耳（GJ）"
+            },
+            {
+              "key": "grid_electricity_percentage",
+              "desc": "電網電力占總能源消耗之百分比",
+              "unit": "%"
+            },
+            {
+              "key": "renewable_percentage",
+              "desc": "再生能源占總能源消耗之百分比",
+              "unit": "%"
+            }
+          ]
+        },
+        "layer2": {
+          "_field_specs": [
+            {
+              "key": "has_renewable_energy_target",
+              "question": "是否已設定再生能源使用目標（如 RE100 承諾）？"
+            },
+            {
+              "key": "has_energy_management_system",
+              "question": "是否建立能源管理系統（如 ISO 50001 認證）？"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "company_id": "semiconductor",
+      "indicator": "E3",
+      "indicator_name": "水管理",
+      "sasb_code": "TC-SC-140a.1",
+      "stage2": {
+        "layer1": {
+          "_field_specs": [
+            {
+              "key": "total_withdrawn",
+              "desc": "總取水量",
+              "unit": "千立方公尺（1,000 m³）"
+            },
+            {
+              "key": "withdrawn_stress_percentage",
+              "desc": "位於基線水壓力高或極高區域之取水量百分比",
+              "unit": "%"
+            },
+            {
+              "key": "total_consumed",
+              "desc": "總耗水量",
+              "unit": "千立方公尺（1,000 m³）"
+            },
+            {
+              "key": "consumed_stress_percentage",
+              "desc": "位於基線水壓力高或極高區域之耗水量百分比",
+              "unit": "%"
+            }
+          ]
+        },
+        "layer2": {
+          "_field_specs": [
+            {
+              "key": "has_water_risk_assessment",
+              "question": "是否進行廠區水資源風險評估（如使用 WRI Aqueduct 工具）？"
+            },
+            {
+              "key": "has_water_reduction_target",
+              "question": "是否設定節水目標（含具體數值或年份）？"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

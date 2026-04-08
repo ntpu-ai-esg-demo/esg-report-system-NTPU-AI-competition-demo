@@ -29,22 +29,24 @@ import pymupdf as fitz
 from openai import OpenAI
 
 # ── 設定區 ────────────────────────────────────────────────────────
-PDF_DIR       = r"C:\Users\chenb\Desktop\碩士論文-final\experiment\esg_report_pdf"
-STAGE1_DIR    = r"C:\Users\chenb\Desktop\碩士論文-final\experiment\stage1_results"
-OUTPUT_DIR    = r"C:\Users\chenb\Desktop\碩士論文-final\experiment\stage2_results"
+_HERE         = os.path.dirname(os.path.abspath(__file__))
+PDF_DIR       = os.path.join(_HERE, "esg_report_pdf")
+STAGE1_DIR    = os.path.join(_HERE, "stage1_results")
+OUTPUT_DIR    = os.path.join(_HERE, "stage2_results")
 CKPT_DIR      = os.path.join(OUTPUT_DIR, "checkpoint")
-GT_SKELETON   = r"C:\Users\chenb\Desktop\碩士論文-final\experiment\gt_skeleton.json"
+FIELD_SPECS   = os.path.join(_HERE, "demo_field_specs.json")
 
 MAX_CHAR_PAGE = 3000    # Stage 2 給更多字元（指標頁面數量少，可放寬）
 SLEEP_BETWEEN = 0.5     # 每次 API 呼叫後等待
 PAGE_WINDOW   = 2       # Stage 1 找到的頁面前後各擴展 N 頁（避免頁面定位稍有偏差）
 MAX_PAGES     = 20      # 每次 LLM 呼叫最多傳入的頁數上限（取分布最集中的區段）
 
-API_KEY           = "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"
-GOOGLE_API_KEY    = "GOOGLE_API_KEY"
-ANTHROPIC_API_KEY = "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"
-OPENROUTER_API_KEY= "OPENROUTER_API_KEY"
-OLLAMA_BASE_URL   = "http://localhost:11434/v1"  # SSH Tunnel 後本機端口
+# API Key：從環境變數讀取（請在 .env 或系統環境中設定）
+API_KEY           = os.getenv("OPENAI_API_KEY", "")
+GOOGLE_API_KEY    = os.getenv("GOOGLE_API_KEY", "")
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
+OLLAMA_BASE_URL   = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1")
 
 COMPANY_FILE_KEYWORDS = {
     "TSMC":    "台積電", "UMC":     "聯電",
@@ -116,13 +118,27 @@ def find_pdf(company_id: str) -> str:
 
 
 def load_gt_skeleton(company_id: str) -> dict:
-    """從 gt_skeleton.json 取得該公司所有指標的 field_specs"""
-    with open(GT_SKELETON, encoding="utf-8") as f:
+    """從 demo_field_specs.json 取得指標的 field_specs。
+    優先匹配 company_id，找不到則 fallback 到 industry，再找不到用 'default'。
+    """
+    with open(FIELD_SPECS, encoding="utf-8") as f:
         data = json.load(f)
-    result = {}
+    industry = COMPANY_INDUSTRY.get(company_id, "default")
+    # 建立三層查找表
+    by_company = {}
+    by_industry = {}
+    by_default = {}
     for record in data["records"]:
-        if record["company_id"] == company_id:
-            result[record["indicator"]] = record
+        cid = record.get("company_id", "default")
+        ind = record["indicator"]
+        if cid == company_id:
+            by_company[ind] = record
+        elif cid == industry:
+            by_industry[ind] = record
+        elif cid == "default":
+            by_default[ind] = record
+    # 合併，優先順序：company > industry > default
+    result = {**by_default, **by_industry, **by_company}
     return result
 
 
@@ -568,6 +584,99 @@ def run_company(company_id: str, model: str, client: OpenAI,
         )
         print(f"    {ind}: {status:15s} | L1 found: {l1_found} | L2 answered: {l2_answered}")
 
+    return final
+
+
+def run_single_pdf(pdf_path: str, company_id: str, company_name: str,
+                   industry: str, model: str, client,
+                   stage1_result: dict | None = None,
+                   target_indicators: list | None = None,
+                   force_rerun: bool = False) -> dict:
+    """
+    供外部 pipeline 呼叫的介面：直接傳入 pdf_path 與 stage1_result，
+    不依賴 PDF_DIR / STAGE1_DIR。
+    stage1_result: run_single_pdf() 的回傳值（含 stage1 key），None 則 fallback 全部頁面。
+    """
+    print(f"\n{'='*55}")
+    print(f"[Stage 2] {company_id} ({industry}) | 模型: {model}")
+    print(f"{'='*55}")
+
+    os.makedirs(CKPT_DIR, exist_ok=True)
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+    model_safe  = model.replace("/", "_")
+    ckpt_path   = os.path.join(CKPT_DIR, f"{company_id}_{model_safe}_s2_ckpt.json")
+    output_path = os.path.join(OUTPUT_DIR, f"{company_id}_stage2_{model_safe}.json")
+
+    if os.path.exists(output_path) and not force_rerun:
+        print(f"  已有結果，跳過（{output_path}）")
+        with open(output_path, encoding="utf-8") as f:
+            return json.load(f)
+
+    gt_records   = load_gt_skeleton(company_id)
+    stage1       = stage1_result.get("stage1") if stage1_result else None
+    total_pages  = get_total_pages(pdf_path)
+    print(f"  PDF: {os.path.basename(pdf_path)}（{total_pages} 頁）")
+
+    ckpt    = {"completed": {}}
+    results = {}
+    indicators_to_run = target_indicators if target_indicators else INDICATORS
+
+    for indicator in indicators_to_run:
+        gt_rec         = gt_records.get(indicator, {})
+        l1_data        = gt_rec.get("stage2", {}).get("layer1", {})
+        l2_data        = gt_rec.get("stage2", {}).get("layer2", {})
+        l1_specs       = l1_data.get("_field_specs", [])
+        l2_specs       = l2_data.get("_field_specs", [])
+        is_not_material = (l1_data.get("_status") == "not_material")
+        sasb_code      = gt_rec.get("sasb_code", "—")
+        indicator_name = gt_rec.get("indicator_name", indicator)
+
+        relevant_pages = (stage1.get(indicator, {}).get("relevant_pages", [])
+                          if stage1 else list(range(1, total_pages + 1)))
+
+        print(f"  [{indicator}] {indicator_name} | 相關頁: {relevant_pages or '無'} ...",
+              end=" ", flush=True)
+
+        if not relevant_pages and not is_not_material:
+            results[indicator] = not_disclosed_result(l1_specs, l2_specs, is_not_material)
+            print("→ not_disclosed")
+        elif not relevant_pages and is_not_material:
+            results[indicator] = {
+                "layer1": {}, "layer2": {
+                    s["key"]: {"answer": "N/A", "evidence": "不重大，無相關頁面", "source_page": None}
+                    for s in l2_specs
+                },
+                "extraction_status": "not_material",
+                "extractor_notes": "此指標不重大，且 Stage 1 未找到相關頁面"
+            }
+            print("→ not_material/no_pages")
+        else:
+            selected_pages = select_top_pages(relevant_pages)
+            page_texts = extract_page_texts(pdf_path, selected_pages, total_pages)
+            effective_l1_specs = [] if is_not_material else l1_specs
+            prompt = build_extraction_prompt(
+                page_texts=page_texts, company_name=company_name,
+                indicator=indicator, industry=industry,
+                sasb_code=sasb_code, indicator_name=indicator_name,
+                l1_specs=effective_l1_specs, l2_specs=l2_specs,
+                is_not_material=is_not_material,
+            )
+            raw = call_llm(client, model, prompt)
+            if is_not_material:
+                raw["layer1"] = {"_status": "not_material"}
+            results[indicator] = raw
+            print(f"→ {raw.get('extraction_status', '?')}")
+            time.sleep(SLEEP_BETWEEN)
+
+    final = {
+        "company_id": company_id, "company_name": company_name,
+        "industry": industry, "model": model,
+        "pdf_file": os.path.basename(pdf_path), "stage2": results,
+    }
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump(final, f, ensure_ascii=False, indent=2)
+    print(f"\n  結果儲存至：{output_path}")
     return final
 
 

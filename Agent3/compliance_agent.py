@@ -5,12 +5,14 @@ from openai import OpenAI
 import math
 
 class ComplianceAgent:
-    def __init__(self, checklist_path, api_key, model="gpt-5.2-2025-12-11"):
+    def __init__(self, checklist_path, api_key=None, model="gpt-4o"):
         """
-        初始化 Compliance Agent (適配 GPT-5.2)
-        :param model: 預設使用最新的 gpt-5.2
+        初始化 Compliance Agent
+        :param api_key: OpenAI API Key（預設從環境變數 OPENAI_API_KEY 讀取）
+        :param model: 預設使用 gpt-4o
         """
-        self.client = OpenAI(api_key=api_key)
+        key = api_key or os.getenv("OPENAI_API_KEY", "")
+        self.client = OpenAI(api_key=key)
         self.model = model
         
         # 載入 Checklist 規則
@@ -20,66 +22,44 @@ class ComplianceAgent:
     # ... (中間的 _clean_number, _is_close, _get_allowed_fields 保持不變) ...
 
     def _extract_with_llm(self, text, metric_code, allowed_fields):
-        """
-        [Stage 1] 使用 GPT-5.2 Responses API 進行結構化抽取
-        """
-        
-        # 1. 構建 Prompt (GPT-5.2 使用單一 input，我們將 System 和 User 指令合併)
-        combined_input = f"""
-[System Instruction]
-You are an expert ESG Data Auditor using GPT-5.2.
-Your task is to extract structured data from the provided text based STRICTLY on a list of "Allowed Fields".
-
-Allowed Fields: {allowed_fields}
+        """[Stage 1] 使用 LLM 從生成文字中結構化抽取數值，並偵測幻覺指標。"""
+        system_prompt = (
+            "You are an expert ESG Data Auditor. "
+            "Extract structured data from the provided text based STRICTLY on the Allowed Fields. "
+            "Return ONLY valid JSON, no markdown."
+        )
+        user_prompt = f"""Allowed Fields: {allowed_fields}
 
 Instructions:
-1. **Standard Extraction:**
-   - Extract data ONLY for keys listed in "Allowed Fields".
-   - For each item, capture the `value` (keep original string format), `unit`, and the `citation` tag.
-   - Map them to the correct key.
+1. Extract data ONLY for keys listed in Allowed Fields.
+   For each item capture: key, value (original string), unit, citation tag.
+2. If you see ANY quantitative metric NOT in Allowed Fields (e.g., Scope 3), put it in extra_metrics.
 
-2. **Hallucination Detection:**
-   - If you see ANY other quantitative metric NOT in "Allowed Fields" (e.g., Scope 3), extract it into `extra_metrics`.
+Output format:
+{{
+  "standard_items": [
+    {{"key": "field_name", "value": "val", "unit": "u", "citation": "[Source...]"}}
+  ],
+  "extra_metrics": ["description..."]
+}}
 
-3. **Output Format:**
-   You MUST return a valid JSON object with this structure:
-   {{
-     "standard_items": [
-       {{"key": "field_name", "value": "val", "unit": "u", "citation": "[Source...]"}}
-     ],
-     "extra_metrics": ["description..."]
-   }}
-
-[User Input]
-Text: {text}
-
-Extract the data now.
-"""
+Text:
+{text}"""
 
         try:
-            # 2. 呼叫 GPT-5.2 新版 API (Responses API)
-            # 文件指出 GPT-5.2 預設 reasoning 為 'none'，為了精確度我們設為 'medium' 或 'high'
-            response = self.client.responses.create(
+            response = self.client.chat.completions.create(
                 model=self.model,
-                input=combined_input,
-                reasoning={ "effort": "medium" }, # 平衡速度與精確度
-                text={ "verbosity": "medium" }    # 確保輸出足夠詳細以符合 JSON 結構
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user",   "content": user_prompt},
+                ],
+                temperature=0,
+                response_format={"type": "json_object"},
             )
-            
-            # 3. 解析回應
-            # GPT-5.2 的回應內容在 output_text 屬性中
-            content = response.output_text
-            
-            # 簡單的 JSON 清洗 (以防模型輸出 Markdown code block)
-            if "```json" in content:
-                content = content.split("```json")[1].split("```")[0].strip()
-            elif "```" in content:
-                content = content.split("```")[1].split("```")[0].strip()
-                
+            content = response.choices[0].message.content
             return json.loads(content)
-
         except Exception as e:
-            print(f"GPT-5.2 Extraction Error: {e}")
+            print(f"LLM Extraction Error: {e}")
             return {"standard_items": [], "extra_metrics": []}
 
     # ... (後面的 _verify_logic 和 run 保持不變) ...
@@ -343,12 +323,11 @@ Extract the data now.
 
 # --- 測試用 (當直接執行此檔案時) ---
 if __name__ == "__main__":
-    # 使用範例
-    API_KEY = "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" # 請填入
-    CHECKLIST_FILE = "compliance_checklist.json" # 確保檔案存在
-    
+    _HERE = os.path.dirname(os.path.abspath(__file__))
+    CHECKLIST_FILE = os.path.join(_HERE, "compliance_checklist.json")
+
     if os.path.exists(CHECKLIST_FILE):
-        agent = ComplianceAgent(CHECKLIST_FILE, API_KEY)
+        agent = ComplianceAgent(CHECKLIST_FILE)  # API key 從環境變數讀取
         
         # 假造一筆測試資料
         sample_record = {

@@ -25,19 +25,20 @@ import pymupdf as fitz
 from openai import OpenAI
 
 # ── 設定區 ────────────────────────────────────────────────────────
-PDF_DIR       = r"C:\Users\chenb\Desktop\碩士論文-final\experiment\esg_report_pdf"
-OUTPUT_DIR    = r"C:\Users\chenb\Desktop\碩士論文-final\experiment\stage1_results"
+_HERE         = os.path.dirname(os.path.abspath(__file__))
+PDF_DIR       = os.path.join(_HERE, "esg_report_pdf")
+OUTPUT_DIR    = os.path.join(_HERE, "stage1_results")
 CKPT_DIR      = os.path.join(OUTPUT_DIR, "checkpoint")
 BATCH_SIZE    = 25      # 每次送給 LLM 的頁數（25頁 ≈ 25K 字元，約 6K tokens）
 MAX_CHAR_PAGE = 2000    # 每頁文字上限（截斷過長頁面，避免超出 context）
 SLEEP_BETWEEN = 13.0    # API 呼叫間隔（秒）：Claude 30K TPM / ~5700 tokens/批 ≈ 5批/分鐘 → 13秒/批
 
-# 請填入 API Key（或設為環境變數 OPENAI_API_KEY）
-API_KEY          = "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"
-GOOGLE_API_KEY   = "GOOGLE_API_KEY"
-ANTHROPIC_API_KEY= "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"
-OPENROUTER_API_KEY = "OPENROUTER_API_KEY"
-OLLAMA_BASE_URL    = "http://localhost:11434/v1"  # SSH Tunnel 後本機端口
+# API Key：從環境變數讀取（請在 .env 或系統環境中設定）
+API_KEY           = os.getenv("OPENAI_API_KEY", "")
+GOOGLE_API_KEY    = os.getenv("GOOGLE_API_KEY", "")
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY", "")
+OLLAMA_BASE_URL    = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1")
 
 
 # 公司 ID → 報告書檔名關鍵字
@@ -496,6 +497,70 @@ def build_client(model: str) -> OpenAI:
             base_url="https://openrouter.ai/api/v1",
         )
         
+
+def run_single_pdf(pdf_path: str, company_id: str, company_name: str,
+                   industry: str, model: str, client: OpenAI,
+                   force_rerun: bool = False) -> dict:
+    """
+    供外部 pipeline 呼叫的介面：直接傳入 pdf_path，不依賴 PDF_DIR。
+    回傳格式與 run_company() 相同。
+    """
+    print(f"\n{'='*55}")
+    print(f"[Stage 1] {company_id} ({industry}) | 模型: {model}")
+    print(f"{'='*55}")
+
+    os.makedirs(CKPT_DIR, exist_ok=True)
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+
+    ckpt_path   = os.path.join(CKPT_DIR, f"{company_id}_{model.replace('/', '_')}_ckpt.json")
+    output_path = os.path.join(OUTPUT_DIR, f"{company_id}_stage1_{model.replace('/', '_')}.json")
+
+    if os.path.exists(output_path) and not force_rerun:
+        print(f"  已有結果，跳過（{output_path}）")
+        with open(output_path, encoding="utf-8") as f:
+            return json.load(f)
+
+    print(f"  PDF: {os.path.basename(pdf_path)}")
+    pages = extract_pages(pdf_path)
+
+    batches = [pages[i:i+BATCH_SIZE] for i in range(0, len(pages), BATCH_SIZE)]
+    print(f"  分為 {len(batches)} 批次，每批 {BATCH_SIZE} 頁")
+
+    ckpt = load_checkpoint(ckpt_path)
+    completed = set(ckpt["completed_batches"])
+    batch_results = ckpt["batch_results"]
+
+    for batch_idx, batch in enumerate(batches):
+        if batch_idx in completed:
+            print(f"  批次 {batch_idx+1}/{len(batches)} [跳過，已完成]")
+            continue
+        page_range = f"{batch[0]['page_num']}–{batch[-1]['page_num']}"
+        print(f"  批次 {batch_idx+1}/{len(batches)}：第 {page_range} 頁 ...", end=" ", flush=True)
+        prompt = build_batch_prompt(batch, company_name, industry, batch_idx, len(batches))
+        result = call_llm(client, model, prompt)
+        batch_results[str(batch_idx)] = result
+        completed.add(batch_idx)
+        save_checkpoint(ckpt_path, {"completed_batches": list(completed), "batch_results": batch_results})
+        print("完成")
+        time.sleep(SLEEP_BETWEEN)
+
+    merged = merge_batch_results(batch_results)
+    stage1_output = {
+        iid: {"relevant_pages": merged[iid], "is_disclosed": len(merged[iid]) > 0}
+        for iid in INDICATORS
+    }
+
+    final = {
+        "company_id": company_id, "company_name": company_name,
+        "industry": industry, "model": model,
+        "pdf_file": os.path.basename(pdf_path),
+        "total_pages": len(pages), "stage1": stage1_output,
+    }
+    with open(output_path, "w", encoding="utf-8") as f:
+        json.dump(final, f, ensure_ascii=False, indent=2)
+    print(f"\n  結果儲存至：{output_path}")
+    return final
+
 
 def main():
     parser = argparse.ArgumentParser(description="Stage 1 ESG 頁面定位")

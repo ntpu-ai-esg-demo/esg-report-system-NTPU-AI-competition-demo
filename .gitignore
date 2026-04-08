@@ -14,6 +14,14 @@ venv/
 *.env
 config_secret.py
 
+# Large input files
+*.pdf
+input data/*.pdf
+
+# Agent1 intermediate cache
+Agent1/stage1_results/
+Agent1/stage2_results/
+
 # OS
 .DS_Store
 Thumbs.db
