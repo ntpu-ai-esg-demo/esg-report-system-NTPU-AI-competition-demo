@@ -1,0 +1,5 @@
+anthropic==0.91.0
+numpy==2.4.4
+openai==2.30.0
+pandas==3.0.2
+pymupdf==1.27.2.2
