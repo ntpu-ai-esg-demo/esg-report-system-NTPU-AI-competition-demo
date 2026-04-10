@@ -1,0 +1,317 @@
+"""
+api/routers/pipeline.py
+
+POST /pipeline/run   — upload files + start pipeline job
+GET  /pipeline/status/{job_id}  — poll for progress + partial results
+GET  /pipeline/jobs  — list recent jobs
+"""
+
+import json
+import sys
+import time
+import uuid
+from datetime import datetime
+from pathlib import Path
+
+from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, UploadFile
+
+from api.job_store import (
+    append_agent2_record,
+    append_agent3_record,
+    create_job,
+    get_job,
+    is_any_job_running,
+    list_jobs,
+    set_active_job,
+    update_job,
+)
+from api.models.job import JobCreatedResponse, JobStatusResponse
+
+router = APIRouter()
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+INPUT_DATA_DIR = PROJECT_ROOT / "input data"
+OUTPUT_DIR = PROJECT_ROOT / "output"
+
+
+# ── Background pipeline task ──────────────────────────────────────────────────
+
+def run_pipeline_job(
+    job_id: str,
+    pdf_path: str,
+    csv_path: str,
+    company_id: str,
+    company_name: str,
+    model: str,
+) -> None:
+    """
+    Runs as a sync function so FastAPI executes it in a thread pool,
+    keeping the event loop free for status-poll requests during the run.
+
+    Imports happen inside the function to avoid circular import issues
+    at module load time and because sys.path is set by api/main.py first.
+    """
+    try:
+        # ── Dynamic imports (path manipulation done in api/main.py) ──────────
+        from Agent1.stage1_page_locator import build_client
+        from Agent1.stage1_page_locator import run_single_pdf as s1_run
+        from Agent1.stage2_content_extractor import run_single_pdf as s2_run
+        from pipeline.csv_processor import process_csv
+        from pipeline.main import (
+            DEMO_INDICATORS,
+            INDICATOR_META,
+            generate_pipeline_report,
+        )
+        from src.config import FACT_DATA_PATH
+        from src.pipeline import ESGPipeline
+
+        # ── Agent 1 — Stage 1: page localization ─────────────────────────────
+        update_job(
+            job_id,
+            status="agent1_stage1_running",
+            current_stage="Agent1 Stage1: Locating indicator pages in PDF",
+            progress_pct=5,
+        )
+        t0 = time.time()
+        client = build_client(model)
+        s1_result = s1_run(
+            pdf_path=pdf_path,
+            company_id=company_id,
+            company_name=company_name,
+            industry="semiconductor",
+            model=model,
+            client=client,
+        )
+
+        # ── Agent 1 — Stage 2: content extraction ────────────────────────────
+        update_job(
+            job_id,
+            status="agent1_stage2_running",
+            current_stage="Agent1 Stage2: Extracting indicator content",
+            progress_pct=15,
+        )
+        s2_result = s2_run(
+            pdf_path=pdf_path,
+            company_id=company_id,
+            company_name=company_name,
+            industry="semiconductor",
+            model=model,
+            client=client,
+            stage1_result=s1_result,
+            target_indicators=DEMO_INDICATORS,
+        )
+
+        csv_data = process_csv(csv_path, company_name)
+
+        # Build agent1_output (mirrors pipeline/main.py run_agent1 output)
+        agent1_output = {
+            "company_id": company_id,
+            "company_name": company_name,
+            "industry": "semiconductor",
+            "source_pdf": Path(pdf_path).name,
+            "source_csv": Path(csv_path).name,
+            "fact_db": csv_data["fact_db"],
+            "compliance_facts": csv_data["compliance_facts"],
+            "pdf_stage2": s2_result.get("stage2", {}),
+        }
+
+        OUTPUT_DIR.mkdir(exist_ok=True)
+        with open(OUTPUT_DIR / "agent1_output.json", "w", encoding="utf-8") as f:
+            json.dump(agent1_output, f, ensure_ascii=False, indent=2)
+
+        agent1_duration = time.time() - t0
+        update_job(
+            job_id,
+            stages_agent1_done=agent1_duration,
+            agent1_result={
+                "page_locations": s1_result.get("stage1", {}),
+                "compliance_facts": csv_data["compliance_facts"],
+            },
+        )
+
+        # Write fact_db to the path ESGPipeline expects
+        FACT_DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with open(FACT_DATA_PATH, "w", encoding="utf-8") as f:
+            json.dump(agent1_output["fact_db"], f, ensure_ascii=False, indent=2)
+
+        # ── Agent 2 — per-indicator generation ───────────────────────────────
+        # Build ordered list of (indicator, sasb_code, topic)
+        all_codes: list[tuple[str, str, str]] = []
+        for indicator in DEMO_INDICATORS:
+            meta = INDICATOR_META[indicator]
+            all_codes.append((indicator, meta["sasb_primary"], meta["topic"]))
+            if meta["sasb_strategy"]:
+                all_codes.append((indicator, meta["sasb_strategy"], meta["topic"]))
+        total_a2 = len(all_codes)
+
+        esg_pipeline = ESGPipeline()
+        agent2_records: list[dict] = []
+        t1 = time.time()
+
+        for k, (indicator, sasb_code, topic) in enumerate(all_codes, 1):
+            update_job(
+                job_id,
+                status="agent2_running",
+                current_stage=f"Agent2: Generating {indicator} ({sasb_code}) [{k}/{total_a2}]",
+                progress_pct=40 + int((k - 1) / total_a2 * 30),
+            )
+            result = esg_pipeline.run_proposed(
+                company_name=company_name,
+                topic=topic,
+                metric_code=sasb_code,
+                source_file=agent1_output["source_pdf"],
+            )
+            record = {
+                "indicator": indicator,
+                "metric_code": sasb_code,
+                "topic": topic,
+                "company": company_name,
+                "source_file": agent1_output["source_pdf"],
+                "generated_text": result["generated_text"],
+                "ground_truth_facts": result.get("ground_truth_facts", {}),
+                "shadow_query": result.get("shadow_query"),
+                "retrieved_style_source": result.get("retrieved_style_source"),
+                "retrieved_style_text": result.get("retrieved_style_text"),
+            }
+            agent2_records.append(record)
+            append_agent2_record(job_id, record)
+
+        with open(OUTPUT_DIR / "agent2_output.json", "w", encoding="utf-8") as f:
+            json.dump(agent2_records, f, ensure_ascii=False, indent=2)
+        update_job(job_id, stages_agent2_done=time.time() - t1)
+
+        # ── Agent 3 — per-record compliance verification ──────────────────────
+        from Agent3.compliance_agent import ComplianceAgent
+
+        checklist_path = PROJECT_ROOT / "Agent3" / "compliance_checklist.json"
+        compliance_agent = ComplianceAgent(str(checklist_path))
+        compliance_facts = agent1_output["compliance_facts"]
+        total_a3 = len(agent2_records)
+
+        agent3_records: list[dict] = []
+        t2 = time.time()
+
+        for k, record in enumerate(agent2_records, 1):
+            metric_code = record["metric_code"]
+            update_job(
+                job_id,
+                status="agent3_running",
+                current_stage=(
+                    f"Agent3: Verifying {record['indicator']} ({metric_code}) [{k}/{total_a3}]"
+                ),
+                progress_pct=70 + int((k - 1) / total_a3 * 25),
+            )
+            gt = compliance_facts.get(metric_code, {}).copy()
+            gt["source_file"] = record["source_file"]
+            verification = compliance_agent.run(
+                {
+                    "generated_text": record["generated_text"],
+                    "metric_code": metric_code,
+                    "ground_truth_data": gt,
+                    "company": record["company"],
+                }
+            )
+            a3_record = {
+                "indicator": record["indicator"],
+                "metric_code": metric_code,
+                "status": verification.get("status"),
+                "passed_checkpoints": verification.get("passed_checkpoints", []),
+                "failed_checkpoints": verification.get("failed_checkpoints", []),
+                "errors": verification.get("errors", []),
+            }
+            agent3_records.append(a3_record)
+            append_agent3_record(job_id, a3_record)
+
+        with open(OUTPUT_DIR / "agent3_output.json", "w", encoding="utf-8") as f:
+            json.dump(agent3_records, f, ensure_ascii=False, indent=2)
+        update_job(job_id, stages_agent3_done=time.time() - t2)
+
+        # ── Consolidate and save pipeline_report.json ─────────────────────────
+        generate_pipeline_report(agent1_output, agent2_records, agent3_records)
+
+        update_job(
+            job_id,
+            status="completed",
+            current_stage="Pipeline complete",
+            progress_pct=100,
+            completed_at=datetime.now().isoformat(),
+        )
+
+    except Exception as exc:
+        update_job(
+            job_id,
+            status="failed",
+            current_stage=f"Failed at: {get_job(job_id).get('current_stage', 'unknown')}",
+            error=str(exc),
+            completed_at=datetime.now().isoformat(),
+        )
+        raise
+    finally:
+        set_active_job(None)
+
+
+# ── Endpoints ─────────────────────────────────────────────────────────────────
+
+@router.post("/pipeline/run", response_model=JobCreatedResponse, status_code=202)
+async def run_pipeline(
+    background_tasks: BackgroundTasks,
+    pdf_file: UploadFile = File(...),
+    csv_file: UploadFile = File(...),
+    company_id: str = Form(...),
+    company_name: str = Form(...),
+    model: str = Form("claude-sonnet-4-6"),
+) -> JobCreatedResponse:
+    # Validate file extensions
+    pdf_name = (pdf_file.filename or "").lower()
+    csv_name = (csv_file.filename or "").lower()
+    if not pdf_name.endswith(".pdf"):
+        raise HTTPException(status_code=400, detail="pdf_file must be a PDF (.pdf)")
+    if not csv_name.endswith(".csv"):
+        raise HTTPException(status_code=400, detail="csv_file must be a CSV (.csv)")
+
+    # Single-job gate
+    if is_any_job_running():
+        raise HTTPException(
+            status_code=409,
+            detail="A pipeline job is already in progress. Wait for it to complete.",
+        )
+
+    # Save uploaded files to "input data/" before the request closes
+    INPUT_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    job_id = str(uuid.uuid4())
+    pdf_path = INPUT_DATA_DIR / f"{job_id}_input.pdf"
+    csv_path = INPUT_DATA_DIR / f"{job_id}_input.csv"
+    pdf_path.write_bytes(await pdf_file.read())
+    csv_path.write_bytes(await csv_file.read())
+
+    # Create job and enqueue background task
+    create_job(job_id, company_id)
+    set_active_job(job_id)
+    background_tasks.add_task(
+        run_pipeline_job,
+        job_id=job_id,
+        pdf_path=str(pdf_path),
+        csv_path=str(csv_path),
+        company_id=company_id,
+        company_name=company_name,
+        model=model,
+    )
+
+    return JobCreatedResponse(
+        job_id=job_id,
+        status="queued",
+        message=f"Pipeline started. Poll /api/pipeline/status/{job_id} for progress.",
+    )
+
+
+@router.get("/pipeline/status/{job_id}", response_model=JobStatusResponse)
+async def get_pipeline_status(job_id: str) -> JobStatusResponse:
+    job = get_job(job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail=f"Job not found: {job_id}")
+    return JobStatusResponse(**job)
+
+
+@router.get("/pipeline/jobs")
+async def list_pipeline_jobs() -> dict:
+    return {"jobs": list_jobs(limit=10)}
