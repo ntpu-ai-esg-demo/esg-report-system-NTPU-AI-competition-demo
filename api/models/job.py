@@ -9,7 +9,7 @@ class StageDetail(BaseModel):
 
 
 class Agent1Result(BaseModel):
-    page_locations: dict[str, list[int]]
+    page_locations: dict[str, Any]   # values: {"relevant_pages": [...], "is_disclosed": bool}
     compliance_facts: dict[str, Any]
 
 
