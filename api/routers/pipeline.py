@@ -34,12 +34,23 @@ INPUT_DATA_DIR = PROJECT_ROOT / "input data"
 OUTPUT_DIR = PROJECT_ROOT / "output"
 
 
+def _clear_directories() -> None:
+    """Delete all files in output/ and input data/ before starting a fresh run."""
+    for directory in (OUTPUT_DIR, INPUT_DATA_DIR):
+        if directory.exists():
+            for f in directory.iterdir():
+                if f.is_file():
+                    f.unlink()
+
+
 # ── Background pipeline task ──────────────────────────────────────────────────
 
 def run_pipeline_job(
     job_id: str,
     pdf_path: str,
     csv_path: str,
+    pdf_original_name: str,
+    csv_original_name: str,
     company_id: str,
     company_name: str,
     model: str,
@@ -108,8 +119,8 @@ def run_pipeline_job(
             "company_id": company_id,
             "company_name": company_name,
             "industry": "semiconductor",
-            "source_pdf": Path(pdf_path).name,
-            "source_csv": Path(csv_path).name,
+            "source_pdf": pdf_original_name,
+            "source_csv": csv_original_name,
             "fact_db": csv_data["fact_db"],
             "compliance_facts": csv_data["compliance_facts"],
             "pdf_stage2": s2_result.get("stage2", {}),
@@ -276,11 +287,18 @@ async def run_pipeline(
             detail="A pipeline job is already in progress. Wait for it to complete.",
         )
 
+    # Clear previous run's files before starting fresh
+    _clear_directories()
+
     # Save uploaded files to "input data/" before the request closes
     INPUT_DATA_DIR.mkdir(parents=True, exist_ok=True)
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     job_id = str(uuid.uuid4())
     pdf_path = INPUT_DATA_DIR / f"{job_id}_input.pdf"
     csv_path = INPUT_DATA_DIR / f"{job_id}_input.csv"
+    # Preserve the original uploaded filenames for use in reports
+    pdf_original_name = pdf_file.filename or f"{job_id}_input.pdf"
+    csv_original_name = csv_file.filename or f"{job_id}_input.csv"
     pdf_path.write_bytes(await pdf_file.read())
     csv_path.write_bytes(await csv_file.read())
 
@@ -292,6 +310,8 @@ async def run_pipeline(
         job_id=job_id,
         pdf_path=str(pdf_path),
         csv_path=str(csv_path),
+        pdf_original_name=pdf_original_name,
+        csv_original_name=csv_original_name,
         company_id=company_id,
         company_name=company_name,
         model=model,
