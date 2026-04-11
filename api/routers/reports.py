@@ -12,6 +12,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
+from pydantic import ValidationError
 
 from api.models.report import PipelineReportResponse
 
@@ -47,7 +48,14 @@ async def get_report(company_id: str) -> PipelineReportResponse:
             status_code=404,
             detail=f"Report not found for company_id: {company_id}",
         )
-    return PipelineReportResponse(**data)
+    try:
+        return PipelineReportResponse(**data)
+    except ValidationError as exc:
+        raise HTTPException(
+            status_code=500,
+            detail=f"Report schema mismatch ({exc.error_count()} error(s)). "
+                   "Re-run the pipeline to regenerate the report.",
+        ) from exc
 
 
 @router.get("/reports/{company_id}/download")
