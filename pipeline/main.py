@@ -313,8 +313,8 @@ def generate_pipeline_report(agent1_output: dict,
             "indicator":          rec["indicator"],
             "metric_code":        rec["metric_code"],
             "status":             rec["status"],
-            "passed_checkpoints": rec.get("passed", []),
-            "failed_checkpoints": rec.get("failed", []),
+            "passed_checkpoints": rec.get("passed_checkpoints", []),
+            "failed_checkpoints": rec.get("failed_checkpoints", []),
             "errors":             rec.get("errors", []),
         })
 

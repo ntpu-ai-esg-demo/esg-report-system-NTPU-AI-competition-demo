@@ -1,0 +1,241 @@
+/* ── Results Section ──────────────────────────────────────────────────────── */
+
+.results-section {
+  margin-top: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* ── Company Header ───────────────────────────────────────────────────────── */
+
+.results-header {
+  background: var(--color-teal-500);
+  color: var(--color-text-inverse);
+  padding: var(--space-6) var(--space-8);
+  border-radius: var(--radius-xl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.results-header__main {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.results-header__company {
+  font-size: var(--text-2xl);
+  color: var(--color-text-inverse);
+  font-weight: var(--font-weight-semibold);
+}
+
+.results-header__id {
+  font-size: var(--text-sm);
+  font-family: var(--font-mono);
+  background: rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.9);
+  border-radius: var(--radius-sm);
+  padding: 2px var(--space-2);
+}
+
+.results-header__meta {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+  font-size: var(--text-sm);
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.results-header__sep {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+/* ── Summary Bar ──────────────────────────────────────────────────────────── */
+
+.results-summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.summary-stat {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  border: 1.5px solid;
+}
+
+.summary-stat--pass {
+  background: var(--color-pass-bg);
+  color: var(--color-pass-text);
+  border-color: var(--color-pass-border);
+}
+
+.summary-stat--fail {
+  background: var(--color-fail-bg);
+  color: var(--color-fail-text);
+  border-color: var(--color-fail-border);
+}
+
+.summary-stat--total {
+  background: var(--color-sand-50);
+  color: var(--color-text-secondary);
+  border-color: var(--color-sand-200);
+}
+
+.summary-stat__num {
+  font-size: var(--text-xl);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1;
+}
+
+/* ── Record Cards ─────────────────────────────────────────────────────────── */
+
+.results-records {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+}
+
+.record-card {
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.record-card__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  padding: var(--space-4) var(--space-5);
+  background: var(--color-sand-50);
+  border-bottom: 1.5px solid var(--color-border);
+}
+
+.record-card__codes {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.record-card__topic {
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-primary);
+  flex: 1;
+}
+
+.record-card__body {
+  padding: var(--space-5) var(--space-6);
+}
+
+.record-card__text {
+  font-size: var(--text-base);
+  line-height: var(--leading-base);
+  color: var(--color-text-primary);
+  white-space: pre-wrap;
+}
+
+/* ── Checkpoint Groups ────────────────────────────────────────────────────── */
+
+.record-card__checkpoints {
+  border-top: 1.5px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+}
+
+.checkpoint-group {
+  padding: var(--space-4) var(--space-5);
+}
+
+.checkpoint-group--pass {
+  background: var(--color-pass-bg);
+  border-top: none;
+}
+
+.checkpoint-group--fail {
+  background: var(--color-fail-bg);
+  border-top: 1px solid var(--color-fail-border);
+}
+
+.checkpoint-group__title {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  margin-bottom: var(--space-3);
+}
+
+.checkpoint-group--pass .checkpoint-group__title { color: var(--color-pass-text); }
+.checkpoint-group--fail .checkpoint-group__title { color: var(--color-fail-text); }
+
+.checkpoint-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.checkpoint-item {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.checkpoint-item--pass { color: var(--color-pass-text); }
+.checkpoint-item--fail { color: var(--color-fail-text); }
+
+.checkpoint-item__icon {
+  font-weight: var(--font-weight-semibold);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+/* ── Action Bar ───────────────────────────────────────────────────────────── */
+
+.results-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-4);
+  padding-top: var(--space-6);
+  border-top: 1.5px solid var(--color-border);
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+
+@media (max-width: 600px) {
+  .results-header {
+    padding: var(--space-5);
+    border-radius: var(--radius-lg);
+  }
+
+  .results-header__company {
+    font-size: var(--text-xl);
+  }
+
+  .record-card__body {
+    padding: var(--space-4);
+  }
+}
+
+@media (max-width: 480px) {
+  .results-actions {
+    flex-direction: column-reverse;
+  }
+
+  .results-actions .btn {
+    width: 100%;
+  }
+}
