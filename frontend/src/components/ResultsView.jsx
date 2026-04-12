@@ -170,11 +170,21 @@ export default function ResultsView({ jobData, companyContext, onReset, onBackTo
   const agent2Records = jobData?.agent2_records ?? []
   const agent3Records = jobData?.agent3_records ?? []
 
-  // Summary counts
+  // Summary counts (record-level)
   const passCount  = agent3Records.filter((r) => r.status === 'Pass' && (r.warnings ?? []).length === 0).length
   const warnCount  = agent3Records.filter((r) => r.status === 'Pass' && (r.warnings ?? []).length > 0).length
   const failCount  = agent3Records.filter((r) => r.status === 'Fail').length
   const totalCount = agent2Records.length
+
+  // Compliance rate — checkpoint level: passed (incl. warning) / (passed + failed)
+  const totalPassed = agent3Records.reduce((s, r) => s + (r.passed_checkpoints?.length ?? 0), 0)
+  const totalFailed = agent3Records.reduce((s, r) => s + (r.failed_checkpoints?.length ?? 0), 0)
+  const totalCPs    = totalPassed + totalFailed
+  const complianceRate = totalCPs > 0 ? Math.round((totalPassed / totalCPs) * 100) : null
+  const complianceLevel =
+    complianceRate === null ? 'none' :
+    complianceRate >= 80    ? 'high' :
+    complianceRate >= 50    ? 'mid'  : 'low'
 
   // Format date
   const generatedDate = completedAt
@@ -205,6 +215,30 @@ export default function ResultsView({ jobData, companyContext, onReset, onBackTo
           <span>生成時間：{generatedDate}</span>
         </div>
       </div>
+
+      {/* Compliance score */}
+      {complianceRate !== null && (
+        <div className={`compliance-score compliance-score--${complianceLevel}`}>
+          <div className="compliance-score__left">
+            <span className="compliance-score__label">合規程度</span>
+            <span className="compliance-score__sub">查核點通過率（通過 + 警告）</span>
+          </div>
+          <div className="compliance-score__right">
+            <span className="compliance-score__pct">{complianceRate}%</span>
+            <span className="compliance-score__detail">{totalPassed} / {totalCPs} 項</span>
+          </div>
+          <div className="compliance-score__bar-wrap">
+            <div
+              className="compliance-score__bar-fill"
+              style={{ width: `${complianceRate}%` }}
+              role="progressbar"
+              aria-valuenow={complianceRate}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Summary bar */}
       <div className="results-summary">
