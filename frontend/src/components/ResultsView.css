@@ -209,10 +209,11 @@
   background: var(--color-surface);
   border: 1.5px solid var(--color-border);
   border-radius: var(--radius-lg);
-  overflow: hidden;
+  /* overflow: visible so tooltip bubbles are not clipped */
   box-shadow: var(--shadow-sm);
 }
 
+/* Manually clip top corners on the header (replaces overflow:hidden) */
 .record-card__header {
   display: flex;
   align-items: center;
@@ -221,6 +222,14 @@
   padding: var(--space-4) var(--space-5);
   background: var(--color-sand-50);
   border-bottom: 1.5px solid var(--color-border);
+  border-top-left-radius: calc(var(--radius-lg) - 1.5px);
+  border-top-right-radius: calc(var(--radius-lg) - 1.5px);
+}
+
+/* Clip bottom corners on whichever child renders last */
+.record-card > *:last-child {
+  border-bottom-left-radius: calc(var(--radius-lg) - 1.5px);
+  border-bottom-right-radius: calc(var(--radius-lg) - 1.5px);
 }
 
 .record-card__codes {
@@ -383,7 +392,7 @@
   max-width: 280px;
   pointer-events: none;
   transition: opacity 0.15s ease;
-  z-index: 50;
+  z-index: 200;
   box-shadow: var(--shadow-md);
 }
 
