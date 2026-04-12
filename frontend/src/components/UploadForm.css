@@ -18,7 +18,7 @@
 .upload-section__desc {
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
-  line-height: 1.6;
+  line-height: var(--leading-base);
 }
 
 /* ── Form Layout ──────────────────────────────────────────────────────────── */
@@ -53,9 +53,9 @@
 }
 
 .form-label__required {
-  font-size: 10px;
+  font-size: var(--text-2xs);
   font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-wide);
   background: var(--color-teal-100);
   color: var(--color-teal-700);
   border: 1px solid var(--color-teal-400);
@@ -64,9 +64,9 @@
 }
 
 .form-label__optional {
-  font-size: 10px;
+  font-size: var(--text-2xs);
   font-weight: var(--font-weight-normal);
-  letter-spacing: 0.04em;
+  letter-spacing: var(--tracking-wide);
   background: var(--color-sand-100);
   color: var(--color-text-muted);
   border: 1px solid var(--color-sand-200);
@@ -86,33 +86,34 @@
   padding: var(--space-8) var(--space-4);
   text-align: center;
   cursor: pointer;
-  transition: border-color var(--transition-fast),
-              background var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    background var(--transition-fast);
   background: var(--color-bg);
 }
 
 .file-drop-zone:hover,
 .file-drop-zone:focus {
-  border-color: var(--color-teal-500);
-  background: var(--color-teal-50);
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
   outline: none;
 }
 
 .file-drop-zone.is-dragging {
-  border-color: var(--color-teal-500);
-  background: var(--color-teal-50);
+  border-color: var(--color-primary);
+  background: var(--color-primary-light);
   border-style: solid;
 }
 
 .file-drop-zone.has-file {
-  border-color: var(--color-teal-500);
+  border-color: var(--color-primary);
   border-style: solid;
-  background: var(--color-teal-50);
+  background: var(--color-primary-light);
   padding: var(--space-5) var(--space-4);
 }
 
 .file-drop-zone__icon {
-  font-size: 28px;
+  font-size: var(--text-2xl);
   line-height: 1;
   color: var(--color-teal-600);
 }
@@ -130,7 +131,7 @@
 .file-drop-zone__hint {
   font-size: var(--text-xs);
   color: var(--color-text-muted);
-  letter-spacing: 0.03em;
+  letter-spacing: var(--tracking-normal);
 }
 
 .file-input-hidden {
@@ -160,9 +161,9 @@
 
 .file-type-badge {
   flex-shrink: 0;
-  font-size: 10px;
+  font-size: var(--text-2xs);
   font-weight: var(--font-weight-semibold);
-  letter-spacing: 0.06em;
+  letter-spacing: var(--tracking-wider);
   border-radius: var(--radius-sm);
   padding: 2px 6px;
 }
@@ -197,21 +198,25 @@
 
 .file-list__remove {
   flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
   background: none;
   border: none;
   color: var(--color-text-muted);
-  font-size: 18px;
+  font-size: var(--text-lg);
   line-height: 1;
   cursor: pointer;
-  padding: 0 2px;
   border-radius: var(--radius-sm);
-  transition: color var(--transition-fast);
+  transition: color var(--transition-fast), background var(--transition-fast);
 }
 
 .file-list__remove:hover {
-  color: var(--color-fail-text);
+  color: var(--color-error-text);
+  background: var(--color-error-bg);
 }
-
 
 /* ── Text Inputs ──────────────────────────────────────────────────────────── */
 
@@ -224,10 +229,13 @@
   font-family: var(--font-body);
   color: var(--color-text-primary);
   background: var(--color-surface);
-  transition: border-color var(--transition-fast),
-              box-shadow var(--transition-fast);
+  transition:
+    border-color var(--transition-fast),
+    box-shadow var(--transition-fast);
   appearance: none;
   box-sizing: border-box;
+  /* Minimum touch target height */
+  min-height: 44px;
 }
 
 .form-input::placeholder {
@@ -237,7 +245,7 @@
 .form-input:focus {
   outline: none;
   border-color: var(--color-border-focus);
-  box-shadow: 0 0 0 3px rgba(74, 139, 140, 0.15);
+  box-shadow: var(--shadow-focus);
 }
 
 .form-select {
@@ -251,9 +259,9 @@
 /* ── Validation Error ─────────────────────────────────────────────────────── */
 
 .form-error {
-  background: var(--color-fail-bg);
-  border: 1px solid var(--color-fail-border);
-  color: var(--color-fail-text);
+  background: var(--color-error-bg);
+  border: 1px solid var(--color-error-border);
+  color: var(--color-error-text);
   border-radius: var(--radius-md);
   padding: var(--space-3) var(--space-4);
   font-size: var(--text-sm);
@@ -275,7 +283,7 @@
   border-top: 1px solid var(--color-border);
   font-size: var(--text-sm);
   color: var(--color-text-muted);
-  line-height: 1.7;
+  line-height: var(--leading-base);
 }
 
 .upload-section__note-label {
@@ -285,10 +293,37 @@
 
 /* ── Responsive ───────────────────────────────────────────────────────────── */
 
+/* md: 600px — collapse form grid */
 @media (max-width: 600px) {
   .form-row {
     grid-template-columns: 1fr;
   }
 
+  .upload-section__header {
+    margin-bottom: var(--space-6);
+  }
+}
 
+/* sm: 480px — compact spacing */
+@media (max-width: 480px) {
+  .file-drop-zone {
+    padding: var(--space-5) var(--space-3);
+  }
+
+  .file-drop-zone.has-file {
+    padding: var(--space-4) var(--space-3);
+  }
+
+  .upload-form {
+    gap: var(--space-5);
+  }
+
+  .upload-form__submit {
+    padding: var(--space-3) var(--space-5);
+    font-size: var(--text-base);
+  }
+
+  .upload-section__title {
+    font-size: var(--text-lg);
+  }
 }
