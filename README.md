@@ -31,17 +31,19 @@
 ### 1. 專案目錄結構 (Project Structure)
 採用模組化設計，將 API 邏輯、資料模型與 AI 代理功能清晰解耦，便於後續維護與橫向擴展：
 
-.
+```text
+esg-report-system/
 ├── api/                # FastAPI 後端核心邏輯
 │   ├── main.py         # 系統入口點、CORS 與 Lifespan 設定
 │   ├── job_store.py    # 任務狀態管理中心 (In-memory state management)
-│   ├── routers/        # 業務邏輯路由 (如：Pipeline 觸發、狀態輪詢、報告下載)
+│   ├── routers/        # 業務邏輯路由 (Pipeline 觸發、狀態輪詢、報告下載)
 │   └── models/         # Pydantic 資料模型 (確保資料一致性與型別安全)
 ├── frontend/           # React + Vite 前端框架
 │   ├── src/            # 核心組件 (UploadForm, ProgressView, ResultsView)
 │   └── vite.config.js  # API 代理伺服器配置 (解決跨域串接)
 ├── input data/         # 原始上傳文件存放區 (PDF/CSV)
 └── output/             # 生成之結構化 JSON 與 ZIP 成果存檔區
+```
 
 ### 2. 關鍵技術說明 (Core Technical Features)
 * **非同步任務流水線 (Async BackgroundTasks)**：由於 AI Agent 處理長文件需耗時數分鐘，系統採用 FastAPI 的 BackgroundTasks 機制。當用戶點擊生成後，後端會立刻回傳任務代碼並於背景啟動分析，確保網頁介面不卡死。
@@ -63,7 +65,7 @@ Terminal 1 - backend
 uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload`
 
 Terminal 2 - frontend
-`cd /workspaces/esg-report-system-NTPU-AI-competition-demo/[branch]
+`cd /workspaces/esg-report-system-NTPU-AI-competition-demo/frontend
 npm run dev`
 
 ## 六、 競爭分析 (Competitive Analysis)
