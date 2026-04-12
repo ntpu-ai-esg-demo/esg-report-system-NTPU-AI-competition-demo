@@ -30,6 +30,7 @@ export default function App() {
   const [editedRecords, setEditedRecords] = useState([])
   const [errorMessage, setErrorMessage]   = useState('')
   const [companyContext, setCompanyContext] = useState({ id: '', name: '' })
+  const [editSkipWarning, setEditSkipWarning] = useState(false)
 
   // ── Submit handler ────────────────────────────────────────────────────────
 
@@ -93,6 +94,7 @@ export default function App() {
   // ── Back-to-edit handler (called from ResultsView) ────────────────────────
 
   const handleBackToEdit = useCallback(() => {
+    setEditSkipWarning(true)
     setView('editing')
   }, [])
 
@@ -112,6 +114,7 @@ export default function App() {
         if (data.status === 'agent2_completed') {
           clearInterval(intervalId)
           setEditedRecords([...data.agent2_records])
+          setEditSkipWarning(false)
           setView('editing')
         } else if (data.status === 'completed') {
           clearInterval(intervalId)
@@ -165,6 +168,7 @@ export default function App() {
             onRecordsChange={setEditedRecords}
             onRunCompliance={handleRunCompliance}
             companyContext={companyContext}
+            skipWarning={editSkipWarning}
           />
         )}
         {view === 'compliance_running' && (

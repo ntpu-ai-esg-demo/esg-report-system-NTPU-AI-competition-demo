@@ -35,8 +35,8 @@ function parseTxtContent(text, records) {
 
 // ── EditingView ────────────────────────────────────────────────────────────
 
-export default function EditingView({ records, onRecordsChange, onRunCompliance, companyContext }) {
-  const [editingEnabled, setEditingEnabled]       = useState(false)
+export default function EditingView({ records, onRecordsChange, onRunCompliance, companyContext, skipWarning = false }) {
+  const [editingEnabled, setEditingEnabled]       = useState(skipWarning)
   const [showCompliancePanel, setShowCompliancePanel] = useState(false)
   const [uploadedRecords, setUploadedRecords]     = useState(null)
   const [uploadedFileName, setUploadedFileName]   = useState('')
@@ -104,12 +104,6 @@ export default function EditingView({ records, onRecordsChange, onRunCompliance,
             對內容的修改將覆蓋 AI 原始生成結果。若希望保留原始版本，請先下載文字檔。
           </span>
           <div className="editing-warning__actions">
-            <button
-              className="btn btn--secondary btn--sm"
-              onClick={() => {}}
-            >
-              取消
-            </button>
             <button
               className="btn btn--primary btn--sm"
               onClick={() => setEditingEnabled(true)}
