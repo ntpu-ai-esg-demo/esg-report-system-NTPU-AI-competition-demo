@@ -31,7 +31,6 @@
 ### 1. 專案目錄結構 (Project Structure)
 採用模組化設計，將 API 邏輯、資料模型與 AI 代理功能清晰解耦，便於後續維護與橫向擴展：
 
-Plaintext
 .
 ├── api/                # FastAPI 後端核心邏輯
 │   ├── main.py         # 系統入口點、CORS 與 Lifespan 設定
