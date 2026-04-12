@@ -29,12 +29,6 @@
   gap: var(--space-6);
 }
 
-.form-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-4);
-}
-
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -80,7 +74,7 @@
   padding: 1px 5px;
 }
 
-/* ── File Drop Zone ───────────────────────────────────────────────────────── */
+/* ── Unified File Drop Zone ───────────────────────────────────────────────── */
 
 .file-drop-zone {
   display: flex;
@@ -89,14 +83,12 @@
   gap: var(--space-2);
   border: 2px dashed var(--color-border);
   border-radius: var(--radius-md);
-  padding: var(--space-6) var(--space-4);
+  padding: var(--space-8) var(--space-4);
   text-align: center;
   cursor: pointer;
   transition: border-color var(--transition-fast),
               background var(--transition-fast);
   background: var(--color-bg);
-  min-height: 96px;
-  justify-content: center;
 }
 
 .file-drop-zone:hover,
@@ -106,21 +98,28 @@
   outline: none;
 }
 
+.file-drop-zone.is-dragging {
+  border-color: var(--color-teal-500);
+  background: var(--color-teal-50);
+  border-style: solid;
+}
+
 .file-drop-zone.has-file {
   border-color: var(--color-teal-500);
   border-style: solid;
   background: var(--color-teal-50);
+  padding: var(--space-5) var(--space-4);
 }
 
 .file-drop-zone__icon {
-  font-size: 24px;
+  font-size: 28px;
   line-height: 1;
+  color: var(--color-teal-600);
 }
 
 .file-drop-zone__text {
   font-size: var(--text-sm);
   color: var(--color-text-secondary);
-  word-break: break-all;
 }
 
 .file-drop-zone.has-file .file-drop-zone__text {
@@ -128,14 +127,91 @@
   font-weight: var(--font-weight-medium);
 }
 
-.file-drop-zone__size {
+.file-drop-zone__hint {
   font-size: var(--text-xs);
   color: var(--color-text-muted);
+  letter-spacing: 0.03em;
 }
 
 .file-input-hidden {
   display: none;
 }
+
+/* ── File List ────────────────────────────────────────────────────────────── */
+
+.file-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.file-list__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+}
+
+.file-type-badge {
+  flex-shrink: 0;
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: 0.06em;
+  border-radius: var(--radius-sm);
+  padding: 2px 6px;
+}
+
+.file-type-badge--pdf {
+  background: var(--color-teal-100);
+  color: var(--color-teal-700);
+  border: 1px solid var(--color-teal-400);
+}
+
+.file-type-badge--csv {
+  background: var(--color-sand-100);
+  color: var(--color-sand-600);
+  border: 1px solid var(--color-sand-200);
+}
+
+.file-list__name {
+  flex: 1;
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+.file-list__size {
+  flex-shrink: 0;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.file-list__remove {
+  flex-shrink: 0;
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+  border-radius: var(--radius-sm);
+  transition: color var(--transition-fast);
+}
+
+.file-list__remove:hover {
+  color: var(--color-fail-text);
+}
+
 
 /* ── Text Inputs ──────────────────────────────────────────────────────────── */
 
@@ -151,6 +227,7 @@
   transition: border-color var(--transition-fast),
               box-shadow var(--transition-fast);
   appearance: none;
+  box-sizing: border-box;
 }
 
 .form-input::placeholder {
@@ -209,8 +286,9 @@
 /* ── Responsive ───────────────────────────────────────────────────────────── */
 
 @media (max-width: 600px) {
-  .form-grid,
   .form-row {
     grid-template-columns: 1fr;
   }
+
+
 }
