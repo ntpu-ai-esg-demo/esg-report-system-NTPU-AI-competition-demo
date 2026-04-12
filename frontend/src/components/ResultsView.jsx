@@ -3,18 +3,28 @@ import './ResultsView.css'
 
 // ── Sub-components ─────────────────────────────────────────────────────────
 
-function StatusBadge({ status }) {
+function StatusBadge({ status, hasWarnings }) {
+  const displayStatus = status === 'Pass' && hasWarnings ? 'Warning' : status
+  const label =
+    displayStatus === 'Pass'    ? '✓ 通過' :
+    displayStatus === 'Warning' ? '⚠ 通過（含警告）' :
+                                  '✕ 不符'
   return (
-    <span className={`status-badge status-badge--${status}`}>
-      {status === 'Pass' ? '✓ 通過' : '✕ 不符'}
+    <span className={`status-badge status-badge--${displayStatus}`}>
+      {label}
     </span>
   )
 }
 
 function RecordCard({ record }) {
   const { indicator, metric_code, topic, generated_text, compliance } = record
-  const failedCheckpoints = compliance?.failed_checkpoints ?? []
-  const passedCheckpoints = compliance?.passed_checkpoints ?? []
+  const failedCheckpoints  = compliance?.failed_checkpoints ?? []
+  const passedCheckpoints  = compliance?.passed_checkpoints ?? []
+  const warnings           = compliance?.warnings ?? []
+  // Passed checkpoints that have a warning are shown in the warning group, not the pass group
+  const warnedIds          = new Set(warnings.map((w) => w.checkpoint_id))
+  const cleanPassCheckpoints = passedCheckpoints.filter((cp) => !warnedIds.has(cp))
+  const hasWarnings        = warnings.length > 0
 
   return (
     <article className="record-card">
@@ -24,23 +34,40 @@ function RecordCard({ record }) {
           <span className="metric-code">{metric_code}</span>
         </div>
         <h3 className="record-card__topic">{topic}</h3>
-        {compliance && <StatusBadge status={compliance.status} />}
+        {compliance && <StatusBadge status={compliance.status} hasWarnings={hasWarnings} />}
       </header>
 
       <div className="record-card__body">
         <p className="record-card__text">{generated_text}</p>
       </div>
 
-      {compliance && (passedCheckpoints.length > 0 || failedCheckpoints.length > 0) && (
+      {compliance && (cleanPassCheckpoints.length > 0 || warnings.length > 0 || failedCheckpoints.length > 0) && (
         <div className="record-card__checkpoints">
-          {passedCheckpoints.length > 0 && (
+          {cleanPassCheckpoints.length > 0 && (
             <div className="checkpoint-group checkpoint-group--pass">
-              <h4 className="checkpoint-group__title">通過查核點 ({passedCheckpoints.length})</h4>
+              <h4 className="checkpoint-group__title">通過查核點 ({cleanPassCheckpoints.length})</h4>
               <ul className="checkpoint-list">
-                {passedCheckpoints.map((cp) => (
+                {cleanPassCheckpoints.map((cp) => (
                   <li key={cp} className="checkpoint-item checkpoint-item--pass">
                     <span className="checkpoint-item__icon">✓</span>
                     {cp}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {warnings.length > 0 && (
+            <div className="checkpoint-group checkpoint-group--warning">
+              <h4 className="checkpoint-group__title">警告查核點 ({warnings.length})</h4>
+              <ul className="checkpoint-list">
+                {warnings.map((w) => (
+                  <li key={w.checkpoint_id} className="checkpoint-item checkpoint-item--warning">
+                    <span className="checkpoint-item__icon">⚠</span>
+                    <span>
+                      <strong>{w.checkpoint_id}</strong>：{w.message}
+                      {w.suggestion && <span className="checkpoint-item__suggestion"> — {w.suggestion}</span>}
+                    </span>
                   </li>
                 ))}
               </ul>
@@ -89,9 +116,10 @@ export default function ResultsView({ jobData, companyContext, onReset, onBackTo
   const agent3Records = jobData?.agent3_records ?? []
 
   // Summary counts
-  const passCount = agent3Records.filter((r) => r.status === 'Pass').length
-  const failCount = agent3Records.filter((r) => r.status === 'Fail').length
-  const totalCount = agent2Records.length
+  const passCount    = agent3Records.filter((r) => r.status === 'Pass' && (r.warnings ?? []).length === 0).length
+  const warnCount    = agent3Records.filter((r) => r.status === 'Pass' && (r.warnings ?? []).length > 0).length
+  const failCount    = agent3Records.filter((r) => r.status === 'Fail').length
+  const totalCount   = agent2Records.length
 
   // Format date
   const generatedDate = completedAt
@@ -125,9 +153,16 @@ export default function ResultsView({ jobData, companyContext, onReset, onBackTo
 
       {/* Summary bar */}
       <div className="results-summary">
-        <span className="summary-stat summary-stat--pass">
-          <span className="summary-stat__num">{passCount}</span> 項通過
-        </span>
+        {passCount > 0 && (
+          <span className="summary-stat summary-stat--pass">
+            <span className="summary-stat__num">{passCount}</span> 項通過
+          </span>
+        )}
+        {warnCount > 0 && (
+          <span className="summary-stat summary-stat--warning">
+            <span className="summary-stat__num">{warnCount}</span> 項含警告
+          </span>
+        )}
         {failCount > 0 && (
           <span className="summary-stat summary-stat--fail">
             <span className="summary-stat__num">{failCount}</span> 項不符

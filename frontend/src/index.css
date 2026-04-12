@@ -501,6 +501,12 @@ textarea:focus-visible {
   border: 1px solid var(--color-success-border);
 }
 
+.status-badge--Warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  border: 1px solid var(--color-warning-border);
+}
+
 .status-badge--Fail {
   background: var(--color-error-bg);
   color: var(--color-error-text);

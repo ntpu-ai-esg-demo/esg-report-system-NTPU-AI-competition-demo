@@ -80,6 +80,12 @@
   border-color: var(--color-success-border);
 }
 
+.summary-stat--warning {
+  background: var(--color-warning-bg);
+  color: var(--color-warning-text);
+  border-color: var(--color-warning-border);
+}
+
 .summary-stat--fail {
   background: var(--color-error-bg);
   color: var(--color-error-text);
@@ -165,6 +171,11 @@
   border-top: none;
 }
 
+.checkpoint-group--warning {
+  background: var(--color-warning-bg);
+  border-top: 1px solid var(--color-warning-border);
+}
+
 .checkpoint-group--fail {
   background: var(--color-error-bg);
   border-top: 1px solid var(--color-error-border);
@@ -176,8 +187,9 @@
   margin-bottom: var(--space-3);
 }
 
-.checkpoint-group--pass .checkpoint-group__title { color: var(--color-success-text); }
-.checkpoint-group--fail .checkpoint-group__title { color: var(--color-error-text); }
+.checkpoint-group--pass    .checkpoint-group__title { color: var(--color-success-text); }
+.checkpoint-group--warning .checkpoint-group__title { color: var(--color-warning-text); }
+.checkpoint-group--fail    .checkpoint-group__title { color: var(--color-error-text); }
 
 .checkpoint-list {
   list-style: none;
@@ -194,8 +206,14 @@
   line-height: var(--leading-snug);
 }
 
-.checkpoint-item--pass { color: var(--color-success-text); }
-.checkpoint-item--fail { color: var(--color-error-text); }
+.checkpoint-item--pass    { color: var(--color-success-text); }
+.checkpoint-item--warning { color: var(--color-warning-text); }
+.checkpoint-item--fail    { color: var(--color-error-text); }
+
+.checkpoint-item__suggestion {
+  font-style: italic;
+  opacity: 0.85;
+}
 
 .checkpoint-item__icon {
   font-weight: var(--font-weight-semibold);

@@ -19,10 +19,15 @@ function AgentCard({ label, status, duration }) {
   )
 }
 
-function StatusBadge({ status }) {
+function StatusBadge({ status, hasWarnings }) {
+  const displayStatus = status === 'Pass' && hasWarnings ? 'Warning' : status
+  const label =
+    displayStatus === 'Pass'    ? '✓ 通過' :
+    displayStatus === 'Warning' ? '⚠ 通過（含警告）' :
+                                  '✕ 不符'
   return (
-    <span className={`status-badge status-badge--${status}`}>
-      {status === 'Pass' ? '✓ 通過' : '✕ 不符'}
+    <span className={`status-badge status-badge--${displayStatus}`}>
+      {label}
     </span>
   )
 }
@@ -128,7 +133,7 @@ export default function ProgressView({ jobData, jobId, title = '報告生成中�
                   <div className="compliance-row" key={`${r.indicator}-${r.metric_code}`}>
                     <span className="indicator-tag">{r.indicator}</span>
                     <span className="metric-code">{r.metric_code}</span>
-                    <StatusBadge status={r.status} />
+                    <StatusBadge status={r.status} hasWarnings={(r.warnings ?? []).length > 0} />
                   </div>
                 ))}
               </div>
