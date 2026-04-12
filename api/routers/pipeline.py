@@ -264,6 +264,7 @@ def run_agent3_job(job_id: str) -> None:
                 "status": verification.get("status"),
                 "passed_checkpoints": verification.get("passed_checkpoints", []),
                 "failed_checkpoints": verification.get("failed_checkpoints", []),
+                "warnings": verification.get("warnings", []),
                 "errors": verification.get("errors", []),
             }
             agent3_records.append(a3_record)
