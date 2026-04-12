@@ -1,5 +1,15 @@
 import { useMemo } from 'react'
+import { CHECKPOINT_DESCRIPTIONS, FIELD_LABELS } from '../constants'
 import './ResultsView.css'
+
+// ── Helpers ─────────────────────────────────────────────────────────────────
+
+// Replace technical variable names in error messages with plain Chinese labels
+const FIELD_RE = new RegExp(`\\b(${Object.keys(FIELD_LABELS).join('|')})\\b`, 'g')
+function formatMessage(msg) {
+  if (!msg) return msg
+  return msg.replace(FIELD_RE, (m) => FIELD_LABELS[m] ?? m)
+}
 
 // ── Sub-components ─────────────────────────────────────────────────────────
 
@@ -16,15 +26,34 @@ function StatusBadge({ status, hasWarnings }) {
   )
 }
 
+function InfoTooltip({ checkpointId }) {
+  const desc = CHECKPOINT_DESCRIPTIONS[checkpointId]
+  if (!desc) return null
+  return (
+    <span className="info-tooltip" aria-label={desc} role="tooltip">
+      <span className="info-tooltip__icon" aria-hidden="true">i</span>
+      <span className="info-tooltip__bubble">{desc}</span>
+    </span>
+  )
+}
+
 function RecordCard({ record }) {
   const { indicator, metric_code, topic, generated_text, compliance } = record
   const failedCheckpoints  = compliance?.failed_checkpoints ?? []
   const passedCheckpoints  = compliance?.passed_checkpoints ?? []
   const warnings           = compliance?.warnings ?? []
-  // Passed checkpoints that have a warning are shown in the warning group, not the pass group
-  const warnedIds          = new Set(warnings.map((w) => w.checkpoint_id))
+
+  // Build fast lookup: checkpoint_id → error detail
+  const errorMap = useMemo(() => {
+    const m = {}
+    for (const e of (compliance?.errors ?? [])) m[e.checkpoint_id] = e
+    return m
+  }, [compliance])
+
+  // Passed checkpoints that triggered a warning are shown in the warning group
+  const warnedIds            = new Set(warnings.map((w) => w.checkpoint_id))
   const cleanPassCheckpoints = passedCheckpoints.filter((cp) => !warnedIds.has(cp))
-  const hasWarnings        = warnings.length > 0
+  const hasWarnings          = warnings.length > 0
 
   return (
     <article className="record-card">
@@ -43,6 +72,8 @@ function RecordCard({ record }) {
 
       {compliance && (cleanPassCheckpoints.length > 0 || warnings.length > 0 || failedCheckpoints.length > 0) && (
         <div className="record-card__checkpoints">
+
+          {/* ── Passed ── */}
           {cleanPassCheckpoints.length > 0 && (
             <div className="checkpoint-group checkpoint-group--pass">
               <h4 className="checkpoint-group__title">通過查核點 ({cleanPassCheckpoints.length})</h4>
@@ -50,13 +81,15 @@ function RecordCard({ record }) {
                 {cleanPassCheckpoints.map((cp) => (
                   <li key={cp} className="checkpoint-item checkpoint-item--pass">
                     <span className="checkpoint-item__icon">✓</span>
-                    {cp}
+                    <span className="checkpoint-item__label">{cp}</span>
+                    <InfoTooltip checkpointId={cp} />
                   </li>
                 ))}
               </ul>
             </div>
           )}
 
+          {/* ── Warning ── */}
           {warnings.length > 0 && (
             <div className="checkpoint-group checkpoint-group--warning">
               <h4 className="checkpoint-group__title">警告查核點 ({warnings.length})</h4>
@@ -64,9 +97,15 @@ function RecordCard({ record }) {
                 {warnings.map((w) => (
                   <li key={w.checkpoint_id} className="checkpoint-item checkpoint-item--warning">
                     <span className="checkpoint-item__icon">⚠</span>
-                    <span>
-                      <strong>{w.checkpoint_id}</strong>：{w.message}
-                      {w.suggestion && <span className="checkpoint-item__suggestion"> — {w.suggestion}</span>}
+                    <span className="checkpoint-item__body">
+                      <span className="checkpoint-item__label">
+                        {w.checkpoint_id}
+                        <InfoTooltip checkpointId={w.checkpoint_id} />
+                      </span>
+                      <span className="checkpoint-item__reason">
+                        {formatMessage(w.message)}
+                        {w.suggestion && <span className="checkpoint-item__suggestion"> — {formatMessage(w.suggestion)}</span>}
+                      </span>
                     </span>
                   </li>
                 ))}
@@ -74,19 +113,35 @@ function RecordCard({ record }) {
             </div>
           )}
 
+          {/* ── Failed ── */}
           {failedCheckpoints.length > 0 && (
             <div className="checkpoint-group checkpoint-group--fail">
               <h4 className="checkpoint-group__title">未通過查核點 ({failedCheckpoints.length})</h4>
               <ul className="checkpoint-list">
-                {failedCheckpoints.map((cp) => (
-                  <li key={cp} className="checkpoint-item checkpoint-item--fail">
-                    <span className="checkpoint-item__icon">✕</span>
-                    {cp}
-                  </li>
-                ))}
+                {failedCheckpoints.map((cp) => {
+                  const err = errorMap[cp]
+                  return (
+                    <li key={cp} className="checkpoint-item checkpoint-item--fail">
+                      <span className="checkpoint-item__icon">✕</span>
+                      <span className="checkpoint-item__body">
+                        <span className="checkpoint-item__label">
+                          {cp}
+                          <InfoTooltip checkpointId={cp} />
+                        </span>
+                        {err && (
+                          <span className="checkpoint-item__reason">
+                            {formatMessage(err.message)}
+                            {err.suggestion && <span className="checkpoint-item__suggestion"> — {formatMessage(err.suggestion)}</span>}
+                          </span>
+                        )}
+                      </span>
+                    </li>
+                  )
+                })}
               </ul>
             </div>
           )}
+
         </div>
       )}
     </article>
@@ -116,10 +171,10 @@ export default function ResultsView({ jobData, companyContext, onReset, onBackTo
   const agent3Records = jobData?.agent3_records ?? []
 
   // Summary counts
-  const passCount    = agent3Records.filter((r) => r.status === 'Pass' && (r.warnings ?? []).length === 0).length
-  const warnCount    = agent3Records.filter((r) => r.status === 'Pass' && (r.warnings ?? []).length > 0).length
-  const failCount    = agent3Records.filter((r) => r.status === 'Fail').length
-  const totalCount   = agent2Records.length
+  const passCount  = agent3Records.filter((r) => r.status === 'Pass' && (r.warnings ?? []).length === 0).length
+  const warnCount  = agent3Records.filter((r) => r.status === 'Pass' && (r.warnings ?? []).length > 0).length
+  const failCount  = agent3Records.filter((r) => r.status === 'Fail').length
+  const totalCount = agent2Records.length
 
   // Format date
   const generatedDate = completedAt
