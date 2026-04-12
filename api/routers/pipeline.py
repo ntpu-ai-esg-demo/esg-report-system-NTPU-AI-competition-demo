@@ -1,9 +1,10 @@
 """
 api/routers/pipeline.py
 
-POST /pipeline/run   — upload files + start pipeline job
-GET  /pipeline/status/{job_id}  — poll for progress + partial results
-GET  /pipeline/jobs  — list recent jobs
+POST /pipeline/run                      — upload files + start pipeline job
+GET  /pipeline/status/{job_id}          — poll for progress + partial results
+GET  /pipeline/jobs                     — list recent jobs
+POST /pipeline/{job_id}/run-compliance  — submit (possibly edited) agent2 records → run agent3
 """
 
 import json
@@ -14,15 +15,18 @@ from datetime import datetime
 from pathlib import Path
 
 from fastapi import APIRouter, BackgroundTasks, File, Form, HTTPException, UploadFile
+from pydantic import BaseModel
 
 from api.job_store import (
     append_agent2_record,
     append_agent3_record,
+    clear_agent3_records,
     create_job,
     get_job,
     is_any_job_running,
     list_jobs,
     set_active_job,
+    set_agent2_records,
     update_job,
 )
 from api.models.job import JobCreatedResponse, JobStatusResponse
@@ -43,7 +47,7 @@ def _clear_directories() -> None:
                     f.unlink()
 
 
-# ── Background pipeline task ──────────────────────────────────────────────────
+# ── Agent 1 + 2 background task ────────────────────────────────────────────���──
 
 def run_pipeline_job(
     job_id: str,
@@ -56,14 +60,14 @@ def run_pipeline_job(
     model: str,
 ) -> None:
     """
+    Runs Agent1 and Agent2 only.  Stops at status='agent2_completed' and waits
+    for the user to review / edit the generated paragraphs before Agent3 runs.
+
     Runs as a sync function so FastAPI executes it in a thread pool,
     keeping the event loop free for status-poll requests during the run.
-
-    Imports happen inside the function to avoid circular import issues
-    at module load time and because sys.path is set by api/main.py first.
     """
     try:
-        # ── Dynamic imports (path manipulation done in api/main.py) ──────────
+        # ── Dynamic imports ───────────────────────────────────────────────────
         from Agent1.stage1_page_locator import build_client
         from Agent1.stage1_page_locator import run_single_pdf as s1_run
         from Agent1.stage2_content_extractor import run_single_pdf as s2_run
@@ -71,7 +75,6 @@ def run_pipeline_job(
         from pipeline.main import (
             DEMO_INDICATORS,
             INDICATOR_META,
-            generate_pipeline_report,
         )
         from src.config import FACT_DATA_PATH
         from src.pipeline import ESGPipeline
@@ -114,7 +117,7 @@ def run_pipeline_job(
 
         csv_data = process_csv(csv_path, company_name)
 
-        # Build agent1_output (mirrors pipeline/main.py run_agent1 output)
+        # Build agent1_output
         agent1_output = {
             "company_id": company_id,
             "company_name": company_name,
@@ -138,6 +141,7 @@ def run_pipeline_job(
                 "page_locations": s1_result.get("stage1", {}),
                 "compliance_facts": csv_data["compliance_facts"],
             },
+            agent1_output_full=agent1_output,   # stored internally for Agent3 re-run
         )
 
         # Write fact_db to the path ESGPipeline expects
@@ -146,7 +150,6 @@ def run_pipeline_job(
             json.dump(agent1_output["fact_db"], f, ensure_ascii=False, indent=2)
 
         # ── Agent 2 — per-indicator generation ───────────────────────────────
-        # Build ordered list of (indicator, sasb_code, topic)
         all_codes: list[tuple[str, str, str]] = []
         for indicator in DEMO_INDICATORS:
             meta = INDICATOR_META[indicator]
@@ -191,12 +194,45 @@ def run_pipeline_job(
             json.dump(agent2_records, f, ensure_ascii=False, indent=2)
         update_job(job_id, stages_agent2_done=time.time() - t1)
 
-        # ── Agent 3 — per-record compliance verification ──────────────────────
+        # ── Pause — wait for user to review / edit before Agent3 ────────────��
+        update_job(
+            job_id,
+            status="agent2_completed",
+            current_stage="等待確認生成內容",
+            progress_pct=70,
+        )
+
+    except Exception as exc:
+        update_job(
+            job_id,
+            status="failed",
+            current_stage=f"Failed at: {get_job(job_id).get('current_stage', 'unknown')}",
+            error=str(exc),
+            completed_at=datetime.now().isoformat(),
+        )
+        raise
+    finally:
+        set_active_job(None)
+
+
+# ── Agent 3 background task (triggered by run-compliance endpoint) ───────��─────
+
+def run_agent3_job(job_id: str) -> None:
+    """
+    Runs Agent3 compliance verification using the current agent2_records
+    (which may include user edits), then generates the pipeline report.
+    """
+    try:
         from Agent3.compliance_agent import ComplianceAgent
+        from pipeline.main import generate_pipeline_report
+
+        job = get_job(job_id)
+        agent2_records = job["agent2_records"]
+        agent1_output = job["agent1_output_full"]
+        compliance_facts = agent1_output["compliance_facts"]
 
         checklist_path = PROJECT_ROOT / "Agent3" / "compliance_checklist.json"
         compliance_agent = ComplianceAgent(str(checklist_path))
-        compliance_facts = agent1_output["compliance_facts"]
         total_a3 = len(agent2_records)
 
         agent3_records: list[dict] = []
@@ -228,6 +264,7 @@ def run_pipeline_job(
                 "status": verification.get("status"),
                 "passed_checkpoints": verification.get("passed_checkpoints", []),
                 "failed_checkpoints": verification.get("failed_checkpoints", []),
+                "warnings": verification.get("warnings", []),
                 "errors": verification.get("errors", []),
             }
             agent3_records.append(a3_record)
@@ -296,7 +333,6 @@ async def run_pipeline(
     job_id = str(uuid.uuid4())
     pdf_path = INPUT_DATA_DIR / f"{job_id}_input.pdf"
     csv_path = INPUT_DATA_DIR / f"{job_id}_input.csv"
-    # Preserve the original uploaded filenames for use in reports
     pdf_original_name = pdf_file.filename or f"{job_id}_input.pdf"
     csv_original_name = csv_file.filename or f"{job_id}_input.csv"
     pdf_path.write_bytes(await pdf_file.read())
@@ -322,6 +358,65 @@ async def run_pipeline(
         status="queued",
         message=f"Pipeline started. Poll /api/pipeline/status/{job_id} for progress.",
     )
+
+
+class ComplianceRunRequest(BaseModel):
+    records: list[dict]  # [{metric_code: str, generated_text: str}, ...]
+
+
+@router.post("/pipeline/{job_id}/run-compliance", status_code=202)
+async def run_compliance(
+    job_id: str,
+    body: ComplianceRunRequest,
+    background_tasks: BackgroundTasks,
+) -> dict:
+    """
+    Accept (possibly edited) agent2 records and kick off Agent3.
+    Can be called after agent2_completed or after a previous completed run
+    (allowing the user to re-edit and re-verify).
+    """
+    job = get_job(job_id)
+    if job is None:
+        raise HTTPException(status_code=404, detail=f"Job not found: {job_id}")
+    if job["status"] not in ("agent2_completed", "completed"):
+        raise HTTPException(
+            status_code=409,
+            detail=f"Cannot run compliance from status '{job['status']}'. "
+                   "Expected 'agent2_completed' or 'completed'.",
+        )
+    if job.get("agent1_output_full") is None:
+        raise HTTPException(
+            status_code=500,
+            detail="Agent1 output not available. Re-run the full pipeline.",
+        )
+
+    # Apply the edited generated_text values to the stored agent2_records
+    edit_map = {r["metric_code"]: r["generated_text"] for r in body.records}
+    updated_records = [
+        {**rec, "generated_text": edit_map.get(rec["metric_code"], rec["generated_text"])}
+        for rec in job["agent2_records"]
+    ]
+    set_agent2_records(job_id, updated_records)
+
+    # Also persist updated agent2 output
+    OUTPUT_DIR.mkdir(exist_ok=True)
+    with open(OUTPUT_DIR / "agent2_output.json", "w", encoding="utf-8") as f:
+        json.dump(updated_records, f, ensure_ascii=False, indent=2)
+
+    # Reset agent3 state and re-activate the job gate
+    clear_agent3_records(job_id)
+    update_job(
+        job_id,
+        status="agent3_running",
+        current_stage="合規驗證中",
+        progress_pct=70,
+        completed_at=None,
+        error=None,
+    )
+    set_active_job(job_id)
+    background_tasks.add_task(run_agent3_job, job_id)
+
+    return {"job_id": job_id, "status": "agent3_running"}
 
 
 @router.get("/pipeline/status/{job_id}", response_model=JobStatusResponse)

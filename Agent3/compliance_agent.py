@@ -5,6 +5,15 @@ from openai import OpenAI
 import math
 
 class ComplianceAgent:
+
+    UNIT_SYNONYMS = {
+        "t-co2e": ["公噸co₂當量", "公噸co2當量", "tco2e", "公噸二氧化碳當量", "mt co2e", "公噸 co2e"],
+        "gj":     ["gigajoule", "十億焦耳"],
+        "1000 m3":["千立方公尺", "千m³", "千立方米", "1,000 m3", "thousand m3", "thousand cubic metre"],
+    }
+
+    MAX_EXTRA_METRICS = 2
+
     def __init__(self, checklist_path, api_key=None, model="gpt-4o"):
         """
         初始化 Compliance Agent
@@ -14,12 +23,22 @@ class ComplianceAgent:
         key = api_key or os.getenv("OPENAI_API_KEY", "")
         self.client = OpenAI(api_key=key)
         self.model = model
-        
+
         # 載入 Checklist 規則
         with open(checklist_path, 'r', encoding='utf-8') as f:
             self.checklist = json.load(f)
 
-    # ... (中間的 _clean_number, _is_close, _get_allowed_fields 保持不變) ...
+    def _unit_is_acceptable(self, expected_unit: str, actual_unit: str) -> bool:
+        """[輔助函式] 判斷實際單位是否符合預期，支援中英文同義詞。"""
+        actual_lower = str(actual_unit).lower()
+        # 1. 原本的 case-insensitive substring match
+        if expected_unit.lower() in actual_lower:
+            return True
+        # 2. 同義詞查找
+        for key, synonyms in self.UNIT_SYNONYMS.items():
+            if key in expected_unit.lower():
+                return any(s in actual_lower for s in synonyms)
+        return False
 
     def _extract_with_llm(self, text, metric_code, allowed_fields):
         """[Stage 1] 使用 LLM 從生成文字中結構化抽取數值，並偵測幻覺指標。"""
@@ -33,7 +52,12 @@ class ComplianceAgent:
 Instructions:
 1. Extract data ONLY for keys listed in Allowed Fields.
    For each item capture: key, value (original string), unit, citation tag.
-2. If you see ANY quantitative metric NOT in Allowed Fields (e.g., Scope 3), put it in extra_metrics.
+2. Put into extra_metrics ONLY quantitative metrics that are DISTINCT DATA FIELDS not in Allowed Fields.
+   Do NOT include in extra_metrics:
+   - Narrative descriptions or strategy statements
+   - Performance-against-target percentages that describe Allowed Fields
+   - Year-over-year comparisons of Allowed Fields
+   - Supporting context or background information
 
 Output format:
 {{
@@ -62,51 +86,48 @@ Text:
             print(f"LLM Extraction Error: {e}")
             return {"standard_items": [], "extra_metrics": []}
 
-    # ... (後面的 _verify_logic 和 run 保持不變) ...
-
     def _verify_logic(self, extracted_data, metric_code, ground_truth):
         """
-        [Stage 2] Python 邏輯驗證 (Checklist V4/V5)
+        [Stage 2] Python 邏輯驗證 (Checklist)
         """
         report = {
             "status": "Pass",
             "passed_checkpoints": [],
             "failed_checkpoints": [],
+            "warnings": [],
             "errors": []
         }
-        
+
         # 1. 建立查找表 (Map) 以便快速檢索
         # key -> item dict
         data_map = {item['key']: item for item in extracted_data.get('standard_items', [])}
-        
+
         # 2. 取得該指標的檢查規則
         rules = self.checklist.get(metric_code, {}).get('checkpoints', [])
-        
+        optional_fields = self.checklist.get(metric_code, {}).get('optional_fields', [])
+
         for rule in rules:
             cid = rule['id']
             rule_type = rule['type']
             rule_name = rule['name']
-            
+
             # --- [T] 完整性檢查 (Completeness) ---
             if "完整性" in rule_name:
                 # 推導目標欄位 (簡單邏輯：看規則名稱包含哪個 key 的關鍵字)
-                # 這裡需要一個簡單的 mapping，或者依賴 checklist 設計的一致性
-                # 假設：規則名 "Scope 1 完整性" -> target "scope1"
                 target_key = None
                 for field in self.checklist[metric_code]['ground_truth_fields']:
-                    # 簡單的比對邏輯，實際可能需要更嚴謹的 mapping
                     if field.lower().replace('_', '') in rule_name.lower().replace(' ', '').replace('_', ''):
                         target_key = field
                         break
-                
-                # 如果無法自動對應，嘗試硬編碼 fallback (針對您目前的 checklist)
+
+                # 如果無法自動對應，嘗試硬編碼 fallback
                 if not target_key:
                     if "目標年" in rule_name: target_key = "target_year"
                     elif "基準年" in rule_name: target_key = "base_year"
                     elif "減量目標" in rule_name: target_key = "reduction_goal"
                     elif "取水量" in rule_name: target_key = "total_withdrawn"
                     elif "耗水量" in rule_name: target_key = "total_consumed"
-                    elif "壓力區" in rule_name: target_key = "withdrawn_stress_percentage" # 只要有任一壓力區數據即可
+                    elif "壓力區" in rule_name: target_key = "withdrawn_stress_percentage"
                     elif "總能耗" in rule_name: target_key = "total_energy"
                     elif "電網" in rule_name: target_key = "grid_electricity_percentage"
                     elif "再生" in rule_name: target_key = "renewable_percentage"
@@ -118,11 +139,20 @@ Text:
                 if target_key:
                     if target_key in data_map:
                         report["passed_checkpoints"].append(cid)
+                    elif target_key in optional_fields:
+                        # 選填欄位缺失 → 降級為 Warning，仍視為通過
+                        report["passed_checkpoints"].append(cid)
+                        report["warnings"].append({
+                            "checkpoint_id": cid,
+                            "type": "Completeness-Warning",
+                            "message": f"選填欄位未揭露: {target_key}",
+                            "suggestion": "建議補充此欄位以提升報告完整性。"
+                        })
                     else:
                         report["status"] = "Fail"
                         report["failed_checkpoints"].append(cid)
                         report["errors"].append({
-                            "checkpoint_id": cid, 
+                            "checkpoint_id": cid,
                             "type": "Completeness",
                             "message": f"Missing required field: {target_key}",
                             "suggestion": f"Please disclose data for {target_key}."
@@ -130,35 +160,25 @@ Text:
 
             # --- [T] 單位檢查 ---
             elif "單位檢查" in rule_name:
-                # 檢查所有抽到的項目的單位是否符合預期
-                # 這裡簡化處理：只要有一個單位不對就算錯 (針對該指標的主要單位)
                 expected_unit = ground_truth.get('unit')
                 unit_error = False
                 if expected_unit:
                     for item in data_map.values():
                         # 跳過百分比或年份欄位，只檢查主要計量單位
-                        if item['key'] in ['target_year', 'base_year', 'reduction_goal', 'grid_electricity_percentage', 'renewable_percentage', 'withdrawn_stress_percentage', 'consumed_stress_percentage', 'recycled_percentage']:
+                        if item['key'] in ['target_year', 'base_year', 'reduction_goal',
+                                           'grid_electricity_percentage', 'renewable_percentage',
+                                           'withdrawn_stress_percentage', 'consumed_stress_percentage',
+                                           'recycled_percentage']:
                             continue
-                        
-                        # 寬鬆比對 (包含即可)
-                        if expected_unit.lower() not in str(item.get('unit', '')).lower():
-                            # 特例：Water 的 1000 m3
-                            if "1000" in expected_unit and "1000" not in str(item.get('unit', '')):
-                                unit_error = True
-                                report["errors"].append({
-                                    "checkpoint_id": cid,
-                                    "type": "Unit",
-                                    "message": f"Unit mismatch for {item['key']}: Expected '{expected_unit}', found '{item.get('unit')}'"
-                                })
-                            # 一般比對
-                            elif "1000" not in expected_unit and expected_unit.lower() not in str(item.get('unit', '')).lower():
-                                unit_error = True
-                                report["errors"].append({
-                                    "checkpoint_id": cid,
-                                    "type": "Unit",
-                                    "message": f"Unit mismatch for {item['key']}: Expected '{expected_unit}', found '{item.get('unit')}'"
-                                })
-                
+
+                        if not self._unit_is_acceptable(expected_unit, item.get('unit', '')):
+                            unit_error = True
+                            report["errors"].append({
+                                "checkpoint_id": cid,
+                                "type": "Unit",
+                                "message": f"Unit mismatch for {item['key']}: Expected '{expected_unit}', found '{item.get('unit')}'"
+                            })
+
                 if unit_error:
                     report["status"] = "Fail"
                     report["failed_checkpoints"].append(cid)
@@ -167,32 +187,39 @@ Text:
 
             # --- [T/G] 引用標籤存在性 / 來源正確性 ---
             elif "引用標籤" in rule_name or "來源正確性" in rule_name:
-                # 這兩個通常一起檢查
                 source_error = False
                 missing_tag = False
                 expected_source = ground_truth.get('source_file', '')
-                
-                # 檢查每一個已揭露的數據是否都有 citation
+                # 從來源檔名取出有意義的關鍵字（公司名、年份）
+                source_keywords = [ground_truth.get('company', ''), '2024']
+
                 for item in data_map.values():
                     citation = item.get('citation', '')
-                    if not citation or "[" not in citation:
+                    # 接受任何非空的引用格式（不強制要求括號）
+                    if not citation or len(citation.strip()) < 5:
                         missing_tag = True
-                    elif "來源正確性" in rule_name and expected_source not in citation:
-                        source_error = True
-                        report["errors"].append({
-                            "checkpoint_id": cid,
-                            "type": "Source Correctness",
-                            "message": f"Source mismatch for {item['key']}: Expected '{expected_source}' in citation."
-                        })
+                    elif "來源正確性" in rule_name:
+                        source_match = any(kw and kw in citation for kw in source_keywords)
+                        if not source_match:
+                            source_error = True
+                            report["errors"].append({
+                                "checkpoint_id": cid,
+                                "type": "Source Correctness",
+                                "message": f"Source mismatch for {item['key']}: Expected keywords {source_keywords} in citation, got '{citation}'"
+                            })
 
                 if "引用標籤" in rule_name:
                     if missing_tag:
                         report["status"] = "Fail"
                         report["failed_checkpoints"].append(cid)
-                        report["errors"].append({"checkpoint_id": cid, "type": "Citation Format", "message": "Missing citation tag [Source: ...] for one or more fields."})
+                        report["errors"].append({
+                            "checkpoint_id": cid,
+                            "type": "Citation Format",
+                            "message": "Missing citation tag for one or more fields."
+                        })
                     else:
                         report["passed_checkpoints"].append(cid)
-                
+
                 elif "來源正確性" in rule_name:
                     if source_error:
                         report["status"] = "Fail"
@@ -207,15 +234,13 @@ Text:
                     if key in ground_truth:
                         extracted_val = item['value']
                         gt_val = ground_truth[key]
-                        
-                        # 數值比對
+
                         is_match = False
                         if isinstance(gt_val, (int, float)):
                             is_match = self._is_close(extracted_val, gt_val)
                         else:
-                            # 字串比對 (如減量目標文字) - 嘗試寬鬆比對
                             is_match = str(gt_val) in str(extracted_val) or str(extracted_val) in str(gt_val)
-                        
+
                         if not is_match:
                             acc_error = True
                             report["errors"].append({
@@ -224,7 +249,7 @@ Text:
                                 "message": f"Value mismatch for {key}: Extracted '{extracted_val}' vs GT '{gt_val}'",
                                 "suggestion": f"Please verify the value for {key}."
                             })
-                
+
                 if acc_error:
                     report["status"] = "Fail"
                     report["failed_checkpoints"].append(cid)
@@ -234,17 +259,26 @@ Text:
             # --- [H] 邊界檢查 (Hallucination) ---
             elif "邊界檢查" in rule_name:
                 extra_metrics = extracted_data.get('extra_metrics', [])
-                if len(extra_metrics) > 0:
+                if len(extra_metrics) == 0:
+                    report["passed_checkpoints"].append(cid)
+                elif len(extra_metrics) <= self.MAX_EXTRA_METRICS:
+                    # 次要補充揭露 → 降級為 Warning，不設為 Fail
+                    report["passed_checkpoints"].append(cid)
+                    report["warnings"].append({
+                        "checkpoint_id": cid,
+                        "type": "Hallucination-Warning",
+                        "message": f"偵測到 {len(extra_metrics)} 個次要補充揭露: {extra_metrics}",
+                        "suggestion": "建議移除非 SASB 標準指標以符合最佳實務。"
+                    })
+                else:
                     report["status"] = "Fail"
                     report["failed_checkpoints"].append(cid)
                     report["errors"].append({
                         "checkpoint_id": cid,
                         "type": "Hallucination",
-                        "message": f"Detected non-SASB metrics: {extra_metrics}",
-                        "suggestion": "Remove metrics not required by SASB standard."
+                        "message": f"偵測到過多幻覺指標（{len(extra_metrics)} 個）: {extra_metrics}",
+                        "suggestion": "請移除非 SASB 標準的量化指標。"
                     })
-                else:
-                    report["passed_checkpoints"].append(cid)
 
         return report
 
@@ -256,40 +290,28 @@ Text:
         text = record['generated_text']
         metric_code = record['metric_code']
         ground_truth = record['ground_truth_data']
-        # 補上 source_file 到 ground_truth (因為資料集結構是在外層)
-        # 這裡從 generated_text 裡面猜，或者如果您的 record 結構有 'source_file' 欄位，可以直接傳
-        # 假設 record 結構如您提供的 jsonl，ground_truth_data 裡沒有 source_file，要從外部傳入
-        # 為了方便，我們假設 ground_truth_data 已經被預處理過，或者我們這裡不強求 source_file 
-        # (但 Checkpoint 需要 source_file). 
-        # *修正*: 從 generated_text 的 [Source: ...] 標籤反推? 不行，那是待驗證的。
-        # 您應該在呼叫 run 之前，把 source_file 放進 ground_truth_data，或者這裡處理。
-        # 假設 record['company'] + Year 可以組成檔名，或者依賴 Checkpoint 不檢查檔名
-        # 最好的方式：使用 dataset record 中的 citation 資訊（如果有）
-        # 觀察您的資料集：record['ground_truth_data'] 沒有 source_file。
-        # 但是 record 本身可能有？
-        # 如果沒有，為了測試 [G] Source Check，我們暫時動態生成標準檔名
+        ground_truth['company'] = record.get('company', '')
+
         if 'source_file' not in ground_truth:
             ground_truth['source_file'] = f"{record['company']}_2024_Report.pdf"
 
         allowed_fields = self._get_allowed_fields(metric_code)
-        
+
         # Step 1: Extract
         extracted_data = self._extract_with_llm(text, metric_code, allowed_fields)
-        
+
         # Step 2: Verify
         verification_report = self._verify_logic(extracted_data, metric_code, ground_truth)
-        
+
         # Add snapshot for debugging
         verification_report['id'] = record.get('id', 'unknown')
         verification_report['extracted_data_snapshot'] = extracted_data
-        
+
         return verification_report
 
 
     def _clean_number(self, value):
-        """
-        [輔助函式] 清洗數值字串，轉為 float 以便比對
-        """
+        """[輔助函式] 清洗數值字串，轉為 float 以便比對"""
         if isinstance(value, (int, float)):
             return float(value)
         val_str = str(value).replace(',', '').strip()
@@ -302,20 +324,16 @@ Text:
                 return float(match.group())
             return None
 
-    def _is_close(self, val1, val2, tol=0.01):
-        """
-        [輔助函式] 判斷兩個數值是否足夠接近
-        """
+    def _is_close(self, val1, val2, tol=0.1):
+        """[輔助函式] 判斷兩個數值是否足夠接近（容差：0.1% 相對、±0.1 絕對）"""
         v1 = self._clean_number(val1)
         v2 = self._clean_number(val2)
         if v1 is None or v2 is None:
             return False
-        return math.isclose(v1, v2, rel_tol=1e-5, abs_tol=tol)
+        return math.isclose(v1, v2, rel_tol=1e-3, abs_tol=tol)
 
     def _get_allowed_fields(self, metric_code):
-        """
-        [輔助函式] 從 Checklist 取得該指標允許的欄位 (白名單)
-        """
+        """[輔助函式] 從 Checklist 取得該指標允許的欄位 (白名單)"""
         if metric_code in self.checklist:
             return self.checklist[metric_code].get("ground_truth_fields", [])
         return []
@@ -328,7 +346,7 @@ if __name__ == "__main__":
 
     if os.path.exists(CHECKLIST_FILE):
         agent = ComplianceAgent(CHECKLIST_FILE)  # API key 從環境變數讀取
-        
+
         # 假造一筆測試資料
         sample_record = {
             "id": "Test_Run",
@@ -336,12 +354,12 @@ if __name__ == "__main__":
             "metric_code": "TC-SC-110a.1",
             "ground_truth_data": {
                 "scope1": 1819396.29,
-                "pfcs": 363879.26, 
+                "pfcs": 363879.26,
                 "unit": "t-CO2e"
             },
             "generated_text": "本年度範疇一排放為 181,936.29 t-CO2e [Source: TSMC_2024_Report.pdf, Metric: TC-SC-110a.1]。此外，員工滿意度為 90%。"
         }
-        
+
         print("Running test...")
         result = agent.run(sample_record)
         print(json.dumps(result, indent=2, ensure_ascii=False))

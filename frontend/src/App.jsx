@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react'
 import './App.css'
 import UploadForm from './components/UploadForm'
 import ProgressView from './components/ProgressView'
+import EditingView from './components/EditingView'
 import ResultsView from './components/ResultsView'
 
 // ── Inline ErrorView ───────────────────────────────────────────────────────
@@ -22,17 +23,28 @@ function ErrorView({ message, onRetry }) {
 // ── App ────────────────────────────────────────────────────────────────────
 
 export default function App() {
-  const [view, setView] = useState('upload')
-  const [jobId, setJobId] = useState(null)
-  const [jobData, setJobData] = useState(null)
-  const [errorMessage, setErrorMessage] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [view, setView]                   = useState('upload')
+  // 'upload' | 'running' | 'editing' | 'compliance_running' | 'results' | 'error'
+  const [jobId, setJobId]                 = useState(null)
+  const [jobData, setJobData]             = useState(null)
+  const [editedRecords, setEditedRecords] = useState([])
+  const [errorMessage, setErrorMessage]   = useState('')
   const [companyContext, setCompanyContext] = useState({ id: '', name: '' })
+  const [editSkipWarning, setEditSkipWarning] = useState(false)
 
-  // ── Submit handler (called by UploadForm with FormData) ──────────────────
+  // ── Submit handler ────────────────────────────────────────────────────────
 
   const handleSubmit = useCallback(async (formData) => {
-    setIsSubmitting(true)
+    // Immediately transition — don't make user wait on the upload
+    setJobId(null)
+    setJobData(null)
+    setEditedRecords([])
+    setCompanyContext({
+      id: formData.get('company_id') || '',
+      name: formData.get('company_name') || '',
+    })
+    setView('running')
+
     try {
       const res = await fetch('/api/pipeline/run', {
         method: 'POST',
@@ -51,24 +63,45 @@ export default function App() {
 
       const data = await res.json()
       setJobId(data.job_id)
-      setCompanyContext({
-        id: formData.get('company_id') || '',
-        name: formData.get('company_name') || '',
-      })
-      setJobData(null)
-      setView('running')
     } catch (err) {
       setErrorMessage(err.message || '無法連接伺服器')
       setView('error')
-    } finally {
-      setIsSubmitting(false)
     }
   }, [])
 
-  // ── Polling ──────────────────────────────────────────────────────────────
+  // ── Compliance handler (called from EditingView) ──────────────────────────
+
+  const handleRunCompliance = useCallback(async (records) => {
+    // records = [{metric_code, generated_text}, ...]
+    setView('compliance_running')
+    try {
+      const res = await fetch(`/api/pipeline/${jobId}/run-compliance`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ records }),
+      })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(data.detail || `伺服器錯誤 (${res.status})`)
+      }
+      // Backend accepted — polling will detect agent3_running → completed
+    } catch (err) {
+      setErrorMessage(err.message || '無法連接伺服器')
+      setView('error')
+    }
+  }, [jobId])
+
+  // ── Back-to-edit handler (called from ResultsView) ────────────────────────
+
+  const handleBackToEdit = useCallback(() => {
+    setEditSkipWarning(true)
+    setView('editing')
+  }, [])
+
+  // ── Polling ───────────────────────────────────────────────────────────────
 
   useEffect(() => {
-    if (view !== 'running' || !jobId) return
+    if (!['running', 'compliance_running'].includes(view) || !jobId) return
 
     const intervalId = setInterval(async () => {
       try {
@@ -78,7 +111,12 @@ export default function App() {
         const data = await res.json()
         setJobData(data)
 
-        if (data.status === 'completed') {
+        if (data.status === 'agent2_completed') {
+          clearInterval(intervalId)
+          setEditedRecords([...data.agent2_records])
+          setEditSkipWarning(false)
+          setView('editing')
+        } else if (data.status === 'completed') {
           clearInterval(intervalId)
           setView('results')
         } else if (data.status === 'failed') {
@@ -96,17 +134,18 @@ export default function App() {
     return () => clearInterval(intervalId)
   }, [view, jobId])
 
-  // ── Reset ────────────────────────────────────────────────────────────────
+  // ── Reset ─────────────────────────────────────────────────────────────────
 
   const handleReset = useCallback(() => {
     setView('upload')
     setJobId(null)
     setJobData(null)
+    setEditedRecords([])
     setErrorMessage('')
     setCompanyContext({ id: '', name: '' })
   }, [])
 
-  // ── Render ───────────────────────────────────────────────────────────────
+  // ── Render ────────────────────────────────────────────────────────────────
 
   return (
     <div className="app-shell">
@@ -118,16 +157,33 @@ export default function App() {
 
       <main className="app-main">
         {view === 'upload' && (
-          <UploadForm onSubmit={handleSubmit} isSubmitting={isSubmitting} />
+          <UploadForm onSubmit={handleSubmit} />
         )}
         {view === 'running' && (
-          <ProgressView jobData={jobData} />
+          <ProgressView jobData={jobData} jobId={jobId} />
+        )}
+        {view === 'editing' && (
+          <EditingView
+            records={editedRecords}
+            onRecordsChange={setEditedRecords}
+            onRunCompliance={handleRunCompliance}
+            companyContext={companyContext}
+            skipWarning={editSkipWarning}
+          />
+        )}
+        {view === 'compliance_running' && (
+          <ProgressView
+            jobData={jobData}
+            jobId={jobId}
+            title="合規驗證中…"
+          />
         )}
         {view === 'results' && (
           <ResultsView
             jobData={jobData}
             companyContext={companyContext}
             onReset={handleReset}
+            onBackToEdit={handleBackToEdit}
           />
         )}
         {view === 'error' && (

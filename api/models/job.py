@@ -20,6 +20,13 @@ class ErrorDetail(BaseModel):
     suggestion: Optional[str] = None
 
 
+class WarningDetail(BaseModel):
+    checkpoint_id: str
+    type: str
+    message: str
+    suggestion: Optional[str] = None
+
+
 class Agent2Record(BaseModel):
     indicator: str
     metric_code: str
@@ -38,6 +45,7 @@ class Agent3Record(BaseModel):
     status: str  # "Pass" | "Fail"
     passed_checkpoints: list[str] = []
     failed_checkpoints: list[str] = []
+    warnings: list[WarningDetail] = []
     errors: list[ErrorDetail] = []
 
 

@@ -226,6 +226,7 @@ def run_agent3(agent2_output: list[dict], agent1_output: dict) -> list[dict]:
             "status":      verification.get("status"),
             "passed":      verification.get("passed_checkpoints", []),
             "failed":      verification.get("failed_checkpoints", []),
+            "warnings":    verification.get("warnings", []),
             "errors":      verification.get("errors", []),
         })
         status_icon = "✓" if verification.get("status") == "Pass" else "✗"
@@ -313,8 +314,9 @@ def generate_pipeline_report(agent1_output: dict,
             "indicator":          rec["indicator"],
             "metric_code":        rec["metric_code"],
             "status":             rec["status"],
-            "passed_checkpoints": rec.get("passed_checkpoints", []),
-            "failed_checkpoints": rec.get("failed_checkpoints", []),
+            "passed_checkpoints": rec.get("passed_checkpoints", rec.get("passed", [])),
+            "failed_checkpoints": rec.get("failed_checkpoints", rec.get("failed", [])),
+            "warnings":           rec.get("warnings", []),
             "errors":             rec.get("errors", []),
         })
 

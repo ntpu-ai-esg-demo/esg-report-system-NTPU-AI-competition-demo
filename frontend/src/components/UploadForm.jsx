@@ -6,114 +6,180 @@ const MODEL_OPTIONS = [
   { value: 'claude-opus-4-5',   label: 'Claude Opus 4.5' },
 ]
 
-export default function UploadForm({ onSubmit, isSubmitting }) {
-  const [pdfFile, setPdfFile]       = useState(null)
-  const [csvFile, setCsvFile]       = useState(null)
-  const [companyId, setCompanyId]   = useState('')
-  const [companyName, setCompanyName] = useState('')
-  const [model, setModel]           = useState('claude-sonnet-4-6')
-  const [fieldError, setFieldError] = useState('')
+// Classify a file by extension → 'pdf' | 'csv' | null
+function classifyFile(file) {
+  const name = (file?.name ?? '').toLowerCase()
+  if (name.endsWith('.pdf')) return 'pdf'
+  if (name.endsWith('.csv')) return 'csv'
+  return null
+}
 
-  const pdfRef = useRef(null)
-  const csvRef = useRef(null)
+function formatSize(bytes) {
+  if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`
+  return `${(bytes / 1024).toFixed(0)} KB`
+}
+
+export default function UploadForm({ onSubmit }) {
+  const [files, setFiles]             = useState([])   // { file, type: 'pdf'|'csv' }[]
+  const [companyId, setCompanyId]     = useState('')
+  const [companyName, setCompanyName] = useState('')
+  const [model, setModel]             = useState('claude-sonnet-4-6')
+  const [fieldError, setFieldError]   = useState('')
+  const [isDragging, setIsDragging]   = useState(false)
+
+  const inputRef = useRef(null)
+
+  // ── File handling ──────────────────────────────────────────────────────────
+
+  function addFiles(incoming) {
+    setFieldError('')
+    const next = [...files]
+    for (const f of incoming) {
+      const type = classifyFile(f)
+      if (!type) {
+        setFieldError('僅支援 PDF 與 CSV 格式的檔案。')
+        continue
+      }
+      // Replace existing file of the same type
+      const idx = next.findIndex((x) => x.type === type)
+      if (idx !== -1) {
+        next.splice(idx, 1, { file: f, type })
+      } else {
+        next.push({ file: f, type })
+      }
+    }
+    setFiles(next)
+  }
+
+  function removeFile(type) {
+    setFiles((prev) => prev.filter((x) => x.type !== type))
+  }
+
+  // ── Drag-and-drop ──────────────────────────────────────────────────────────
+
+  function handleDragOver(e) {
+    e.preventDefault()
+    setIsDragging(true)
+  }
+  function handleDragLeave(e) {
+    if (!e.currentTarget.contains(e.relatedTarget)) setIsDragging(false)
+  }
+  function handleDrop(e) {
+    e.preventDefault()
+    setIsDragging(false)
+    addFiles(Array.from(e.dataTransfer.files))
+  }
+
+  // ── Submit ─────────────────────────────────────────────────────────────────
 
   function handleSubmit(e) {
     e.preventDefault()
     setFieldError('')
 
-    if (!pdfFile || !csvFile || !companyId.trim() || !companyName.trim()) {
-      setFieldError('請填寫所有必填欄位，並上傳 PDF 與 CSV 檔案。')
+    const pdfEntry = files.find((x) => x.type === 'pdf')
+    const csvEntry = files.find((x) => x.type === 'csv')
+
+    if (!pdfEntry || !csvEntry) {
+      setFieldError('請上傳至少一份 PDF（永續報告書）及一份 CSV（ESG 資料）。')
+      return
+    }
+    if (!companyId.trim() || !companyName.trim()) {
+      setFieldError('請填寫公司代號與公司名稱。')
       return
     }
 
     const fd = new FormData()
-    fd.append('pdf_file',    pdfFile)
-    fd.append('csv_file',    csvFile)
+    fd.append('pdf_file',    pdfEntry.file)
+    fd.append('csv_file',    csvEntry.file)
     fd.append('company_id',   companyId.trim())
     fd.append('company_name', companyName.trim())
     fd.append('model',        model)
     onSubmit(fd)
   }
 
+  // ── Derived state ──────────────────────────────────────────────────────────
+
+  const hasFiles = files.length > 0
+
   return (
     <section className="section-card upload-section">
       <div className="upload-section__header">
-        <h2 className="upload-section__title">上傳報告資料</h2>
+        <h2 className="upload-section__title">上傳企業資料</h2>
         <p className="upload-section__desc">
-          請上傳公司永續報告 PDF 與 ESG 資料 CSV，系統將自動生成 SASB 合規報告段落並進行合規驗證。
+          上傳企業永續相關資料檔案，系統將自動識別 PDF 與 CSV 格式。
+          可拖曳或點擊選取，支援同時上傳多份檔案。
         </p>
       </div>
 
       <form className="upload-form" onSubmit={handleSubmit} noValidate>
 
-        {/* File inputs */}
-        <div className="form-grid">
-          <div className="form-field">
-            <label className="form-label">
-              永續報告 PDF
-              <span className="form-label__required">必填</span>
-            </label>
-            <div
-              className={`file-drop-zone${pdfFile ? ' has-file' : ''}`}
-              onClick={() => pdfRef.current?.click()}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => e.key === 'Enter' && pdfRef.current?.click()}
-              aria-label="選擇 PDF 檔案"
-            >
-              <span className="file-drop-zone__icon">📄</span>
-              <span className="file-drop-zone__text">
-                {pdfFile ? pdfFile.name : '點擊選擇 PDF 檔案'}
-              </span>
-              {pdfFile && (
-                <span className="file-drop-zone__size">
-                  ({(pdfFile.size / 1024 / 1024).toFixed(1)} MB)
-                </span>
-              )}
-            </div>
-            <input
-              ref={pdfRef}
-              type="file"
-              accept=".pdf"
-              className="file-input-hidden"
-              onChange={(e) => setPdfFile(e.target.files?.[0] ?? null)}
-            />
+        {/* ── Unified file drop zone ── */}
+        <div className="form-field">
+          <label className="form-label">
+            企業資料來源
+            <span className="form-label__required">必填</span>
+          </label>
+
+          <div
+            className={`file-drop-zone file-drop-zone--unified${isDragging ? ' is-dragging' : ''}${hasFiles ? ' has-file' : ''}`}
+            onClick={() => inputRef.current?.click()}
+            onDragOver={handleDragOver}
+            onDragLeave={handleDragLeave}
+            onDrop={handleDrop}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => e.key === 'Enter' && inputRef.current?.click()}
+            aria-label="選擇或拖曳資料檔案"
+          >
+            <span className="file-drop-zone__icon">
+              {hasFiles ? '✓' : '↑'}
+            </span>
+            <span className="file-drop-zone__text">
+              {hasFiles
+                ? `已選取 ${files.length} 個檔案 — 點擊可繼續新增`
+                : '點擊選取或將檔案拖曳至此'}
+            </span>
+            <span className="file-drop-zone__hint">支援格式：PDF、CSV</span>
           </div>
 
-          <div className="form-field">
-            <label className="form-label">
-              ESG 資料 CSV
-              <span className="form-label__required">必填</span>
-            </label>
-            <div
-              className={`file-drop-zone${csvFile ? ' has-file' : ''}`}
-              onClick={() => csvRef.current?.click()}
-              role="button"
-              tabIndex={0}
-              onKeyDown={(e) => e.key === 'Enter' && csvRef.current?.click()}
-              aria-label="選擇 CSV 檔案"
-            >
-              <span className="file-drop-zone__icon">📊</span>
-              <span className="file-drop-zone__text">
-                {csvFile ? csvFile.name : '點擊選擇 CSV 檔案'}
-              </span>
-              {csvFile && (
-                <span className="file-drop-zone__size">
-                  ({(csvFile.size / 1024).toFixed(0)} KB)
-                </span>
-              )}
-            </div>
-            <input
-              ref={csvRef}
-              type="file"
-              accept=".csv"
-              className="file-input-hidden"
-              onChange={(e) => setCsvFile(e.target.files?.[0] ?? null)}
-            />
-          </div>
+          <input
+            ref={inputRef}
+            type="file"
+            accept=".pdf,.csv"
+            multiple
+            className="file-input-hidden"
+            onChange={(e) => {
+              addFiles(Array.from(e.target.files))
+              e.target.value = ''   // allow re-selecting the same file
+            }}
+          />
+
+          {/* ── Uploaded file list ── */}
+          {hasFiles && (
+            <ul className="file-list">
+              {files.map(({ file, type }) => (
+                <li key={type} className="file-list__item">
+                  <span className={`file-type-badge file-type-badge--${type}`}>
+                    {type.toUpperCase()}
+                  </span>
+                  <span className="file-list__name">{file.name}</span>
+                  <span className="file-list__size">{formatSize(file.size)}</span>
+                  <button
+                    type="button"
+                    className="file-list__remove"
+                    onClick={(e) => { e.stopPropagation(); removeFile(type) }}
+                    aria-label={`移除 ${file.name}`}
+                  >
+                    ×
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
         </div>
 
-        {/* Company fields */}
+        {/* ── Company fields ── */}
         <div className="form-row">
           <div className="form-field">
             <label className="form-label" htmlFor="company-id">
@@ -148,7 +214,7 @@ export default function UploadForm({ onSubmit, isSubmitting }) {
           </div>
         </div>
 
-        {/* Model selector */}
+        {/* ── Model selector ── */}
         <div className="form-field">
           <label className="form-label" htmlFor="model-select">
             分析模型
@@ -166,18 +232,17 @@ export default function UploadForm({ onSubmit, isSubmitting }) {
           </select>
         </div>
 
-        {/* Validation error */}
+        {/* ── Validation error ── */}
         {fieldError && (
           <div className="form-error" role="alert">{fieldError}</div>
         )}
 
-        {/* Submit */}
+        {/* ── Submit ── */}
         <button
           type="submit"
           className="btn btn--primary btn--full upload-form__submit"
-          disabled={isSubmitting}
         >
-          {isSubmitting ? '提交中…' : '開始生成 ESG 報告'}
+          開始生成 ESG 報告
         </button>
 
       </form>
