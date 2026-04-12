@@ -36,6 +36,7 @@
   "TC-SC-140a.1": {
     "metric_name": "Water Management",
     "ground_truth_fields": ["total_withdrawn", "withdrawn_stress_percentage", "total_consumed", "consumed_stress_percentage"],
+    "optional_fields": ["withdrawn_stress_percentage", "consumed_stress_percentage"],
     "checkpoints": [
       {"id": "W4-1", "type": "[T]", "name": "取水量完整性", "criteria": "是否揭露總取水量？"},
       {"id": "W4-2", "type": "[T]", "name": "耗水量完整性", "criteria": "是否揭露總耗水量？"},
