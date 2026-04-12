@@ -19,7 +19,7 @@ function formatSize(bytes) {
   return `${(bytes / 1024).toFixed(0)} KB`
 }
 
-export default function UploadForm({ onSubmit, isSubmitting }) {
+export default function UploadForm({ onSubmit }) {
   const [files, setFiles]             = useState([])   // { file, type: 'pdf'|'csv' }[]
   const [companyId, setCompanyId]     = useState('')
   const [companyName, setCompanyName] = useState('')
@@ -241,9 +241,8 @@ export default function UploadForm({ onSubmit, isSubmitting }) {
         <button
           type="submit"
           className="btn btn--primary btn--full upload-form__submit"
-          disabled={isSubmitting}
         >
-          {isSubmitting ? '提交中…' : '開始生成 ESG 報告'}
+          開始生成 ESG 報告
         </button>
 
       </form>

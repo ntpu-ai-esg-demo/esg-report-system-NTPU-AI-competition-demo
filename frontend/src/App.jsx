@@ -26,13 +26,20 @@ export default function App() {
   const [jobId, setJobId] = useState(null)
   const [jobData, setJobData] = useState(null)
   const [errorMessage, setErrorMessage] = useState('')
-  const [isSubmitting, setIsSubmitting] = useState(false)
   const [companyContext, setCompanyContext] = useState({ id: '', name: '' })
 
   // ── Submit handler (called by UploadForm with FormData) ──────────────────
 
   const handleSubmit = useCallback(async (formData) => {
-    setIsSubmitting(true)
+    // Immediately transition — don't make user wait on the upload
+    setJobId(null)
+    setJobData(null)
+    setCompanyContext({
+      id: formData.get('company_id') || '',
+      name: formData.get('company_name') || '',
+    })
+    setView('running')
+
     try {
       const res = await fetch('/api/pipeline/run', {
         method: 'POST',
@@ -51,21 +58,13 @@ export default function App() {
 
       const data = await res.json()
       setJobId(data.job_id)
-      setCompanyContext({
-        id: formData.get('company_id') || '',
-        name: formData.get('company_name') || '',
-      })
-      setJobData(null)
-      setView('running')
     } catch (err) {
       setErrorMessage(err.message || '無法連接伺服器')
       setView('error')
-    } finally {
-      setIsSubmitting(false)
     }
   }, [])
 
-  // ── Polling ──────────────────────────────────────────────────────────────
+  // ── Polling (starts once jobId is known) ─────────────────────────────────
 
   useEffect(() => {
     if (view !== 'running' || !jobId) return
@@ -118,10 +117,10 @@ export default function App() {
 
       <main className="app-main">
         {view === 'upload' && (
-          <UploadForm onSubmit={handleSubmit} isSubmitting={isSubmitting} />
+          <UploadForm onSubmit={handleSubmit} />
         )}
         {view === 'running' && (
-          <ProgressView jobData={jobData} />
+          <ProgressView jobData={jobData} jobId={jobId} />
         )}
         {view === 'results' && (
           <ResultsView

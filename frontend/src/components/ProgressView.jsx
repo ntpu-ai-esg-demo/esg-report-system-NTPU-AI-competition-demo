@@ -29,7 +29,9 @@ function StatusBadge({ status }) {
 
 // ── ProgressView ───────────────────────────────────────────────────────────
 
-export default function ProgressView({ jobData }) {
+export default function ProgressView({ jobData, jobId }) {
+  const isConnecting = !jobId
+
   const pct         = jobData?.progress_pct ?? 0
   const stageLabel  = jobData?.current_stage ?? '正在準備…'
   const stages      = jobData?.stages ?? {
@@ -43,83 +45,96 @@ export default function ProgressView({ jobData }) {
   return (
     <section className="section-card progress-section">
 
-      {/* Header */}
-      <div className="progress-header">
-        <h2 className="progress-header__title">報告生成中…</h2>
-        <p className="progress-header__stage">{stageLabel}</p>
-      </div>
-
-      {/* Progress bar */}
-      <div className="progress-bar-wrap">
-        <div className="progress-bar-track">
-          <div
-            className="progress-bar-fill"
-            style={{ width: `${pct}%` }}
-            role="progressbar"
-            aria-valuenow={pct}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          />
-        </div>
-        <span className="progress-bar-pct">{pct}%</span>
-      </div>
-
-      {/* Agent status cards */}
-      <div className="agent-cards">
-        <AgentCard
-          label="Agent 1 — 資料擷取"
-          status={stages.agent1?.status ?? 'pending'}
-          duration={stages.agent1?.duration_seconds}
-        />
-        <AgentCard
-          label="Agent 2 — 報告生成"
-          status={stages.agent2?.status ?? 'pending'}
-          duration={stages.agent2?.duration_seconds}
-        />
-        <AgentCard
-          label="Agent 3 — 合規驗證"
-          status={stages.agent3?.status ?? 'pending'}
-          duration={stages.agent3?.duration_seconds}
-        />
-      </div>
-
-      {/* Live generated paragraphs */}
-      {agent2Records.length > 0 && (
-        <div className="live-records">
-          <h3 className="live-records__title">
-            已生成段落
-            <span className="live-records__count">{agent2Records.length}</span>
-          </h3>
-          {agent2Records.map((r) => (
-            <div className="live-record-card" key={`${r.indicator}-${r.metric_code}`}>
-              <div className="live-record-card__header">
-                <span className="indicator-tag">{r.indicator}</span>
-                <span className="metric-code">{r.metric_code}</span>
-                <span className="live-record-card__topic">{r.topic}</span>
-              </div>
-              <p className="live-record-card__text">{r.generated_text}</p>
-            </div>
-          ))}
-        </div>
-      )}
-
-      {/* Live compliance results */}
-      {agent3Records.length > 0 && (
-        <div className="live-compliance">
-          <h3 className="live-compliance__title">
-            合規驗證結果
-            <span className="live-records__count">{agent3Records.length}</span>
-          </h3>
-          <div className="live-compliance__list">
-            {agent3Records.map((r) => (
-              <div className="compliance-row" key={`${r.indicator}-${r.metric_code}`}>
-                <span className="indicator-tag">{r.indicator}</span>
-                <span className="metric-code">{r.metric_code}</span>
-                <StatusBadge status={r.status} />
-              </div>
-            ))}
+      {/* Connecting state — shown while waiting for POST /pipeline/run */}
+      {isConnecting ? (
+        <div className="connecting-state">
+          <div className="connecting-dots" aria-hidden="true">
+            <span /><span /><span />
           </div>
+          <p className="connecting-text">正在上傳資料…</p>
+          <p className="connecting-hint">大型檔案可能需要數分鐘，請稍候</p>
         </div>
+      ) : (
+        <>
+          {/* Header */}
+          <div className="progress-header">
+            <h2 className="progress-header__title">報告生成中…</h2>
+            <p className="progress-header__stage">{stageLabel}</p>
+          </div>
+
+          {/* Progress bar */}
+          <div className="progress-bar-wrap">
+            <div className="progress-bar-track">
+              <div
+                className="progress-bar-fill"
+                style={{ width: `${pct}%` }}
+                role="progressbar"
+                aria-valuenow={pct}
+                aria-valuemin={0}
+                aria-valuemax={100}
+              />
+            </div>
+            <span className="progress-bar-pct">{pct}%</span>
+          </div>
+
+          {/* Agent status cards */}
+          <div className="agent-cards">
+            <AgentCard
+              label="Agent 1 — 資料擷取"
+              status={stages.agent1?.status ?? 'pending'}
+              duration={stages.agent1?.duration_seconds}
+            />
+            <AgentCard
+              label="Agent 2 — 報告生成"
+              status={stages.agent2?.status ?? 'pending'}
+              duration={stages.agent2?.duration_seconds}
+            />
+            <AgentCard
+              label="Agent 3 — 合規驗證"
+              status={stages.agent3?.status ?? 'pending'}
+              duration={stages.agent3?.duration_seconds}
+            />
+          </div>
+
+          {/* Live generated paragraphs */}
+          {agent2Records.length > 0 && (
+            <div className="live-records">
+              <h3 className="live-records__title">
+                已生成段落
+                <span className="live-records__count">{agent2Records.length}</span>
+              </h3>
+              {agent2Records.map((r) => (
+                <div className="live-record-card" key={`${r.indicator}-${r.metric_code}`}>
+                  <div className="live-record-card__header">
+                    <span className="indicator-tag">{r.indicator}</span>
+                    <span className="metric-code">{r.metric_code}</span>
+                    <span className="live-record-card__topic">{r.topic}</span>
+                  </div>
+                  <p className="live-record-card__text">{r.generated_text}</p>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Live compliance results */}
+          {agent3Records.length > 0 && (
+            <div className="live-compliance">
+              <h3 className="live-compliance__title">
+                合規驗證結果
+                <span className="live-records__count">{agent3Records.length}</span>
+              </h3>
+              <div className="live-compliance__list">
+                {agent3Records.map((r) => (
+                  <div className="compliance-row" key={`${r.indicator}-${r.metric_code}`}>
+                    <span className="indicator-tag">{r.indicator}</span>
+                    <span className="metric-code">{r.metric_code}</span>
+                    <StatusBadge status={r.status} />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </>
       )}
 
     </section>
