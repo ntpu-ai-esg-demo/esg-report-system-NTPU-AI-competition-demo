@@ -68,7 +68,7 @@ function RecordCard({ record }) {
 
 // ── ResultsView ────────────────────────────────────────────────────────────
 
-export default function ResultsView({ jobData, companyContext, onReset }) {
+export default function ResultsView({ jobData, companyContext, onReset, onBackToEdit }) {
   const completedAt = jobData?.completed_at
 
   // Join agent2 + agent3 records by metric_code
@@ -152,6 +152,9 @@ export default function ResultsView({ jobData, companyContext, onReset }) {
       <div className="results-actions">
         <button className="btn btn--secondary" onClick={onReset}>
           重新生成報告
+        </button>
+        <button className="btn btn--secondary" onClick={onBackToEdit}>
+          返回編輯
         </button>
         <button className="btn btn--primary" onClick={handleDownload}>
           下載完整報告 ZIP

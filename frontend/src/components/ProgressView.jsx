@@ -29,7 +29,7 @@ function StatusBadge({ status }) {
 
 // ── ProgressView ───────────────────────────────────────────────────────────
 
-export default function ProgressView({ jobData, jobId }) {
+export default function ProgressView({ jobData, jobId, title = '報告生成中…' }) {
   const isConnecting = !jobId
 
   const pct         = jobData?.progress_pct ?? 0
@@ -58,7 +58,7 @@ export default function ProgressView({ jobData, jobId }) {
         <>
           {/* Header */}
           <div className="progress-header">
-            <h2 className="progress-header__title">報告生成中…</h2>
+            <h2 className="progress-header__title">{title}</h2>
             <p className="progress-header__stage">{stageLabel}</p>
           </div>
 
@@ -80,17 +80,17 @@ export default function ProgressView({ jobData, jobId }) {
           {/* Agent status cards */}
           <div className="agent-cards">
             <AgentCard
-              label="Agent 1 — 資料擷取"
+              label="資料擷取"
               status={stages.agent1?.status ?? 'pending'}
               duration={stages.agent1?.duration_seconds}
             />
             <AgentCard
-              label="Agent 2 — 報告生成"
+              label="報告生成"
               status={stages.agent2?.status ?? 'pending'}
               duration={stages.agent2?.duration_seconds}
             />
             <AgentCard
-              label="Agent 3 — 合規驗證"
+              label="合規驗證"
               status={stages.agent3?.status ?? 'pending'}
               duration={stages.agent3?.duration_seconds}
             />

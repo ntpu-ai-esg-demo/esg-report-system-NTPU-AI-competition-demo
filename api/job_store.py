@@ -29,6 +29,7 @@ def create_job(job_id: str, company_id: str) -> dict:
             "agent3": {"status": "pending", "duration_seconds": None},
         },
         "agent1_result": None,
+        "agent1_output_full": None,   # full agent1_output dict; not exposed in JobStatusResponse
         "agent2_records": [],
         "agent3_records": [],
         "error": None,
@@ -101,6 +102,21 @@ def append_agent3_record(job_id: str, record: dict) -> None:
     job = _jobs.get(job_id)
     if job is not None:
         job["agent3_records"].append(record)
+
+
+def set_agent2_records(job_id: str, records: list[dict]) -> None:
+    """Replace the full agent2_records list (used when user submits edited content)."""
+    job = _jobs.get(job_id)
+    if job is not None:
+        job["agent2_records"] = records
+
+
+def clear_agent3_records(job_id: str) -> None:
+    """Clear agent3 results and reset its stage status to pending (before re-run)."""
+    job = _jobs.get(job_id)
+    if job is not None:
+        job["agent3_records"] = []
+        job["stages"]["agent3"] = {"status": "pending", "duration_seconds": None}
 
 
 def list_jobs(limit: int = 10) -> list[dict]:
