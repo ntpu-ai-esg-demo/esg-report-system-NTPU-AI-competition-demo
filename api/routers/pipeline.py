@@ -11,6 +11,7 @@ import json
 import sys
 import time
 import uuid
+from typing import List
 from datetime import datetime
 from pathlib import Path
 
@@ -58,6 +59,7 @@ def run_pipeline_job(
     company_id: str,
     company_name: str,
     model: str,
+    indicators: List[str],
 ) -> None:
     """
     Runs Agent1 and Agent2 only.  Stops at status='agent2_completed' and waits
@@ -72,10 +74,7 @@ def run_pipeline_job(
         from Agent1.stage1_page_locator import run_single_pdf as s1_run
         from Agent1.stage2_content_extractor import run_single_pdf as s2_run
         from pipeline.csv_processor import process_csv
-        from pipeline.main import (
-            DEMO_INDICATORS,
-            INDICATOR_META,
-        )
+        from pipeline.main import INDICATOR_META
         from src.config import FACT_DATA_PATH
         from src.pipeline import ESGPipeline
 
@@ -112,7 +111,7 @@ def run_pipeline_job(
             model=model,
             client=client,
             stage1_result=s1_result,
-            target_indicators=DEMO_INDICATORS,
+            target_indicators=indicators,
         )
 
         csv_data = process_csv(csv_path, company_name)
@@ -151,7 +150,7 @@ def run_pipeline_job(
 
         # ── Agent 2 — per-indicator generation ───────────────────────────────
         all_codes: list[tuple[str, str, str]] = []
-        for indicator in DEMO_INDICATORS:
+        for indicator in indicators:
             meta = INDICATOR_META[indicator]
             all_codes.append((indicator, meta["sasb_primary"], meta["topic"]))
             if meta["sasb_strategy"]:
@@ -300,6 +299,8 @@ def run_agent3_job(job_id: str) -> None:
 
 # ── Endpoints ─────────────────────────────────────────────────────────────────
 
+_VALID_INDICATORS = {"E1", "E2", "E3"}   # expand as new indicators are implemented
+
 @router.post("/pipeline/run", response_model=JobCreatedResponse, status_code=202)
 async def run_pipeline(
     background_tasks: BackgroundTasks,
@@ -308,6 +309,7 @@ async def run_pipeline(
     company_id: str = Form(...),
     company_name: str = Form(...),
     model: str = Form("claude-sonnet-4-6"),
+    indicators: str = Form('["E1","E2","E3"]'),
 ) -> JobCreatedResponse:
     # Validate file extensions
     pdf_name = (pdf_file.filename or "").lower()
@@ -316,6 +318,17 @@ async def run_pipeline(
         raise HTTPException(status_code=400, detail="pdf_file must be a PDF (.pdf)")
     if not csv_name.endswith(".csv"):
         raise HTTPException(status_code=400, detail="csv_file must be a CSV (.csv)")
+
+    # Parse and validate indicators
+    try:
+        indicator_list: List[str] = json.loads(indicators)
+    except (json.JSONDecodeError, TypeError):
+        raise HTTPException(status_code=400, detail="indicators must be a valid JSON array of strings")
+    if not indicator_list:
+        raise HTTPException(status_code=400, detail="At least one indicator must be selected")
+    unsupported = [i for i in indicator_list if i not in _VALID_INDICATORS]
+    if unsupported:
+        raise HTTPException(status_code=400, detail=f"Unsupported indicators: {unsupported}")
 
     # Single-job gate
     if is_any_job_running():
@@ -351,6 +364,7 @@ async def run_pipeline(
         company_id=company_id,
         company_name=company_name,
         model=model,
+        indicators=indicator_list,
     )
 
     return JobCreatedResponse(

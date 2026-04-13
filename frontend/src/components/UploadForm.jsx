@@ -6,6 +6,36 @@ const MODEL_OPTIONS = [
   { value: 'claude-opus-4-5',   label: 'Claude Opus 4.5' },
 ]
 
+// ── Indicator catalogue ────────────────────────────────────────────────────
+// available: true  → selectable
+// available: false → greyed out "即將推出"
+const INDICATOR_OPTIONS = [
+  {
+    id:        'E1',
+    topic:     '溫室氣體排放',
+    codes:     ['TC-SC-110a.1', 'TC-SC-110a.2'],
+    available: true,
+  },
+  {
+    id:        'E2',
+    topic:     '能源管理',
+    codes:     ['TC-SC-130a.1'],
+    available: true,
+  },
+  {
+    id:        'E3',
+    topic:     '水資源管理',
+    codes:     ['TC-SC-140a.1'],
+    available: true,
+  },
+  {
+    id:        'E4',
+    topic:     '廢棄物管理',
+    codes:     ['TC-SC-150a.1'],
+    available: false,
+  },
+]
+
 // Classify a file by extension → 'pdf' | 'csv' | null
 function classifyFile(file) {
   const name = (file?.name ?? '').toLowerCase()
@@ -20,14 +50,27 @@ function formatSize(bytes) {
 }
 
 export default function UploadForm({ onSubmit }) {
-  const [files, setFiles]             = useState([])   // { file, type: 'pdf'|'csv' }[]
-  const [companyId, setCompanyId]     = useState('')
-  const [companyName, setCompanyName] = useState('')
-  const [model, setModel]             = useState('claude-sonnet-4-6')
-  const [fieldError, setFieldError]   = useState('')
-  const [isDragging, setIsDragging]   = useState(false)
+  const [files, setFiles]                       = useState([])
+  const [companyId, setCompanyId]               = useState('')
+  const [companyName, setCompanyName]           = useState('')
+  const [model, setModel]                       = useState('claude-sonnet-4-6')
+  // Default: all available indicators pre-selected
+  const [selectedIndicators, setSelectedIndicators] = useState(
+    INDICATOR_OPTIONS.filter((o) => o.available).map((o) => o.id)
+  )
+  const [fieldError, setFieldError]             = useState('')
+  const [isDragging, setIsDragging]             = useState(false)
 
   const inputRef = useRef(null)
+
+  // ── Indicator toggle ───────────────────────────────────────────────────────
+
+  function toggleIndicator(id) {
+    setSelectedIndicators((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    )
+    setFieldError('')
+  }
 
   // ── File handling ──────────────────────────────────────────────────────────
 
@@ -40,13 +83,9 @@ export default function UploadForm({ onSubmit }) {
         setFieldError('僅支援 PDF 與 CSV 格式的檔案。')
         continue
       }
-      // Replace existing file of the same type
       const idx = next.findIndex((x) => x.type === type)
-      if (idx !== -1) {
-        next.splice(idx, 1, { file: f, type })
-      } else {
-        next.push({ file: f, type })
-      }
+      if (idx !== -1) next.splice(idx, 1, { file: f, type })
+      else            next.push({ file: f, type })
     }
     setFiles(next)
   }
@@ -57,18 +96,9 @@ export default function UploadForm({ onSubmit }) {
 
   // ── Drag-and-drop ──────────────────────────────────────────────────────────
 
-  function handleDragOver(e) {
-    e.preventDefault()
-    setIsDragging(true)
-  }
-  function handleDragLeave(e) {
-    if (!e.currentTarget.contains(e.relatedTarget)) setIsDragging(false)
-  }
-  function handleDrop(e) {
-    e.preventDefault()
-    setIsDragging(false)
-    addFiles(Array.from(e.dataTransfer.files))
-  }
+  function handleDragOver(e)  { e.preventDefault(); setIsDragging(true) }
+  function handleDragLeave(e) { if (!e.currentTarget.contains(e.relatedTarget)) setIsDragging(false) }
+  function handleDrop(e)      { e.preventDefault(); setIsDragging(false); addFiles(Array.from(e.dataTransfer.files)) }
 
   // ── Submit ─────────────────────────────────────────────────────────────────
 
@@ -87,6 +117,10 @@ export default function UploadForm({ onSubmit }) {
       setFieldError('請填寫公司代號與公司名稱。')
       return
     }
+    if (selectedIndicators.length === 0) {
+      setFieldError('請至少選擇一個生成指標。')
+      return
+    }
 
     const fd = new FormData()
     fd.append('pdf_file',    pdfEntry.file)
@@ -94,10 +128,9 @@ export default function UploadForm({ onSubmit }) {
     fd.append('company_id',   companyId.trim())
     fd.append('company_name', companyName.trim())
     fd.append('model',        model)
+    fd.append('indicators',   JSON.stringify(selectedIndicators))
     onSubmit(fd)
   }
-
-  // ── Derived state ──────────────────────────────────────────────────────────
 
   const hasFiles = files.length > 0
 
@@ -148,13 +181,9 @@ export default function UploadForm({ onSubmit }) {
             accept=".pdf,.csv"
             multiple
             className="file-input-hidden"
-            onChange={(e) => {
-              addFiles(Array.from(e.target.files))
-              e.target.value = ''   // allow re-selecting the same file
-            }}
+            onChange={(e) => { addFiles(Array.from(e.target.files)); e.target.value = '' }}
           />
 
-          {/* ── Uploaded file list ── */}
           {hasFiles && (
             <ul className="file-list">
               {files.map(({ file, type }) => (
@@ -169,14 +198,11 @@ export default function UploadForm({ onSubmit }) {
                     className="file-list__remove"
                     onClick={(e) => { e.stopPropagation(); removeFile(type) }}
                     aria-label={`移除 ${file.name}`}
-                  >
-                    ×
-                  </button>
+                  >×</button>
                 </li>
               ))}
             </ul>
           )}
-
         </div>
 
         {/* ── Company fields ── */}
@@ -214,6 +240,43 @@ export default function UploadForm({ onSubmit }) {
           </div>
         </div>
 
+        {/* ── Indicator multi-select ── */}
+        <div className="form-field">
+          <div className="form-label">
+            生成指標
+            <span className="form-label__required">必填</span>
+          </div>
+
+          <div className="toggle-group" role="group" aria-label="選擇生成指標">
+            {INDICATOR_OPTIONS.map((opt) => {
+              const checked  = selectedIndicators.includes(opt.id)
+              const disabled = !opt.available
+              return (
+                <label
+                  key={opt.id}
+                  className={[
+                    'toggle-chip',
+                    checked && !disabled ? 'toggle-chip--on'       : '',
+                    disabled             ? 'toggle-chip--disabled' : '',
+                  ].filter(Boolean).join(' ')}
+                >
+                  <input
+                    type="checkbox"
+                    className="sr-only"
+                    checked={checked}
+                    disabled={disabled}
+                    onChange={() => toggleIndicator(opt.id)}
+                    aria-label={`${opt.id} ${opt.topic}`}
+                  />
+                  <span className="toggle-chip__id">{opt.id}</span>
+                  <span className="toggle-chip__topic">{opt.topic}</span>
+                  {disabled && <span className="toggle-chip__soon">即將推出</span>}
+                </label>
+              )
+            })}
+          </div>
+        </div>
+
         {/* ── Model selector ── */}
         <div className="form-field">
           <label className="form-label" htmlFor="model-select">
@@ -241,16 +304,19 @@ export default function UploadForm({ onSubmit }) {
         <button
           type="submit"
           className="btn btn--primary btn--full upload-form__submit"
+          disabled={selectedIndicators.length === 0}
         >
-          開始生成 ESG 報告
+          開始生成{selectedIndicators.length > 0
+            ? `（${selectedIndicators.join('、')}）`
+            : ''}
         </button>
 
       </form>
 
       <div className="upload-section__note">
         <span className="upload-section__note-label">說明：</span>
-        本系統使用三階段 AI 管線處理 E1（溫室氣體）、E2（能源）、E3（用水）三項指標，
-        生成 SASB TC-SC 合規報告段落，並自動驗證數值準確性。
+        本系統使用三階段 AI 管線，依所選指標生成 SASB TC-SC 合規報告段落，並自動驗證數值準確性。
+        更多指標（E4、S 系列、G 系列）將陸續推出。
       </div>
     </section>
   )
