@@ -125,7 +125,7 @@ export default function UploadForm({ onSubmit }) {
       return
     }
     if (selectedIndicators.length === 0) {
-      setFieldError('請至少選擇一個生成指標。')
+      setFieldError('請至少選擇一個生成內容指標。')
       return
     }
 
@@ -146,8 +146,8 @@ export default function UploadForm({ onSubmit }) {
       <div className="upload-section__header">
         <h2 className="upload-section__title">上傳資料</h2>
         <p className="upload-section__desc">
-          上傳 PDF 或 CSV 格式的資料檔案，至少一份即可開始生成。
-          可拖曳或點擊選取，同時上傳兩種格式時系統將合併使用。
+          上傳 PDF/ CSV/ XLSX 格式的資料檔案，至少一份即可開始生成。
+          可拖曳或點擊選取，同時上傳多種格式和多份檔案時系統將合併使用。
         </p>
       </div>
 
@@ -250,7 +250,7 @@ export default function UploadForm({ onSubmit }) {
         {/* ── Indicator multi-select ── */}
         <div className="form-field">
           <div className="form-label">
-            生成指標
+            生成內容指標
             <span className="form-label__required">必填</span>
           </div>
 
@@ -313,7 +313,7 @@ export default function UploadForm({ onSubmit }) {
           className="btn btn--primary btn--full upload-form__submit"
           disabled={selectedIndicators.length === 0}
         >
-          開始生成{selectedIndicators.length > 0
+          開始生成 ESG 報告書內文{selectedIndicators.length > 0
             ? `（${selectedIndicators.join('、')}）`
             : ''}
         </button>
@@ -322,8 +322,8 @@ export default function UploadForm({ onSubmit }) {
 
       <div className="upload-section__note">
         <span className="upload-section__note-label">說明：</span>
-        本系統使用三階段 AI 管線，依所選指標生成 SASB TC-SC 合規報告段落並自動驗證數值準確性。
-        PDF 與 CSV 可單獨或合併上傳；更多指標（E4、S 系列、G 系列）將陸續推出。
+        本系統使用三階段 AI agent，依所選指標生成 SASB TC-SC 合規報告段落並自動驗證數值準確性。
+        PDF, CSV, XLSX 可單獨或合併上傳；更多指標（E4、S 系列、G 系列）內容的生成功能將陸續推出。
       </div>
     </section>
   )
