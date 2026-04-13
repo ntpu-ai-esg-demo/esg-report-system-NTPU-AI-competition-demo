@@ -60,16 +60,19 @@ app.add_middleware(
 app.include_router(pipeline_router.router, prefix="/api")
 app.include_router(reports_router.router, prefix="/api")
 
-# ── SPA static files (production) ─────────────────────────────────────────────
-# Mounted after all API routes so /api/* takes priority.
-# html=True serves index.html for any unmatched path (React client-side routing).
-_dist_dir = PROJECT_ROOT / "frontend" / "dist"
-if _dist_dir.exists():
-    app.mount("/", StaticFiles(directory=str(_dist_dir), html=True), name="static")
-
 
 # ── Health check ──────────────────────────────────────────────────────────────
+# Must be registered BEFORE the StaticFiles mount; mounts match by prefix and
+# would intercept /api/health if added first.
 
 @app.get("/api/health")
 async def health() -> dict:
     return {"status": "ok", "timestamp": datetime.now().isoformat()}
+
+
+# ── SPA static files (production) ─────────────────────────────────────────────
+# Mounted last so all /api/* routes above take priority.
+# html=True serves index.html for any unmatched path (React client-side routing).
+_dist_dir = PROJECT_ROOT / "frontend" / "dist"
+if _dist_dir.exists():
+    app.mount("/", StaticFiles(directory=str(_dist_dir), html=True), name="static")
