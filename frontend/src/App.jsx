@@ -11,7 +11,7 @@ function ErrorView({ message, onRetry }) {
   return (
     <div className="error-view section-card">
       <div className="error-view__icon">✕</div>
-      <h2 className="error-view__title">管線執行失敗</h2>
+      <h2 className="error-view__title">檔案上傳失敗</h2>
       {message && <pre className="error-view__message">{message}</pre>}
       <button className="btn btn--primary" onClick={onRetry}>
         重新嘗試
@@ -121,7 +121,7 @@ export default function App() {
           setView('results')
         } else if (data.status === 'failed') {
           clearInterval(intervalId)
-          setErrorMessage(data.error || '管線執行失敗，請查看伺服器日誌。')
+          setErrorMessage(data.error || '系統執行失敗，請查看伺服器日誌。')
           setView('error')
         }
       } catch (err) {
