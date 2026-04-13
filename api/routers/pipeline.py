@@ -11,7 +11,7 @@ import json
 import sys
 import time
 import uuid
-from typing import List
+from typing import List, Optional
 from datetime import datetime
 from pathlib import Path
 
@@ -52,10 +52,10 @@ def _clear_directories() -> None:
 
 def run_pipeline_job(
     job_id: str,
-    pdf_path: str,
-    csv_path: str,
-    pdf_original_name: str,
-    csv_original_name: str,
+    pdf_path: Optional[str],
+    csv_path: Optional[str],
+    pdf_original_name: Optional[str],
+    csv_original_name: Optional[str],
     company_id: str,
     company_name: str,
     model: str,
@@ -78,51 +78,63 @@ def run_pipeline_job(
         from src.config import FACT_DATA_PATH
         from src.pipeline import ESGPipeline
 
-        # ── Agent 1 — Stage 1: page localization ─────────────────────────────
-        update_job(
-            job_id,
-            status="agent1_stage1_running",
-            current_stage="Agent1 Stage1: Locating indicator pages in PDF",
-            progress_pct=5,
-        )
+        # ── Agent 1 — Stage 1 & 2: PDF extraction (skipped if no PDF) ──────────
         t0 = time.time()
-        client = build_client(model)
-        s1_result = s1_run(
-            pdf_path=pdf_path,
-            company_id=company_id,
-            company_name=company_name,
-            industry="semiconductor",
-            model=model,
-            client=client,
-        )
+        if pdf_path is not None:
+            update_job(
+                job_id,
+                status="agent1_stage1_running",
+                current_stage="Agent1 Stage1: Locating indicator pages in PDF",
+                progress_pct=5,
+            )
+            client = build_client(model)
+            s1_result = s1_run(
+                pdf_path=pdf_path,
+                company_id=company_id,
+                company_name=company_name,
+                industry="semiconductor",
+                model=model,
+                client=client,
+            )
+            update_job(
+                job_id,
+                status="agent1_stage2_running",
+                current_stage="Agent1 Stage2: Extracting indicator content",
+                progress_pct=15,
+            )
+            s2_result = s2_run(
+                pdf_path=pdf_path,
+                company_id=company_id,
+                company_name=company_name,
+                industry="semiconductor",
+                model=model,
+                client=client,
+                stage1_result=s1_result,
+                target_indicators=indicators,
+            )
+        else:
+            update_job(
+                job_id,
+                status="agent1_stage2_running",
+                current_stage="Agent1: No PDF provided, skipping extraction",
+                progress_pct=15,
+            )
+            s1_result = {}
+            s2_result = {"stage2": {}}
 
-        # ── Agent 1 — Stage 2: content extraction ────────────────────────────
-        update_job(
-            job_id,
-            status="agent1_stage2_running",
-            current_stage="Agent1 Stage2: Extracting indicator content",
-            progress_pct=15,
-        )
-        s2_result = s2_run(
-            pdf_path=pdf_path,
-            company_id=company_id,
-            company_name=company_name,
-            industry="semiconductor",
-            model=model,
-            client=client,
-            stage1_result=s1_result,
-            target_indicators=indicators,
-        )
-
-        csv_data = process_csv(csv_path, company_name)
+        # ── CSV processing (skipped if no CSV) ───────────────────────────────
+        if csv_path is not None:
+            csv_data = process_csv(csv_path, company_name)
+        else:
+            csv_data = {"fact_db": {}, "compliance_facts": {}}
 
         # Build agent1_output
         agent1_output = {
             "company_id": company_id,
             "company_name": company_name,
             "industry": "semiconductor",
-            "source_pdf": pdf_original_name,
-            "source_csv": csv_original_name,
+            "source_pdf": pdf_original_name or "",
+            "source_csv": csv_original_name or "",
             "fact_db": csv_data["fact_db"],
             "compliance_facts": csv_data["compliance_facts"],
             "pdf_stage2": s2_result.get("stage2", {}),
@@ -304,20 +316,24 @@ _VALID_INDICATORS = {"E1", "E2", "E3"}   # expand as new indicators are implemen
 @router.post("/pipeline/run", response_model=JobCreatedResponse, status_code=202)
 async def run_pipeline(
     background_tasks: BackgroundTasks,
-    pdf_file: UploadFile = File(...),
-    csv_file: UploadFile = File(...),
     company_id: str = Form(...),
     company_name: str = Form(...),
     model: str = Form("claude-sonnet-4-6"),
     indicators: str = Form('["E1","E2","E3"]'),
+    pdf_file: Optional[UploadFile] = File(None),
+    csv_file: Optional[UploadFile] = File(None),
 ) -> JobCreatedResponse:
-    # Validate file extensions
-    pdf_name = (pdf_file.filename or "").lower()
-    csv_name = (csv_file.filename or "").lower()
-    if not pdf_name.endswith(".pdf"):
+    # At least one file required
+    if pdf_file is None and csv_file is None:
+        raise HTTPException(status_code=400, detail="At least one file (PDF or CSV) must be uploaded")
+
+    # Validate file extensions when provided
+    if pdf_file is not None and not (pdf_file.filename or "").lower().endswith(".pdf"):
         raise HTTPException(status_code=400, detail="pdf_file must be a PDF (.pdf)")
-    if not csv_name.endswith(".csv"):
-        raise HTTPException(status_code=400, detail="csv_file must be a CSV (.csv)")
+    if csv_file is not None and not any(
+        (csv_file.filename or "").lower().endswith(ext) for ext in (".csv", ".xlsx")
+    ):
+        raise HTTPException(status_code=400, detail="csv_file must be a CSV (.csv) or Excel (.xlsx)")
 
     # Parse and validate indicators
     try:
@@ -340,16 +356,26 @@ async def run_pipeline(
     # Clear previous run's files before starting fresh
     _clear_directories()
 
-    # Save uploaded files to "input data/" before the request closes
     INPUT_DATA_DIR.mkdir(parents=True, exist_ok=True)
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     job_id = str(uuid.uuid4())
-    pdf_path = INPUT_DATA_DIR / f"{job_id}_input.pdf"
-    csv_path = INPUT_DATA_DIR / f"{job_id}_input.csv"
-    pdf_original_name = pdf_file.filename or f"{job_id}_input.pdf"
-    csv_original_name = csv_file.filename or f"{job_id}_input.csv"
-    pdf_path.write_bytes(await pdf_file.read())
-    csv_path.write_bytes(await csv_file.read())
+
+    # Save only the files that were actually uploaded
+    pdf_save_path: Optional[str] = None
+    pdf_original_name: Optional[str] = None
+    if pdf_file is not None:
+        _p = INPUT_DATA_DIR / f"{job_id}_input.pdf"
+        _p.write_bytes(await pdf_file.read())
+        pdf_save_path = str(_p)
+        pdf_original_name = pdf_file.filename or f"{job_id}_input.pdf"
+
+    csv_save_path: Optional[str] = None
+    csv_original_name: Optional[str] = None
+    if csv_file is not None:
+        _c = INPUT_DATA_DIR / f"{job_id}_input.csv"
+        _c.write_bytes(await csv_file.read())
+        csv_save_path = str(_c)
+        csv_original_name = csv_file.filename or f"{job_id}_input.csv"
 
     # Create job and enqueue background task
     create_job(job_id, company_id)
@@ -357,8 +383,8 @@ async def run_pipeline(
     background_tasks.add_task(
         run_pipeline_job,
         job_id=job_id,
-        pdf_path=str(pdf_path),
-        csv_path=str(csv_path),
+        pdf_path=pdf_save_path,
+        csv_path=csv_save_path,
         pdf_original_name=pdf_original_name,
         csv_original_name=csv_original_name,
         company_id=company_id,

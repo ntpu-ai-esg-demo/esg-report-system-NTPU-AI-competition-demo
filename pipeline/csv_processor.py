@@ -85,11 +85,17 @@ def process_csv(csv_path: str, company_name: str) -> dict:
       }
     }
     """
-    # 讀取 CSV（處理 BOM 與多種編碼）
-    with open(csv_path, encoding="utf-8-sig") as f:
-        raw = f.read()
+    # 讀取檔案（CSV 或 XLSX）
+    if csv_path.lower().endswith(".xlsx"):
+        import pandas as pd
+        df = pd.read_excel(csv_path, dtype=str).fillna("")
+        rows = df.to_dict(orient="records")
+    else:
+        with open(csv_path, encoding="utf-8-sig") as f:
+            raw = f.read()
+        rows = list(csv.DictReader(io.StringIO(raw)))
 
-    reader = csv.DictReader(io.StringIO(raw))
+    reader = iter(rows)
 
     fact_db_topics = {}       # {topic: {indicator_name: value}}
     compliance_facts = {      # {sasb_code: {field: value}}

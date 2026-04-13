@@ -180,6 +180,12 @@
   border: 1px solid var(--color-sand-200);
 }
 
+.file-type-badge--xlsx {
+  background: var(--color-green-50);
+  color: var(--color-green-700);
+  border: 1px solid var(--color-green-100);
+}
+
 .file-list__name {
   flex: 1;
   font-size: var(--text-sm);

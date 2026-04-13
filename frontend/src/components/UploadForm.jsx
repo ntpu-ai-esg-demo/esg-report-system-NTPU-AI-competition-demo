@@ -36,13 +36,17 @@ const INDICATOR_OPTIONS = [
   },
 ]
 
-// Classify a file by extension → 'pdf' | 'csv' | null
+// Classify a file by extension → 'pdf' | 'csv' | 'xlsx' | null
 function classifyFile(file) {
   const name = (file?.name ?? '').toLowerCase()
-  if (name.endsWith('.pdf')) return 'pdf'
-  if (name.endsWith('.csv')) return 'csv'
+  if (name.endsWith('.pdf'))  return 'pdf'
+  if (name.endsWith('.csv'))  return 'csv'
+  if (name.endsWith('.xlsx')) return 'xlsx'
   return null
 }
+
+// csv and xlsx are both tabular — only one allowed at a time
+const TABULAR_TYPES = new Set(['csv', 'xlsx'])
 
 function formatSize(bytes) {
   if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1)} MB`
@@ -80,10 +84,13 @@ export default function UploadForm({ onSubmit }) {
     for (const f of incoming) {
       const type = classifyFile(f)
       if (!type) {
-        setFieldError('僅支援 PDF 與 CSV 格式的檔案。')
+        setFieldError('僅支援 PDF、CSV、XLSX 格式的檔案。')
         continue
       }
-      const idx = next.findIndex((x) => x.type === type)
+      // CSV and XLSX are mutually exclusive — replace whichever tabular file exists
+      const idx = TABULAR_TYPES.has(type)
+        ? next.findIndex((x) => TABULAR_TYPES.has(x.type))
+        : next.findIndex((x) => x.type === type)
       if (idx !== -1) next.splice(idx, 1, { file: f, type })
       else            next.push({ file: f, type })
     }
@@ -106,11 +113,11 @@ export default function UploadForm({ onSubmit }) {
     e.preventDefault()
     setFieldError('')
 
-    const pdfEntry = files.find((x) => x.type === 'pdf')
-    const csvEntry = files.find((x) => x.type === 'csv')
+    const pdfEntry     = files.find((x) => x.type === 'pdf')
+    const tabularEntry = files.find((x) => TABULAR_TYPES.has(x.type))
 
-    if (!pdfEntry || !csvEntry) {
-      setFieldError('請上傳至少一份 PDF（永續報告書）及一份 CSV（ESG 資料）。')
+    if (!pdfEntry && !tabularEntry) {
+      setFieldError('請至少上傳一份 PDF、CSV 或 XLSX 格式的檔案。')
       return
     }
     if (!companyId.trim() || !companyName.trim()) {
@@ -123,8 +130,8 @@ export default function UploadForm({ onSubmit }) {
     }
 
     const fd = new FormData()
-    fd.append('pdf_file',    pdfEntry.file)
-    fd.append('csv_file',    csvEntry.file)
+    if (pdfEntry)     fd.append('pdf_file', pdfEntry.file)
+    if (tabularEntry) fd.append('csv_file', tabularEntry.file)
     fd.append('company_id',   companyId.trim())
     fd.append('company_name', companyName.trim())
     fd.append('model',        model)
@@ -137,10 +144,10 @@ export default function UploadForm({ onSubmit }) {
   return (
     <section className="section-card upload-section">
       <div className="upload-section__header">
-        <h2 className="upload-section__title">上傳企業資料</h2>
+        <h2 className="upload-section__title">上傳資料</h2>
         <p className="upload-section__desc">
-          上傳企業永續相關資料檔案，系統將自動識別 PDF 與 CSV 格式。
-          可拖曳或點擊選取，支援同時上傳多份檔案。
+          上傳 PDF 或 CSV 格式的資料檔案，至少一份即可開始生成。
+          可拖曳或點擊選取，同時上傳兩種格式時系統將合併使用。
         </p>
       </div>
 
@@ -172,13 +179,13 @@ export default function UploadForm({ onSubmit }) {
                 ? `已選取 ${files.length} 個檔案 — 點擊可繼續新增`
                 : '點擊選取或將檔案拖曳至此'}
             </span>
-            <span className="file-drop-zone__hint">支援格式：PDF、CSV</span>
+            <span className="file-drop-zone__hint">支援格式：PDF、CSV、XLSX</span>
           </div>
 
           <input
             ref={inputRef}
             type="file"
-            accept=".pdf,.csv"
+            accept=".pdf,.csv,.xlsx"
             multiple
             className="file-input-hidden"
             onChange={(e) => { addFiles(Array.from(e.target.files)); e.target.value = '' }}
@@ -315,8 +322,8 @@ export default function UploadForm({ onSubmit }) {
 
       <div className="upload-section__note">
         <span className="upload-section__note-label">說明：</span>
-        本系統使用三階段 AI 管線，依所選指標生成 SASB TC-SC 合規報告段落，並自動驗證數值準確性。
-        更多指標（E4、S 系列、G 系列）將陸續推出。
+        本系統使用三階段 AI 管線，依所選指標生成 SASB TC-SC 合規報告段落並自動驗證數值準確性。
+        PDF 與 CSV 可單獨或合併上傳；更多指標（E4、S 系列、G 系列）將陸續推出。
       </div>
     </section>
   )
