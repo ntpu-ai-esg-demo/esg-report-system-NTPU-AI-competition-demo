@@ -40,12 +40,25 @@ OUTPUT_DIR = PROJECT_ROOT / "output"
 
 
 def _clear_directories() -> None:
-    """Delete all files in output/ and input data/ before starting a fresh run."""
+    """Delete all files in output/, input data/, and Agent1 stage caches before a fresh run."""
     for directory in (OUTPUT_DIR, INPUT_DATA_DIR):
         if directory.exists():
             for f in directory.iterdir():
                 if f.is_file():
                     f.unlink()
+    # Also clear Agent1 stage1/stage2 result caches so target_indicators is respected
+    for cache_dir_name in ("stage1_results", "stage2_results"):
+        cache_dir = PROJECT_ROOT / "Agent1" / cache_dir_name
+        if cache_dir.exists():
+            for f in cache_dir.iterdir():
+                if f.is_file():
+                    f.unlink()
+            # Clear checkpoint subdirectory too
+            ckpt_dir = cache_dir / "checkpoint"
+            if ckpt_dir.exists():
+                for f in ckpt_dir.iterdir():
+                    if f.is_file():
+                        f.unlink()
 
 
 # ── Agent 1 + 2 background task ────────────────────────────────────────────���──
@@ -180,24 +193,38 @@ def run_pipeline_job(
                 current_stage=f"Agent2: Generating {indicator} ({sasb_code}) [{k}/{total_a2}]",
                 progress_pct=40 + int((k - 1) / total_a2 * 30),
             )
-            result = esg_pipeline.run_proposed(
-                company_name=company_name,
-                topic=topic,
-                metric_code=sasb_code,
-                source_file=agent1_output["source_pdf"],
-            )
-            record = {
-                "indicator": indicator,
-                "metric_code": sasb_code,
-                "topic": topic,
-                "company": company_name,
-                "source_file": agent1_output["source_pdf"],
-                "generated_text": result["generated_text"],
-                "ground_truth_facts": result.get("ground_truth_facts", {}),
-                "shadow_query": result.get("shadow_query"),
-                "retrieved_style_source": result.get("retrieved_style_source"),
-                "retrieved_style_text": result.get("retrieved_style_text"),
-            }
+            try:
+                result = esg_pipeline.run_proposed(
+                    company_name=company_name,
+                    topic=topic,
+                    metric_code=sasb_code,
+                    source_file=agent1_output["source_pdf"],
+                )
+                record = {
+                    "indicator": indicator,
+                    "metric_code": sasb_code,
+                    "topic": topic,
+                    "company": company_name,
+                    "source_file": agent1_output["source_pdf"],
+                    "generated_text": result["generated_text"],
+                    "ground_truth_facts": result.get("ground_truth_facts", {}),
+                    "shadow_query": result.get("shadow_query"),
+                    "retrieved_style_source": result.get("retrieved_style_source"),
+                    "retrieved_style_text": result.get("retrieved_style_text"),
+                }
+            except Exception as gen_exc:
+                record = {
+                    "indicator": indicator,
+                    "metric_code": sasb_code,
+                    "topic": topic,
+                    "company": company_name,
+                    "source_file": agent1_output["source_pdf"],
+                    "generated_text": f"⚠ 生成失敗：{gen_exc}",
+                    "ground_truth_facts": {},
+                    "shadow_query": None,
+                    "retrieved_style_source": None,
+                    "retrieved_style_text": None,
+                }
             agent2_records.append(record)
             append_agent2_record(job_id, record)
 
