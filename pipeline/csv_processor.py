@@ -8,8 +8,8 @@ csv_processor.py
 """
 
 import csv
-import re
 import io
+import re
 
 # ── TWSE CSV 議題名稱 → 指標代碼 的對應 ───────────────────────────
 TOPIC_TO_INDICATOR = {
@@ -93,10 +93,12 @@ def process_csv(csv_path: str, company_name: str) -> dict:
     else:
         with open(csv_path, encoding="utf-8-sig") as f:
             raw = f.read()
+        # TWSE esggenplus CSV 可能有一列純 title（如 "2024年-個別公司查詢"）在欄位 header 之前。
+        # 真正的 header 列一定含有 "議題"；title 列不含。找到第一個含 "議題" 的列作為 DictReader 的起點。
+        # 注意：splitlines() + join 不影響多行引號欄位，csv.DictReader 仍可正確還原。
+        # 此外 csv.DictReader 天然容忍欄位數不齊（比 header 多的欄位放 restkey，不 raise），
+        # 比 pandas read_csv 更適合 TWSE 的欄位數不整齊格式。
         lines = raw.splitlines()
-        # TWSE CSV 可能在欄位 header 前有一列純 title（如 "2024年-個別公司查詢"）。
-        # 真正的 header 列一定含有 "議題"；title 列不含。
-        # 找到第一個含 "議題" 的列作為 DictReader 的起點。
         header_idx = next(
             (i for i, line in enumerate(lines) if "議題" in line),
             0,  # 找不到時 fallback 到第一列，保持原有行為
