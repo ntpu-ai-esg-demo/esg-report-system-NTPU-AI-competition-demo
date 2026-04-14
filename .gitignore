@@ -32,9 +32,6 @@ frontend/dist/
 # Pipeline output files
 output/
 
-# Ephemeral fact_db — rebuilt on every pipeline run from uploaded CSV
-Agent2/ESG_Report_Agent/data/
-
 # IDE
 .vscode/
 .idea/
