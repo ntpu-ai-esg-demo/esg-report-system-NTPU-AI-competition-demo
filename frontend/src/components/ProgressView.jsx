@@ -108,16 +108,26 @@ export default function ProgressView({ jobData, jobId, title = '報告生成中�
                 已生成段落
                 <span className="live-records__count">{agent2Records.length}</span>
               </h3>
-              {agent2Records.map((r) => (
-                <div className="live-record-card" key={`${r.indicator}-${r.metric_code}`}>
-                  <div className="live-record-card__header">
-                    <span className="indicator-tag">{r.indicator}</span>
-                    <span className="metric-code">{r.metric_code}</span>
-                    <span className="live-record-card__topic">{r.topic}</span>
+              {agent2Records.map((r) => {
+                const hasError = !!r.generation_error
+                return (
+                  <div
+                    className={`live-record-card${hasError ? ' live-record-card--error' : ''}`}
+                    key={`${r.indicator}-${r.metric_code}`}
+                  >
+                    <div className="live-record-card__header">
+                      <span className="indicator-tag">{r.indicator}</span>
+                      <span className="metric-code">{r.metric_code}</span>
+                      <span className="live-record-card__topic">{r.topic}</span>
+                      {hasError && <span className="error-badge">⚠ 生成失敗</span>}
+                    </div>
+                    {hasError
+                      ? <p className="live-record-card__error">{r.generation_error}</p>
+                      : <p className="live-record-card__text">{r.generated_text}</p>
+                    }
                   </div>
-                  <p className="live-record-card__text">{r.generated_text}</p>
-                </div>
-              ))}
+                )
+              })}
             </div>
           )}
 

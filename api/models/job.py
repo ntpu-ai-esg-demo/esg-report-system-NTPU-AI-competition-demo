@@ -32,7 +32,8 @@ class Agent2Record(BaseModel):
     metric_code: str
     topic: str
     company: str
-    generated_text: str
+    generated_text: str = ""
+    generation_error: Optional[str] = None
     ground_truth_facts: dict[str, Any] = {}
     shadow_query: Optional[str] = None
     retrieved_style_source: Optional[str] = None

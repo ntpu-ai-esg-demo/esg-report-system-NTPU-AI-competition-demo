@@ -11,7 +11,7 @@ function ErrorView({ message, onRetry }) {
   return (
     <div className="error-view section-card">
       <div className="error-view__icon">✕</div>
-      <h2 className="error-view__title">檔案上傳失敗</h2>
+      <h2 className="error-view__title">執行失敗</h2>
       {message && <pre className="error-view__message">{message}</pre>}
       <button className="btn btn--primary" onClick={onRetry}>
         重新嘗試
@@ -113,9 +113,18 @@ export default function App() {
 
         if (data.status === 'agent2_completed') {
           clearInterval(intervalId)
-          setEditedRecords([...data.agent2_records])
-          setEditSkipWarning(false)
-          setView('editing')
+          const failedRecords = (data.agent2_records || []).filter(r => r.generation_error)
+          if (failedRecords.length > 0) {
+            const details = failedRecords
+              .map(r => `${r.indicator} (${r.metric_code}): ${r.generation_error}`)
+              .join('\n')
+            setErrorMessage(`Agent2 生成失敗，以下指標無法完成生成：\n\n${details}`)
+            setView('error')
+          } else {
+            setEditedRecords([...data.agent2_records])
+            setEditSkipWarning(false)
+            setView('editing')
+          }
         } else if (data.status === 'completed') {
           clearInterval(intervalId)
           setView('results')

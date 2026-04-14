@@ -271,6 +271,30 @@
   white-space: pre-wrap;
 }
 
+.live-record-card--error {
+  border-color: #e57373;
+  background: #fff5f5;
+}
+
+.live-record-card__error {
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--text-sm);
+  line-height: var(--leading-base);
+  color: #c62828;
+  white-space: pre-wrap;
+}
+
+.error-badge {
+  margin-left: auto;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: #c62828;
+  background: #ffebee;
+  border: 1px solid #e57373;
+  border-radius: 4px;
+  padding: 2px 8px;
+}
+
 /* ── Live Compliance ──────────────────────────────────────────────────────── */
 
 .live-compliance__list {
