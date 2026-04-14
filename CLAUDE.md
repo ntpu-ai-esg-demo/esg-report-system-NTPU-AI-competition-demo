@@ -81,7 +81,7 @@ Agent3  (Agent3/)                    — SASB compliance verification
 2. `StyleRetriever`: Embeds the shadow query with OpenAI `text-embedding-3-large` and cosine-searches `style_kb/style_kb_2026.04.07.json` (pre-computed embeddings) for a stylistically similar reference paragraph.
 3. `GenerationAgent`: Prompts Claude with facts + retrieved style template + SASB-specific guidance to produce a 250–350 word Chinese report paragraph.
 
-Model and path config: `Agent2/ESG_Report_Agent/src/config.py`.
+`fact_db` is passed in memory from Agent1's CSV parse result — no intermediate JSON file is written. Model and path config: `Agent2/ESG_Report_Agent/src/config.py`.
 
 **Agent3** — Two-stage compliance check (`Agent3/compliance_agent.py`):
 1. GPT-4o parses the generated text back into structured fields.

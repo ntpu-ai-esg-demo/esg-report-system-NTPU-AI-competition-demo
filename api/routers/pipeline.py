@@ -8,7 +8,6 @@ POST /pipeline/{job_id}/run-compliance  — submit (possibly edited) agent2 reco
 """
 
 import json
-import sys
 import time
 import uuid
 from typing import List, Optional
