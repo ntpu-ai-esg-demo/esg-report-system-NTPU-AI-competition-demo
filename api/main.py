@@ -12,12 +12,16 @@ from contextlib import asynccontextmanager
 from datetime import datetime
 from pathlib import Path
 
+from dotenv import load_dotenv
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-# ── sys.path setup — must happen before any pipeline/agent imports ─────────────
+# ── Load .env before any code that reads environment variables ─────────────────
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
+load_dotenv(PROJECT_ROOT / ".env")
+
+# ── sys.path setup — must happen before any pipeline/agent imports ─────────────
 sys.path.insert(0, str(PROJECT_ROOT))
 sys.path.insert(0, str(PROJECT_ROOT / "Agent2" / "ESG_Report_Agent"))
 
