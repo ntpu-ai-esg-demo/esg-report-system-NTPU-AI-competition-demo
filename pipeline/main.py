@@ -135,18 +135,11 @@ def run_agent2(agent1_output: dict) -> list[dict]:
     print("="*60)
 
     from src.pipeline import ESGPipeline
-    from src.config import FACT_DATA_PATH
 
     company_name = agent1_output["company_name"]
     fact_db      = agent1_output["fact_db"]
 
-    # 將 Agent1 的 fact_db 寫入 Exp2 期望的路徑（覆蓋舊資料）
-    FACT_DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(FACT_DATA_PATH, "w", encoding="utf-8") as f:
-        json.dump(fact_db, f, ensure_ascii=False, indent=2)
-    print(f"  fact_db 已更新：{FACT_DATA_PATH}")
-
-    pipeline = ESGPipeline()
+    pipeline = ESGPipeline(fact_db=fact_db)
     agent2_output = []
 
     for indicator in DEMO_INDICATORS:

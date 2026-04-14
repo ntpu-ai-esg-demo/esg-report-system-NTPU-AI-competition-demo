@@ -8,22 +8,16 @@ project_root = Path(__file__).resolve().parent.parent
 sys.path.append(str(project_root))
 
 #  從 config 讀取 Claude 的 Key 和模型設定
-from src.config import FACT_DATA_PATH, ANTHROPIC_API_KEY, GENERATOR_MODEL
+from src.config import ANTHROPIC_API_KEY, GENERATOR_MODEL
 
 class ShadowQueryAgent:
-    def __init__(self, fact_db: dict | None = None):
+    def __init__(self, fact_db: dict):
         #  初始化 Anthropic (Claude) 客戶端
         self.client = Anthropic(api_key=ANTHROPIC_API_KEY)
         self.model = GENERATOR_MODEL  # 這裡會自動讀取到 "claude-sonnet-4-6"
 
-        # 優先使用傳入的 fact_db；未傳入時 fallback 讀檔（開發期直接執行用）
-        if fact_db is not None:
-            self.fact_db = fact_db
-        else:
-            if not FACT_DATA_PATH.exists():
-                raise FileNotFoundError(f"找不到事實資料庫: {FACT_DATA_PATH}，請先執行 data_loader.py")
-            with open(FACT_DATA_PATH, 'r', encoding='utf-8') as f:
-                self.fact_db = json.load(f)
+        # 事實資料庫由 ESGPipeline 直接傳入，不讀磁碟
+        self.fact_db = fact_db
 
     def generate_shadow_query(self, company_name: str, topic: str) -> str:
         """
