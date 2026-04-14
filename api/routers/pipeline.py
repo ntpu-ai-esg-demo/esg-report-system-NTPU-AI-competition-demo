@@ -88,7 +88,6 @@ def run_pipeline_job(
         from Agent1.stage2_content_extractor import run_single_pdf as s2_run
         from pipeline.csv_processor import process_csv
         from pipeline.main import INDICATOR_META
-        from src.config import FACT_DATA_PATH
         from src.pipeline import ESGPipeline
 
         # ── Agent 1 — Stage 1 & 2: PDF extraction (skipped if no PDF) ──────────
@@ -168,11 +167,6 @@ def run_pipeline_job(
             agent1_output_full=agent1_output,   # stored internally for Agent3 re-run
         )
 
-        # Write fact_db to the path ESGPipeline expects
-        FACT_DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
-        with open(FACT_DATA_PATH, "w", encoding="utf-8") as f:
-            json.dump(agent1_output["fact_db"], f, ensure_ascii=False, indent=2)
-
         # ── Agent 2 — per-indicator generation ───────────────────────────────
         all_codes: list[tuple[str, str, str]] = []
         for indicator in indicators:
@@ -182,7 +176,7 @@ def run_pipeline_job(
                 all_codes.append((indicator, meta["sasb_strategy"], meta["topic"]))
         total_a2 = len(all_codes)
 
-        esg_pipeline = ESGPipeline()
+        esg_pipeline = ESGPipeline(fact_db=agent1_output["fact_db"])
         agent2_records: list[dict] = []
         t1 = time.time()
 

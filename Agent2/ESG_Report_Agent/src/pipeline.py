@@ -12,17 +12,20 @@ from src.style_retriever import StyleRetriever
 from src.generation_agent import GenerationAgent
 
 class ESGPipeline:
-    def __init__(self):
+    def __init__(self, fact_db: dict | None = None):
         print(" 正在初始化 ESG 報告生成 Pipeline (載入各模組)...")
-        
-        # 1. 載入事實資料庫
-        if not FACT_DATA_PATH.exists():
-            raise FileNotFoundError(f"找不到事實資料庫: {FACT_DATA_PATH}，請先執行 data_loader.py")
-        with open(FACT_DATA_PATH, 'r', encoding='utf-8') as f:
-            self.fact_db = json.load(f)
-            
-        # 2. 實例化三大核心 Agent
-        self.shadow_agent = ShadowQueryAgent()
+
+        # 1. 載入事實資料庫：優先使用傳入的 fact_db；未傳入時 fallback 讀檔（開發期直接執行用）
+        if fact_db is not None:
+            self.fact_db = fact_db
+        else:
+            if not FACT_DATA_PATH.exists():
+                raise FileNotFoundError(f"找不到事實資料庫: {FACT_DATA_PATH}，請先執行 data_loader.py")
+            with open(FACT_DATA_PATH, 'r', encoding='utf-8') as f:
+                self.fact_db = json.load(f)
+
+        # 2. 實例化三大核心 Agent，直接傳入 fact_db 避免重複讀檔
+        self.shadow_agent = ShadowQueryAgent(fact_db=self.fact_db)
         self.retriever = StyleRetriever()
         self.generator = GenerationAgent()
         print(" Pipeline 初始化完成！\n")
