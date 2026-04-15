@@ -1,7 +1,7 @@
 # Multi-Agent ESG Report Generation & Compliance Verification System
 ### Multi-Agent 驅動之自動化 ESG 報告書生成與合規驗證系統
 
-> NTPU AI Competition Demo — Taiwan, 2025
+> NTPU AI Competition Demo — Taiwan, 2026
 
 A production-ready system that automates the drafting and compliance verification of corporate ESG sustainability reports. Given a company's annual report PDF and ESG data CSV, the system outputs publication-quality IFRS-aligned paragraphs with a full compliance audit trail.
 
