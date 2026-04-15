@@ -135,18 +135,11 @@ def run_agent2(agent1_output: dict) -> list[dict]:
     print("="*60)
 
     from src.pipeline import ESGPipeline
-    from src.config import FACT_DATA_PATH
 
     company_name = agent1_output["company_name"]
     fact_db      = agent1_output["fact_db"]
 
-    # 將 Agent1 的 fact_db 寫入 Exp2 期望的路徑（覆蓋舊資料）
-    FACT_DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
-    with open(FACT_DATA_PATH, "w", encoding="utf-8") as f:
-        json.dump(fact_db, f, ensure_ascii=False, indent=2)
-    print(f"  fact_db 已更新：{FACT_DATA_PATH}")
-
-    pipeline = ESGPipeline()
+    pipeline = ESGPipeline(fact_db=fact_db)
     agent2_output = []
 
     for indicator in DEMO_INDICATORS:
@@ -226,6 +219,7 @@ def run_agent3(agent2_output: list[dict], agent1_output: dict) -> list[dict]:
             "status":      verification.get("status"),
             "passed":      verification.get("passed_checkpoints", []),
             "failed":      verification.get("failed_checkpoints", []),
+            "warnings":    verification.get("warnings", []),
             "errors":      verification.get("errors", []),
         })
         status_icon = "✓" if verification.get("status") == "Pass" else "✗"
@@ -313,8 +307,9 @@ def generate_pipeline_report(agent1_output: dict,
             "indicator":          rec["indicator"],
             "metric_code":        rec["metric_code"],
             "status":             rec["status"],
-            "passed_checkpoints": rec.get("passed", []),
-            "failed_checkpoints": rec.get("failed", []),
+            "passed_checkpoints": rec.get("passed_checkpoints", rec.get("passed", [])),
+            "failed_checkpoints": rec.get("failed_checkpoints", rec.get("failed", [])),
+            "warnings":           rec.get("warnings", []),
             "errors":             rec.get("errors", []),
         })
 

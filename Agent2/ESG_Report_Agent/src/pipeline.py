@@ -6,23 +6,19 @@ from pathlib import Path
 project_root = Path(__file__).resolve().parent.parent
 sys.path.append(str(project_root))
 
-from src.config import FACT_DATA_PATH
 from src.shadow_query_agent import ShadowQueryAgent
 from src.style_retriever import StyleRetriever
 from src.generation_agent import GenerationAgent
 
 class ESGPipeline:
-    def __init__(self):
+    def __init__(self, fact_db: dict):
         print(" 正在初始化 ESG 報告生成 Pipeline (載入各模組)...")
-        
-        # 1. 載入事實資料庫
-        if not FACT_DATA_PATH.exists():
-            raise FileNotFoundError(f"找不到事實資料庫: {FACT_DATA_PATH}，請先執行 data_loader.py")
-        with open(FACT_DATA_PATH, 'r', encoding='utf-8') as f:
-            self.fact_db = json.load(f)
-            
-        # 2. 實例化三大核心 Agent
-        self.shadow_agent = ShadowQueryAgent()
+
+        # 1. 事實資料庫由呼叫方（API pipeline 或 CLI）直接傳入，不讀磁碟
+        self.fact_db = fact_db
+
+        # 2. 實例化三大核心 Agent，直接傳入 fact_db 避免重複讀檔
+        self.shadow_agent = ShadowQueryAgent(fact_db=self.fact_db)
         self.retriever = StyleRetriever()
         self.generator = GenerationAgent()
         print(" Pipeline 初始化完成！\n")

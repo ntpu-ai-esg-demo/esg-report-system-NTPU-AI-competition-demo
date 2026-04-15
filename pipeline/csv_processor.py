@@ -8,8 +8,8 @@ csv_processor.py
 """
 
 import csv
-import re
 import io
+import re
 
 # ── TWSE CSV 議題名稱 → 指標代碼 的對應 ───────────────────────────
 TOPIC_TO_INDICATOR = {
@@ -85,11 +85,27 @@ def process_csv(csv_path: str, company_name: str) -> dict:
       }
     }
     """
-    # 讀取 CSV（處理 BOM 與多種編碼）
-    with open(csv_path, encoding="utf-8-sig") as f:
-        raw = f.read()
+    # 讀取檔案（CSV 或 XLSX）
+    if csv_path.lower().endswith(".xlsx"):
+        import pandas as pd
+        df = pd.read_excel(csv_path, dtype=str).fillna("")
+        rows = df.to_dict(orient="records")
+    else:
+        with open(csv_path, encoding="utf-8-sig") as f:
+            raw = f.read()
+        # TWSE esggenplus CSV 可能有一列純 title（如 "2024年-個別公司查詢"）在欄位 header 之前。
+        # 真正的 header 列一定含有 "議題"；title 列不含。找到第一個含 "議題" 的列作為 DictReader 的起點。
+        # 注意：splitlines() + join 不影響多行引號欄位，csv.DictReader 仍可正確還原。
+        # 此外 csv.DictReader 天然容忍欄位數不齊（比 header 多的欄位放 restkey，不 raise），
+        # 比 pandas read_csv 更適合 TWSE 的欄位數不整齊格式。
+        lines = raw.splitlines()
+        header_idx = next(
+            (i for i, line in enumerate(lines) if "議題" in line),
+            0,  # 找不到時 fallback 到第一列，保持原有行為
+        )
+        rows = list(csv.DictReader(io.StringIO("\n".join(lines[header_idx:]))))
 
-    reader = csv.DictReader(io.StringIO(raw))
+    reader = iter(rows)
 
     fact_db_topics = {}       # {topic: {indicator_name: value}}
     compliance_facts = {      # {sasb_code: {field: value}}
@@ -99,9 +115,9 @@ def process_csv(csv_path: str, company_name: str) -> dict:
     }
 
     for row in reader:
-        topic    = row.get("議題", "").strip()
-        ind_name = row.get("指標", "").strip()
-        value    = row.get("數據", "").strip()
+        topic    = (row.get("議題") or "").strip()
+        ind_name = (row.get("指標") or "").strip()
+        value    = (row.get("數據") or "").strip()
 
         if topic not in TOPIC_TO_INDICATOR:
             continue  # 只處理 E1/E2/E3 對應的主題

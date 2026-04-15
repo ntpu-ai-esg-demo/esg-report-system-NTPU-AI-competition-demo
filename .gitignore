@@ -26,6 +26,12 @@ Agent1/stage2_results/
 .DS_Store
 Thumbs.db
 
+# Frontend build artifacts
+frontend/dist/
+
+# Pipeline output files
+output/
+
 # IDE
 .vscode/
 .idea/

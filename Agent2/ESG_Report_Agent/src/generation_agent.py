@@ -118,5 +118,5 @@ class GenerationAgent:
                 return response.content[0].text.strip()
             except Exception as e:
                 print(f" Claude API 呼叫失敗: {e}")
-                return f"生成失敗: {e}"
+                raise
         

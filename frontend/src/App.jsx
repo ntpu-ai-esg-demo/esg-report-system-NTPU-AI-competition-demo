@@ -1,46 +1,204 @@
-import { useState } from 'react'
+import { useState, useEffect, useCallback } from 'react'
+import './App.css'
+import UploadForm from './components/UploadForm'
+import ProgressView from './components/ProgressView'
+import EditingView from './components/EditingView'
+import ResultsView from './components/ResultsView'
 
-function App() {
-  // 1. 這裡可以寫 JavaScript 邏輯 (宣告變數)
-  const [company, setCompany] = useState('台積電 (TSMC)')
-  const [score, setScore] = useState(85)
+// ── Inline ErrorView ───────────────────────────────────────────────────────
 
-  // 2. return 裡面寫的是長得很像 HTML 的 JSX (負責畫面)
+function ErrorView({ message, onRetry }) {
   return (
-    <div style={{ padding: '40px', fontFamily: 'sans-serif', textAlign: 'left' }}>
-      <h1 style={{ color: '#2e7d32' }}> 我在測試前端～ 🌱 ESG 永續報告分析系統</h1>
-      <p>歡迎來到前端開發環境！這是我們的主儀表板。</p>
-      
-      {/* 這是一個模擬的報告卡片 */}
-      <div style={{ 
-        border: '1px solid #ccc', 
-        padding: '20px', 
-        borderRadius: '8px', 
-        marginTop: '20px',
-        boxShadow: '0 4px 8px rgba(0,0,0,0.1)',
-        maxWidth: '400px'
-      }}>
-        <h2>📊 {company} - 分析摘要</h2>
-        <p>目前綜合評分：<strong style={{ fontSize: '24px', color: '#1976d2' }}>{score}</strong></p>
-        
-        {/* 一個可以互動的按鈕 */}
-        <button 
-          onClick={() => setScore(score + 5)}
-          style={{ 
-            padding: '10px 15px', 
-            background: '#1976d2', 
-            color: 'white', 
-            border: 'none', 
-            borderRadius: '5px', 
-            cursor: 'pointer',
-            fontSize: '16px'
-          }}
-        >
-          模擬 Agent 更新分數
-        </button>
-      </div>
+    <div className="error-view section-card">
+      <div className="error-view__icon">✕</div>
+      <h2 className="error-view__title">執行失敗</h2>
+      {message && <pre className="error-view__message">{message}</pre>}
+      <button className="btn btn--primary" onClick={onRetry}>
+        重新嘗試
+      </button>
     </div>
   )
 }
 
-export default App
+// ── App ────────────────────────────────────────────────────────────────────
+
+export default function App() {
+  const [view, setView]                   = useState('upload')
+  // 'upload' | 'running' | 'editing' | 'compliance_running' | 'results' | 'error'
+  const [jobId, setJobId]                 = useState(null)
+  const [jobData, setJobData]             = useState(null)
+  const [editedRecords, setEditedRecords] = useState([])
+  const [errorMessage, setErrorMessage]   = useState('')
+  const [companyContext, setCompanyContext] = useState({ id: '', name: '' })
+  const [editSkipWarning, setEditSkipWarning] = useState(false)
+
+  // ── Submit handler ────────────────────────────────────────────────────────
+
+  const handleSubmit = useCallback(async (formData) => {
+    // Immediately transition — don't make user wait on the upload
+    setJobId(null)
+    setJobData(null)
+    setEditedRecords([])
+    setCompanyContext({
+      id: formData.get('company_id') || '',
+      name: formData.get('company_name') || '',
+    })
+    setView('running')
+
+    try {
+      const res = await fetch('/api/pipeline/run', {
+        method: 'POST',
+        body: formData,
+        // Do NOT set Content-Type — let browser set multipart boundary
+      })
+
+      if (res.status === 409) {
+        const data = await res.json()
+        throw new Error(data.detail || '已有任務執行中，請稍後再試。')
+      }
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(data.detail || `伺服器錯誤 (${res.status})`)
+      }
+
+      const data = await res.json()
+      setJobId(data.job_id)
+    } catch (err) {
+      setErrorMessage(err.message || '無法連接伺服器')
+      setView('error')
+    }
+  }, [])
+
+  // ── Compliance handler (called from EditingView) ──────────────────────────
+
+  const handleRunCompliance = useCallback(async (records) => {
+    // records = [{metric_code, generated_text}, ...]
+    setView('compliance_running')
+    try {
+      const res = await fetch(`/api/pipeline/${jobId}/run-compliance`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ records }),
+      })
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}))
+        throw new Error(data.detail || `伺服器錯誤 (${res.status})`)
+      }
+      // Backend accepted — polling will detect agent3_running → completed
+    } catch (err) {
+      setErrorMessage(err.message || '無法連接伺服器')
+      setView('error')
+    }
+  }, [jobId])
+
+  // ── Back-to-edit handler (called from ResultsView) ────────────────────────
+
+  const handleBackToEdit = useCallback(() => {
+    setEditSkipWarning(true)
+    setView('editing')
+  }, [])
+
+  // ── Polling ───────────────────────────────────────────────────────────────
+
+  useEffect(() => {
+    if (!['running', 'compliance_running'].includes(view) || !jobId) return
+
+    const intervalId = setInterval(async () => {
+      try {
+        const res = await fetch(`/api/pipeline/status/${jobId}`)
+        if (!res.ok) throw new Error(`狀態查詢失敗 (${res.status})`)
+
+        const data = await res.json()
+        setJobData(data)
+
+        if (data.status === 'agent2_completed') {
+          clearInterval(intervalId)
+          const failedRecords = (data.agent2_records || []).filter(r => r.generation_error)
+          if (failedRecords.length > 0) {
+            const details = failedRecords
+              .map(r => `${r.indicator} (${r.metric_code}): ${r.generation_error}`)
+              .join('\n')
+            setErrorMessage(`Agent2 生成失敗，以下指標無法完成生成：\n\n${details}`)
+            setView('error')
+          } else {
+            setEditedRecords([...data.agent2_records])
+            setEditSkipWarning(false)
+            setView('editing')
+          }
+        } else if (data.status === 'completed') {
+          clearInterval(intervalId)
+          setView('results')
+        } else if (data.status === 'failed') {
+          clearInterval(intervalId)
+          setErrorMessage(data.error || '系統執行失敗，請查看伺服器日誌。')
+          setView('error')
+        }
+      } catch (err) {
+        clearInterval(intervalId)
+        setErrorMessage(err.message || '無法連接伺服器')
+        setView('error')
+      }
+    }, 3000)
+
+    return () => clearInterval(intervalId)
+  }, [view, jobId])
+
+  // ── Reset ─────────────────────────────────────────────────────────────────
+
+  const handleReset = useCallback(() => {
+    setView('upload')
+    setJobId(null)
+    setJobData(null)
+    setEditedRecords([])
+    setErrorMessage('')
+    setCompanyContext({ id: '', name: '' })
+  }, [])
+
+  // ── Render ────────────────────────────────────────────────────────────────
+
+  return (
+    <div className="app-shell">
+      <header className="app-header">
+        <span className="app-header__logo">ESG</span>
+        <h1 className="app-header__title">永續報告生成系統</h1>
+        <span className="app-header__subtitle">NTPU AI Competition Demo</span>
+      </header>
+
+      <main className="app-main">
+        {view === 'upload' && (
+          <UploadForm onSubmit={handleSubmit} />
+        )}
+        {view === 'running' && (
+          <ProgressView jobData={jobData} jobId={jobId} />
+        )}
+        {view === 'editing' && (
+          <EditingView
+            records={editedRecords}
+            onRecordsChange={setEditedRecords}
+            onRunCompliance={handleRunCompliance}
+            companyContext={companyContext}
+            skipWarning={editSkipWarning}
+          />
+        )}
+        {view === 'compliance_running' && (
+          <ProgressView
+            jobData={jobData}
+            jobId={jobId}
+            title="合規驗證中…"
+          />
+        )}
+        {view === 'results' && (
+          <ResultsView
+            jobData={jobData}
+            companyContext={companyContext}
+            onReset={handleReset}
+            onBackToEdit={handleBackToEdit}
+          />
+        )}
+        {view === 'error' && (
+          <ErrorView message={errorMessage} onRetry={handleReset} />
+        )}
+      </main>
+    </div>
+  )
+}
