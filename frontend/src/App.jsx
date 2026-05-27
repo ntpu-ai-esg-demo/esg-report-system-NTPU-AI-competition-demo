@@ -4,6 +4,7 @@ import UploadForm from './components/UploadForm'
 import ProgressView from './components/ProgressView'
 import EditingView from './components/EditingView'
 import ResultsView from './components/ResultsView'
+import PdfEditorView from './components/PdfEditorView'
 
 // ── Inline ErrorView ───────────────────────────────────────────────────────
 
@@ -24,7 +25,7 @@ function ErrorView({ message, onRetry }) {
 
 export default function App() {
   const [view, setView]                   = useState('upload')
-  // 'upload' | 'running' | 'editing' | 'compliance_running' | 'results' | 'error'
+  // 'upload' | 'running' | 'editing' | 'compliance_running' | 'results' | 'pdf_editing' | 'error'
   const [jobId, setJobId]                 = useState(null)
   const [jobData, setJobData]             = useState(null)
   const [editedRecords, setEditedRecords] = useState([])
@@ -96,6 +97,16 @@ export default function App() {
   const handleBackToEdit = useCallback(() => {
     setEditSkipWarning(true)
     setView('editing')
+  }, [])
+
+  // ── PDF editor handlers ───────────────────────────────────────────────────
+
+  const handleOpenPdfEditor = useCallback(() => {
+    setView('pdf_editing')
+  }, [])
+
+  const handleBackFromPdf = useCallback(() => {
+    setView('results')
   }, [])
 
   // ── Polling ───────────────────────────────────────────────────────────────
@@ -193,6 +204,15 @@ export default function App() {
             companyContext={companyContext}
             onReset={handleReset}
             onBackToEdit={handleBackToEdit}
+            onOpenPdfEditor={handleOpenPdfEditor}
+          />
+        )}
+        {view === 'pdf_editing' && (
+          <PdfEditorView
+            jobData={jobData}
+            companyContext={companyContext}
+            onBack={handleBackFromPdf}
+            onReset={handleReset}
           />
         )}
         {view === 'error' && (
