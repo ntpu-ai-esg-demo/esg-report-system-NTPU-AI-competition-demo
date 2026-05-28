@@ -34,6 +34,21 @@ export default function App() {
   const [editSkipWarning, setEditSkipWarning] = useState(false)
   const [finalReportHtml, setFinalReportHtml] = useState('')
 
+  // ── Measure header height → set --header-height CSS variable ─────────────
+  // Runs once on mount and on window resize so the toolbar sticky offset is exact.
+
+  useEffect(() => {
+    const measure = () => {
+      const el = document.querySelector('.app-header')
+      if (el) {
+        document.documentElement.style.setProperty('--header-height', `${el.offsetHeight}px`)
+      }
+    }
+    measure()
+    window.addEventListener('resize', measure)
+    return () => window.removeEventListener('resize', measure)
+  }, [])
+
   // ── Submit handler ────────────────────────────────────────────────────────
 
   const handleSubmit = useCallback(async (formData) => {
@@ -238,6 +253,7 @@ export default function App() {
             initialHtml={finalReportHtml}
             onHtmlChange={handleFinalReportHtmlChange}
             onBack={handleBackFromFinalReport}
+            onReset={handleReset}
             companyContext={companyContext}
           />
         )}

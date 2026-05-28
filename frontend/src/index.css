@@ -221,6 +221,9 @@
   --container-lg:  1024px;
   --container-xl:  1280px;
   --container-app: 800px;   /* primary app content column */
+
+  /* ── APP CHROME ────────────────────────────────────────────────────────── */
+  --header-height: 60px;    /* sticky app-header height — update if header padding changes */
 }
 
 /* ── Base Reset ─────────────────────────────────────────────────────────── */

@@ -3,15 +3,15 @@
 .final-report-view {
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - var(--header-height, 64px));
+  min-height: calc(100vh - var(--header-height, 60px));
   background: var(--color-sand-50);
 }
 
-/* ── Toolbar ──────────────────────────────────────────────────────────────── */
+/* ── Toolbar (sticky just below app-header) ───────────────────────────────── */
 
 .final-report-toolbar {
   position: sticky;
-  top: 0;
+  top: var(--header-height, 60px);
   z-index: var(--z-sticky, 100);
   display: flex;
   align-items: center;
@@ -22,6 +22,8 @@
   border-bottom: 1px solid var(--color-border, #e0d5c8);
   box-shadow: var(--shadow-sm);
 }
+
+/* ── Toolbar buttons ──────────────────────────────────────────────────────── */
 
 .toolbar-btn {
   display: inline-flex;
@@ -63,13 +65,49 @@
 }
 
 /* Icon decorations */
-.u-icon {
-  text-decoration: underline;
-  text-underline-offset: 2px;
+.u-icon { text-decoration: underline; text-underline-offset: 2px; }
+.s-icon { text-decoration: line-through; }
+
+/* Color picker button */
+.toolbar-color-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 30px;
+  padding: 0 var(--space-2, 8px);
+  border: 1px solid var(--color-border, #e0d5c8);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--color-white, #fff);
+  cursor: pointer;
+  transition: background var(--transition-fast, 150ms) ease,
+              border-color var(--transition-fast, 150ms) ease;
 }
 
-.s-icon {
-  text-decoration: line-through;
+.toolbar-color-btn:hover {
+  background: var(--color-teal-50, #eaf4f4);
+  border-color: var(--color-primary, #4a8b8c);
+}
+
+.toolbar-color-btn input[type="color"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+}
+
+.color-icon {
+  font-size: var(--text-sm, 14px);
+  font-weight: var(--font-weight-bold, 700);
+  color: var(--color-text-primary, #2d2620);
+  border-bottom: 3px solid currentColor;
+  line-height: 1;
+  pointer-events: none;
 }
 
 .toolbar-divider {
@@ -82,12 +120,12 @@
   align-self: center;
 }
 
-/* ── A4 canvas ────────────────────────────────────────────────────────────── */
+/* ── A4 canvas — extra bottom padding reserves space for fixed action bar ── */
 
 .final-report-canvas {
   flex: 1;
   overflow-y: auto;
-  padding: var(--space-8, 32px) var(--space-4, 16px);
+  padding: var(--space-8, 32px) var(--space-4, 16px) 90px;
   display: flex;
   justify-content: center;
 }
@@ -138,38 +176,14 @@
   margin-bottom: 0.4em;
 }
 
-.final-report-page .tiptap p {
-  margin-top: 0;
-  margin-bottom: 0.9em;
-}
-
+.final-report-page .tiptap p     { margin-top: 0; margin-bottom: 0.9em; }
 .final-report-page .tiptap ul,
-.final-report-page .tiptap ol {
-  margin: 0.5em 0 1em 1.5em;
-  padding: 0;
-}
-
-.final-report-page .tiptap li {
-  margin-bottom: 0.3em;
-}
-
-.final-report-page .tiptap strong {
-  font-weight: var(--font-weight-bold, 700);
-}
-
-.final-report-page .tiptap em {
-  font-style: italic;
-}
-
-.final-report-page .tiptap u {
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-
-.final-report-page .tiptap s {
-  text-decoration: line-through;
-  color: var(--color-text-muted, #9e918a);
-}
+.final-report-page .tiptap ol    { margin: 0.5em 0 1em 1.5em; padding: 0; }
+.final-report-page .tiptap li    { margin-bottom: 0.3em; }
+.final-report-page .tiptap strong { font-weight: var(--font-weight-bold, 700); }
+.final-report-page .tiptap em    { font-style: italic; }
+.final-report-page .tiptap u     { text-decoration: underline; text-underline-offset: 2px; }
+.final-report-page .tiptap s     { text-decoration: line-through; color: var(--color-text-muted, #9e918a); }
 
 .final-report-page .tiptap a {
   color: var(--color-text-link, #4a8b8c);
@@ -192,6 +206,7 @@
   height: auto;
   border-radius: var(--radius-sm, 4px);
   margin: 0.5em 0;
+  cursor: pointer;
 }
 
 /* ── Print-only area (hidden on screen) ───────────────────────────────────── */
@@ -200,11 +215,13 @@
   display: none;
 }
 
-/* ── Action bar ───────────────────────────────────────────────────────────── */
+/* ── Action bar — fixed to viewport bottom ────────────────────────────────── */
 
 .final-report-actions {
-  position: sticky;
+  position: fixed;
   bottom: 0;
+  left: 0;
+  right: 0;
   z-index: var(--z-sticky, 100);
   display: flex;
   justify-content: flex-end;
@@ -215,6 +232,28 @@
   box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
 }
 
+/* ── Alignment dropdown ───────────────────────────────────────────────────── */
+
+.align-dropdown {
+  position: relative;
+  display: inline-flex;
+}
+
+.align-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 200;
+  display: flex;
+  gap: var(--space-1, 4px);
+  padding: var(--space-2, 6px);
+  background: var(--color-white, #fff);
+  border: 1px solid var(--color-border, #e0d5c8);
+  border-radius: var(--radius-md, 8px);
+  box-shadow: var(--shadow-md);
+}
+
 /* ── Print stylesheet ─────────────────────────────────────────────────────── */
 
 @media print {
@@ -223,21 +262,36 @@
     margin: 20mm;
   }
 
-  body * {
-    visibility: hidden;
+  /* Hide all chrome — use display:none so hidden elements take up NO space */
+  .app-header,
+  .final-report-toolbar,
+  .final-report-canvas,
+  .final-report-actions {
+    display: none !important;
   }
 
-  .print-area,
-  .print-area * {
-    visibility: visible;
+  /* Reset all container boxes to zero out their padding/margin/min-height
+     so the document height equals exactly the print-area content height */
+  body,
+  #root,
+  .app-shell,
+  .app-main,
+  .final-report-view {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: none !important;
+    min-height: 0 !important;
+    height: auto !important;
+    background: #fff !important;
+    overflow: visible !important;
   }
 
+  /* Show the print area as normal static content */
   .print-area {
     display: block !important;
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
+    position: static !important;
+    width: 100% !important;
     font-family: 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', sans-serif;
     font-size: 12pt;
     line-height: 1.8;
@@ -279,13 +333,9 @@
   }
 
   .print-area ul,
-  .print-area ol {
-    margin: 0.4em 0 0.9em 1.5em;
-  }
+  .print-area ol { margin: 0.4em 0 0.9em 1.5em; }
 
-  .print-area li {
-    margin-bottom: 0.2em;
-  }
+  .print-area li { margin-bottom: 0.2em; }
 
   .print-area blockquote {
     margin: 0.8em 0;
@@ -300,10 +350,7 @@
     page-break-inside: avoid;
   }
 
-  .print-area a {
-    color: #000;
-    text-decoration: underline;
-  }
+  .print-area a { color: #000; text-decoration: underline; }
 }
 
 /* ── Responsive: narrow screens ──────────────────────────────────────────── */

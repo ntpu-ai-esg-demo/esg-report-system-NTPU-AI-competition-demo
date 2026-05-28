@@ -4,10 +4,27 @@ import Underline from '@tiptap/extension-underline'
 import Link from '@tiptap/extension-link'
 import Image from '@tiptap/extension-image'
 import TextAlign from '@tiptap/extension-text-align'
-import { useEffect } from 'react'
+import { TextStyle } from '@tiptap/extension-text-style'
+import { Color } from '@tiptap/extension-color'
+import { useEffect, useRef, useState } from 'react'
 import './FinalReportView.css'
 
-// ── Reusable toolbar button ────────────────────────────────────────────────
+// ── Image extension with resizable style attribute ─────────────────────────
+
+const ResizableImage = Image.extend({
+  addAttributes() {
+    return {
+      ...this.parent?.(),
+      style: {
+        default: null,
+        parseHTML: el => el.getAttribute('style'),
+        renderHTML: attrs => (attrs.style ? { style: attrs.style } : {}),
+      },
+    }
+  },
+})
+
+// ── Toolbar button ─────────────────────────────────────────────────────────
 
 function ToolbarBtn({ active, onClick, title, children, disabled }) {
   return (
@@ -23,15 +40,92 @@ function ToolbarBtn({ active, onClick, title, children, disabled }) {
   )
 }
 
+// ── Alignment SVG icons ────────────────────────────────────────────────────
+
+function IconAlignLeft() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <rect x="1" y="2"  width="14" height="2"/>
+      <rect x="1" y="6"  width="8"  height="2"/>
+      <rect x="1" y="10" width="14" height="2"/>
+      <rect x="1" y="14" width="8"  height="2"/>
+    </svg>
+  )
+}
+function IconAlignCenter() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <rect x="1" y="2"  width="14" height="2"/>
+      <rect x="4" y="6"  width="8"  height="2"/>
+      <rect x="1" y="10" width="14" height="2"/>
+      <rect x="4" y="14" width="8"  height="2"/>
+    </svg>
+  )
+}
+function IconAlignRight() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+      <rect x="1" y="2"  width="14" height="2"/>
+      <rect x="7" y="6"  width="8"  height="2"/>
+      <rect x="1" y="10" width="14" height="2"/>
+      <rect x="7" y="14" width="8"  height="2"/>
+    </svg>
+  )
+}
+
+// ── Alignment dropdown ─────────────────────────────────────────────────────
+
+function AlignDropdown({ editor }) {
+  const [open, setOpen] = useState(false)
+
+  const currentAlign =
+    editor?.isActive({ textAlign: 'center' }) ? 'center' :
+    editor?.isActive({ textAlign: 'right' })  ? 'right'  : 'left'
+
+  const CurrentIcon =
+    currentAlign === 'center' ? IconAlignCenter :
+    currentAlign === 'right'  ? IconAlignRight  : IconAlignLeft
+
+  const setAlign = (align) => {
+    editor?.chain().focus().setTextAlign(align).run()
+    setOpen(false)
+  }
+
+  return (
+    <div className="align-dropdown">
+      <button
+        type="button"
+        className={`toolbar-btn${open ? ' is-active' : ''}`}
+        title="文字對齊"
+        onClick={() => setOpen(v => !v)}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+      >
+        <CurrentIcon />
+      </button>
+      {open && (
+        <div className="align-menu">
+          <button type="button" className={`toolbar-btn${currentAlign === 'left'   ? ' is-active' : ''}`} title="靠左對齊" onMouseDown={e => { e.preventDefault(); setAlign('left')   }}><IconAlignLeft   /></button>
+          <button type="button" className={`toolbar-btn${currentAlign === 'center' ? ' is-active' : ''}`} title="置中對齊" onMouseDown={e => { e.preventDefault(); setAlign('center') }}><IconAlignCenter /></button>
+          <button type="button" className={`toolbar-btn${currentAlign === 'right'  ? ' is-active' : ''}`} title="靠右對齊" onMouseDown={e => { e.preventDefault(); setAlign('right')  }}><IconAlignRight  /></button>
+        </div>
+      )}
+    </div>
+  )
+}
+
 // ── Main component ─────────────────────────────────────────────────────────
 
-export default function FinalReportView({ initialHtml, onHtmlChange, onBack }) {
+export default function FinalReportView({ initialHtml, onHtmlChange, onBack, onReset }) {
+  const imageInputRef = useRef(null)
+
   const editor = useEditor({
     extensions: [
       StarterKit,
       Underline,
+      TextStyle,
+      Color,
       Link.configure({ openOnClick: false }),
-      Image,
+      ResizableImage,
       TextAlign.configure({ types: ['heading', 'paragraph'] }),
     ],
     content: initialHtml,
@@ -60,9 +154,26 @@ export default function FinalReportView({ initialHtml, onHtmlChange, onBack }) {
   }
 
   const handleInsertImage = () => {
-    const url = window.prompt('輸入圖片網址')
-    if (url) editor?.chain().focus().setImage({ src: url }).run()
+    imageInputRef.current?.click()
   }
+
+  const handleImageFileChange = (e) => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    const reader = new FileReader()
+    reader.onload = (ev) => {
+      editor?.chain().focus().setImage({ src: ev.target.result }).run()
+    }
+    reader.readAsDataURL(file)
+    e.target.value = ''
+  }
+
+  const setImageWidth = (w) => {
+    editor?.commands.updateAttributes('image', { style: `width: ${w}; height: auto` })
+  }
+
+  const currentColor = editor?.getAttributes('textStyle').color ?? '#000000'
+  const imageSelected = editor?.isActive('image') ?? false
 
   return (
     <div className="final-report-view">
@@ -89,6 +200,16 @@ export default function FinalReportView({ initialHtml, onHtmlChange, onBack }) {
         <ToolbarBtn active={editor?.isActive('strike')} onClick={() => editor?.chain().focus().toggleStrike().run()} title="刪除線">
           <span className="s-icon">S</span>
         </ToolbarBtn>
+
+        {/* Text color */}
+        <label className="toolbar-color-btn" title="文字顏色">
+          <input
+            type="color"
+            value={currentColor}
+            onChange={e => editor?.chain().focus().setColor(e.target.value).run()}
+          />
+          <span className="color-icon" style={{ borderBottomColor: currentColor }}>A</span>
+        </label>
 
         <span className="toolbar-divider" />
 
@@ -123,18 +244,22 @@ export default function FinalReportView({ initialHtml, onHtmlChange, onBack }) {
           🖼
         </ToolbarBtn>
 
+        {/* Image size presets — only shown when an image is selected */}
+        {imageSelected && (
+          <>
+            <span className="toolbar-divider" />
+            {['25%', '50%', '75%', '100%'].map(w => (
+              <ToolbarBtn key={w} active={false} onClick={() => setImageWidth(w)} title={`圖片寬度 ${w}`}>
+                {w}
+              </ToolbarBtn>
+            ))}
+          </>
+        )}
+
         <span className="toolbar-divider" />
 
-        {/* Text alignment */}
-        <ToolbarBtn active={editor?.isActive({ textAlign: 'left' })} onClick={() => editor?.chain().focus().setTextAlign('left').run()} title="靠左對齊">
-          靠左
-        </ToolbarBtn>
-        <ToolbarBtn active={editor?.isActive({ textAlign: 'center' })} onClick={() => editor?.chain().focus().setTextAlign('center').run()} title="置中對齊">
-          置中
-        </ToolbarBtn>
-        <ToolbarBtn active={editor?.isActive({ textAlign: 'right' })} onClick={() => editor?.chain().focus().setTextAlign('right').run()} title="靠右對齊">
-          靠右
-        </ToolbarBtn>
+        {/* Text alignment dropdown */}
+        <AlignDropdown editor={editor} />
 
         <span className="toolbar-divider" />
 
@@ -155,14 +280,26 @@ export default function FinalReportView({ initialHtml, onHtmlChange, onBack }) {
         </div>
       </div>
 
+      {/* Hidden file input for local image upload */}
+      <input
+        ref={imageInputRef}
+        type="file"
+        accept="image/*"
+        style={{ display: 'none' }}
+        onChange={handleImageFileChange}
+      />
+
       {/* ── Print-only area (mirrors editor content for clean PDF output) ── */}
       <div
         className="print-area"
         dangerouslySetInnerHTML={{ __html: editor?.getHTML() ?? initialHtml }}
       />
 
-      {/* ── Action bar ───────────────────────────────────────────────────── */}
+      {/* ── Action bar (fixed to viewport bottom) ────────────────────────── */}
       <div className="final-report-actions no-print">
+        <button type="button" className="btn btn--secondary" onClick={onReset}>
+          返回首頁
+        </button>
         <button type="button" className="btn btn--secondary" onClick={onBack}>
           返回
         </button>
