@@ -206,8 +206,33 @@
   height: auto;
   border-radius: var(--radius-sm, 4px);
   margin: 0.5em 0;
-  cursor: pointer;
+  cursor: default;
 }
+
+/* ── Resizable image wrapper & handles ───────────────────────────────────── */
+
+.resizable-image-wrapper {
+  position: relative !important;
+  display: inline-block !important;
+  line-height: 0;
+  max-width: 100%;
+  vertical-align: top;
+}
+
+.img-resize-handle {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: var(--color-primary, #4a8b8c);
+  border: 2px solid #fff;
+  border-radius: 2px;
+  z-index: 10;
+}
+
+.img-resize-handle--nw { top: -5px;    left: -5px;   cursor: nw-resize; }
+.img-resize-handle--ne { top: -5px;    right: -5px;  cursor: ne-resize; }
+.img-resize-handle--sw { bottom: -5px; left: -5px;   cursor: sw-resize; }
+.img-resize-handle--se { bottom: -5px; right: -5px;  cursor: se-resize; }
 
 /* ── Print-only area (hidden on screen) ───────────────────────────────────── */
 

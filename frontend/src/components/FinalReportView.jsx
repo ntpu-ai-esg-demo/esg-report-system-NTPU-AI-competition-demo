@@ -1,4 +1,4 @@
-import { useEditor, EditorContent } from '@tiptap/react'
+import { useEditor, EditorContent, NodeViewWrapper, ReactNodeViewRenderer } from '@tiptap/react'
 import StarterKit from '@tiptap/starter-kit'
 import Underline from '@tiptap/extension-underline'
 import Link from '@tiptap/extension-link'
@@ -9,18 +9,81 @@ import { Color } from '@tiptap/extension-color'
 import { useEffect, useRef, useState } from 'react'
 import './FinalReportView.css'
 
-// ── Image extension with resizable style attribute ─────────────────────────
+// ── Resizable image node view ──────────────────────────────────────────────
+
+function ResizableImageView({ node, updateAttributes, selected }) {
+  const imgRef = useRef(null)
+  const [resizingWidth, setResizingWidth] = useState(null)
+
+  const startResize = (e, direction) => {
+    e.preventDefault()
+    e.stopPropagation()
+
+    const startX = e.clientX
+    const startWidth = imgRef.current?.offsetWidth ?? 200
+    let latestWidth = startWidth
+
+    const onMove = (ev) => {
+      const sign = direction === 'right' ? 1 : -1
+      latestWidth = Math.max(50, startWidth + sign * (ev.clientX - startX))
+      setResizingWidth(latestWidth)
+    }
+
+    const onUp = () => {
+      updateAttributes({ width: `${Math.round(latestWidth)}px` })
+      setResizingWidth(null)
+      document.removeEventListener('mousemove', onMove)
+      document.removeEventListener('mouseup', onUp)
+    }
+
+    document.addEventListener('mousemove', onMove)
+    document.addEventListener('mouseup', onUp)
+  }
+
+  const displayWidth = resizingWidth != null
+    ? `${resizingWidth}px`
+    : (node.attrs.width ?? undefined)
+
+  return (
+    <NodeViewWrapper className="resizable-image-wrapper">
+      <img
+        ref={imgRef}
+        src={node.attrs.src}
+        alt={node.attrs.alt ?? ''}
+        title={node.attrs.title ?? undefined}
+        style={{ width: displayWidth, maxWidth: '100%', height: 'auto', display: 'block' }}
+        draggable={false}
+      />
+      {selected && (
+        <>
+          <span className="img-resize-handle img-resize-handle--nw" onMouseDown={e => startResize(e, 'left')} />
+          <span className="img-resize-handle img-resize-handle--ne" onMouseDown={e => startResize(e, 'right')} />
+          <span className="img-resize-handle img-resize-handle--sw" onMouseDown={e => startResize(e, 'left')} />
+          <span className="img-resize-handle img-resize-handle--se" onMouseDown={e => startResize(e, 'right')} />
+        </>
+      )}
+    </NodeViewWrapper>
+  )
+}
+
+// ── Resizable image extension ──────────────────────────────────────────────
 
 const ResizableImage = Image.extend({
   addAttributes() {
     return {
       ...this.parent?.(),
-      style: {
+      width: {
         default: null,
-        parseHTML: el => el.getAttribute('style'),
-        renderHTML: attrs => (attrs.style ? { style: attrs.style } : {}),
+        parseHTML: el => el.style.width || el.getAttribute('width') || null,
+        renderHTML: attrs => (attrs.width
+          ? { style: `width: ${attrs.width}; max-width: 100%; height: auto` }
+          : {}
+        ),
       },
     }
+  },
+  addNodeView() {
+    return ReactNodeViewRenderer(ResizableImageView)
   },
 })
 
@@ -168,12 +231,7 @@ export default function FinalReportView({ initialHtml, onHtmlChange, onBack, onR
     e.target.value = ''
   }
 
-  const setImageWidth = (w) => {
-    editor?.commands.updateAttributes('image', { style: `width: ${w}; height: auto` })
-  }
-
   const currentColor = editor?.getAttributes('textStyle').color ?? '#000000'
-  const imageSelected = editor?.isActive('image') ?? false
 
   return (
     <div className="final-report-view">
@@ -240,21 +298,9 @@ export default function FinalReportView({ initialHtml, onHtmlChange, onBack, onR
         <ToolbarBtn active={editor?.isActive('blockquote')} onClick={() => editor?.chain().focus().toggleBlockquote().run()} title="引用">
           ❝
         </ToolbarBtn>
-        <ToolbarBtn active={false} onClick={handleInsertImage} title="插入圖片">
+        <ToolbarBtn active={false} onClick={handleInsertImage} title="插入圖片（拖拉四角可調整大小）">
           🖼
         </ToolbarBtn>
-
-        {/* Image size presets — only shown when an image is selected */}
-        {imageSelected && (
-          <>
-            <span className="toolbar-divider" />
-            {['25%', '50%', '75%', '100%'].map(w => (
-              <ToolbarBtn key={w} active={false} onClick={() => setImageWidth(w)} title={`圖片寬度 ${w}`}>
-                {w}
-              </ToolbarBtn>
-            ))}
-          </>
-        )}
 
         <span className="toolbar-divider" />
 
