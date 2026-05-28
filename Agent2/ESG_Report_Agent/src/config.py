@@ -22,12 +22,11 @@ SASB_CHECKLIST_PATH = DATA_DIR / "sasb_checklist.json"
 # 2. 系統核心與 LLM 設定 (System & LLM Setup)
 # ==========================================
 # API Key：從環境變數讀取（請在 .env 或系統環境中設定）
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY", "")
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
+GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "")
 
-# 生成模型：更新為最新的 Claude Sonnet 4.6
+# 生成模型
 GENERATOR_MODEL = "claude-sonnet-4-6"
 
-# 檢索與評估模型：維持使用 OpenAI 體系
-EMBEDDING_MODEL = "text-embedding-3-large"
-EVALUATOR_MODEL = "gpt-4o"
+# 語意檢索模型：Gemini text-embedding-004（免費額度，不需下載本地模型）
+EMBEDDING_MODEL = "gemini-embedding-2"
