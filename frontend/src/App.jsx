@@ -4,7 +4,6 @@ import UploadForm from './components/UploadForm'
 import ProgressView from './components/ProgressView'
 import EditingView from './components/EditingView'
 import ResultsView from './components/ResultsView'
-import PdfEditorView from './components/PdfEditorView'
 import FinalReportView from './components/FinalReportView'
 
 // ── Inline ErrorView ───────────────────────────────────────────────────────
@@ -26,7 +25,7 @@ function ErrorView({ message, onRetry }) {
 
 export default function App() {
   const [view, setView]                   = useState('upload')
-  // 'upload' | 'running' | 'editing' | 'compliance_running' | 'results' | 'pdf_editing' | 'final_report' | 'error'
+  // 'upload' | 'running' | 'editing' | 'compliance_running' | 'results' | 'final_report' | 'error'
   const [jobId, setJobId]                 = useState(null)
   const [jobData, setJobData]             = useState(null)
   const [editedRecords, setEditedRecords] = useState([])
@@ -99,16 +98,6 @@ export default function App() {
   const handleBackToEdit = useCallback(() => {
     setEditSkipWarning(true)
     setView('editing')
-  }, [])
-
-  // ── PDF editor handlers ───────────────────────────────────────────────────
-
-  const handleOpenPdfEditor = useCallback(() => {
-    setView('pdf_editing')
-  }, [])
-
-  const handleBackFromPdf = useCallback(() => {
-    setView('results')
   }, [])
 
   // ── Final report editor handlers ──────────────────────────────────────────
@@ -203,6 +192,13 @@ export default function App() {
         <span className="app-header__logo">ESG</span>
         <h1 className="app-header__title">永續報告生成系統</h1>
         <span className="app-header__subtitle">NTPU AI Competition Demo</span>
+        {view !== 'upload' && (
+          <button className="app-header__home-btn" onClick={handleReset} title="返回首頁">
+            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+            </svg>
+          </button>
+        )}
       </header>
 
       <main className="app-main">
@@ -234,16 +230,7 @@ export default function App() {
             companyContext={companyContext}
             onReset={handleReset}
             onBackToEdit={handleBackToEdit}
-            onOpenPdfEditor={handleOpenPdfEditor}
             onOpenFinalReport={handleOpenFinalReport}
-          />
-        )}
-        {view === 'pdf_editing' && (
-          <PdfEditorView
-            jobData={jobData}
-            companyContext={companyContext}
-            onBack={handleBackFromPdf}
-            onReset={handleReset}
           />
         )}
         {view === 'final_report' && (

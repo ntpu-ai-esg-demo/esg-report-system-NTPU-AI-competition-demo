@@ -249,22 +249,7 @@ body {
 }
 
 #root {
-  max-width: var(--container-app);
-  margin: 0 auto;
-  padding: 0 var(--space-5);
-}
-
-/* Responsive root padding */
-@media (max-width: 600px) {
-  #root {
-    padding: 0 var(--space-4);
-  }
-}
-
-@media (max-width: 480px) {
-  #root {
-    padding: 0 var(--space-3);
-  }
+  width: 100%;
 }
 
 h1, h2, h3, h4, h5, h6 {
