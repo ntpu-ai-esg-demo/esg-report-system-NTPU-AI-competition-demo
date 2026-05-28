@@ -13,10 +13,67 @@ function ErrorView({ message, onRetry }) {
     <div className="error-view section-card">
       <div className="error-view__icon">✕</div>
       <h2 className="error-view__title">執行失敗</h2>
-      {message && <pre className="error-view__message">{message}</pre>}
+      {message && (
+        <div className="error-view__message-wrap">
+          <p className="error-view__message-lead">AI 執行過程發生錯誤，詳細資訊如下：</p>
+          <details className="error-view__details">
+            <summary className="error-view__details-summary">顯示詳細錯誤訊息</summary>
+            <pre className="error-view__message">{message}</pre>
+          </details>
+        </div>
+      )}
       <button className="btn btn--primary" onClick={onRetry}>
         重新嘗試
       </button>
+    </div>
+  )
+}
+
+// ── Step strip ──────────────────────────────────────────────────────────────
+
+const FLOW_STEPS = [
+  { label: '上傳',   key: 'upload' },
+  { label: '生成中', key: 'running' },
+  { label: '確認',   key: 'editing' },
+  { label: '驗證中', key: 'compliance_running' },
+  { label: '結果',   key: 'results' },
+  { label: '報告',   key: 'final_report' },
+]
+
+const VIEW_TO_STEP = {
+  upload:              0,
+  running:             1,
+  editing:             2,
+  compliance_running:  3,
+  results:             4,
+  final_report:        5,
+  error:               -1,
+}
+
+function StepStrip({ view }) {
+  const current = VIEW_TO_STEP[view] ?? -1
+  if (current <= 0) return null   // 不在 upload 和 error 時顯示，從 running 開始
+  return (
+    <div className="app-step-strip" role="navigation" aria-label="流程進度">
+      <ol className="step-strip__list">
+        {FLOW_STEPS.map((step, i) => {
+          const done    = i < current
+          const active  = i === current
+          return (
+            <li
+              key={step.key}
+              className={`step-strip__item${done ? ' is-done' : ''}${active ? ' is-active' : ''}`}
+            >
+              {/* connecting line before each step (except first) */}
+              {i > 0 && <span className="step-strip__line" aria-hidden="true" />}
+              <span className="step-strip__circle" aria-hidden="true">
+                {done ? '✓' : i + 1}
+              </span>
+              <span className="step-strip__label">{step.label}</span>
+            </li>
+          )
+        })}
+      </ol>
     </div>
   )
 }
@@ -39,15 +96,17 @@ export default function App() {
 
   useEffect(() => {
     const measure = () => {
-      const el = document.querySelector('.app-header')
-      if (el) {
-        document.documentElement.style.setProperty('--header-height', `${el.offsetHeight}px`)
-      }
+      const header = document.querySelector('.app-header')
+      const strip  = document.querySelector('.app-step-strip')
+      const headerH = header?.offsetHeight ?? 60
+      const stripH  = strip?.offsetHeight  ?? 0
+      document.documentElement.style.setProperty('--header-only-height', `${headerH}px`)
+      document.documentElement.style.setProperty('--header-height', `${headerH + stripH}px`)
     }
     measure()
     window.addEventListener('resize', measure)
     return () => window.removeEventListener('resize', measure)
-  }, [])
+  }, [view])
 
   // ── Submit handler ────────────────────────────────────────────────────────
 
@@ -216,51 +275,57 @@ export default function App() {
         )}
       </header>
 
-      <main className="app-main">
-        {view === 'upload' && (
-          <UploadForm onSubmit={handleSubmit} />
-        )}
-        {view === 'running' && (
-          <ProgressView jobData={jobData} jobId={jobId} />
-        )}
-        {view === 'editing' && (
-          <EditingView
-            records={editedRecords}
-            onRecordsChange={setEditedRecords}
-            onRunCompliance={handleRunCompliance}
-            companyContext={companyContext}
-            skipWarning={editSkipWarning}
-          />
-        )}
-        {view === 'compliance_running' && (
-          <ProgressView
-            jobData={jobData}
-            jobId={jobId}
-            title="合規驗證中…"
-          />
-        )}
-        {view === 'results' && (
-          <ResultsView
-            jobData={jobData}
-            companyContext={companyContext}
-            onReset={handleReset}
-            onBackToEdit={handleBackToEdit}
-            onOpenFinalReport={handleOpenFinalReport}
-          />
-        )}
-        {view === 'final_report' && (
-          <FinalReportView
-            initialHtml={finalReportHtml}
-            onHtmlChange={handleFinalReportHtmlChange}
-            onBack={handleBackFromFinalReport}
-            onReset={handleReset}
-            companyContext={companyContext}
-          />
-        )}
-        {view === 'error' && (
-          <ErrorView message={errorMessage} onRetry={handleReset} />
-        )}
-      </main>
+      <StepStrip view={view} />
+
+      {/* FinalReportView is full-width, rendered outside app-main */}
+      {view === 'final_report' && (
+        <FinalReportView
+          initialHtml={finalReportHtml}
+          onHtmlChange={handleFinalReportHtmlChange}
+          onBack={handleBackFromFinalReport}
+          onReset={handleReset}
+          companyContext={companyContext}
+        />
+      )}
+
+      {view !== 'final_report' && (
+        <main className="app-main">
+          {view === 'upload' && (
+            <UploadForm onSubmit={handleSubmit} />
+          )}
+          {view === 'running' && (
+            <ProgressView jobData={jobData} jobId={jobId} />
+          )}
+          {view === 'editing' && (
+            <EditingView
+              records={editedRecords}
+              onRecordsChange={setEditedRecords}
+              onRunCompliance={handleRunCompliance}
+              companyContext={companyContext}
+              skipWarning={editSkipWarning}
+            />
+          )}
+          {view === 'compliance_running' && (
+            <ProgressView
+              jobData={jobData}
+              jobId={jobId}
+              title="合規驗證中…"
+            />
+          )}
+          {view === 'results' && (
+            <ResultsView
+              jobData={jobData}
+              companyContext={companyContext}
+              onReset={handleReset}
+              onBackToEdit={handleBackToEdit}
+              onOpenFinalReport={handleOpenFinalReport}
+            />
+          )}
+          {view === 'error' && (
+            <ErrorView message={errorMessage} onRetry={handleReset} />
+          )}
+        </main>
+      )}
     </div>
   )
 }

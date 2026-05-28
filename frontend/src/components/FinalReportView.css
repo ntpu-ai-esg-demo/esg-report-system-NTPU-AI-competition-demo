@@ -1,26 +1,26 @@
-/* ── FinalReportView layout ───────────────────────────────────────────────── */
+/* ── FinalReportView layout (full-width, outside app-main) ───────────────── */
 
 .final-report-view {
   display: flex;
   flex-direction: column;
-  min-height: calc(100vh - var(--header-height, 60px));
+  min-height: calc(100vh - var(--header-height, 100px));
   background: var(--color-sand-50);
 }
 
-/* ── Toolbar (sticky just below app-header) ───────────────────────────────── */
+/* ── Toolbar — sticky just below the (header + step-strip) chrome ─────────── */
 
 .final-report-toolbar {
   position: sticky;
-  top: var(--header-height, 60px);
-  z-index: var(--z-sticky, 100);
+  top: var(--header-height, 100px);
+  z-index: 190;  /* below step-strip (195) and header (200) */
   display: flex;
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-1, 4px);
   padding: var(--space-2, 8px) var(--space-5, 20px);
   background: var(--color-white, #fff);
-  border-bottom: 1px solid var(--color-border, #e0d5c8);
-  box-shadow: var(--shadow-sm);
+  border-bottom: 1.5px solid var(--color-border, #e0d5c8);
+  box-shadow: 0 2px 8px rgba(45, 38, 32, 0.06);
 }
 
 /* ── Toolbar buttons ──────────────────────────────────────────────────────── */
@@ -120,12 +120,12 @@
   align-self: center;
 }
 
-/* ── A4 canvas — extra bottom padding reserves space for fixed action bar ── */
+/* ── A4 canvas ────────────────────────────────────────────────────────────── */
 
 .final-report-canvas {
   flex: 1;
-  overflow-y: auto;
-  padding: var(--space-8, 32px) var(--space-4, 16px) 90px;
+  overflow-x: hidden;
+  padding: var(--space-8, 32px) var(--space-4, 16px) var(--space-8, 32px);
   display: flex;
   justify-content: center;
 }
@@ -240,21 +240,31 @@
   display: none;
 }
 
-/* ── Action bar — fixed to viewport bottom ────────────────────────────────── */
+/* ── Action bar — in-flow, full-width, buttons aligned to 1024px column ───── */
 
 .final-report-actions {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: var(--z-sticky, 100);
+  background: var(--color-surface, #fff);
+  border-top: 1.5px solid var(--color-border, #e0d5c8);
+}
+
+.final-report-actions__inner {
+  max-width: var(--container-app, 1024px);
+  margin: 0 auto;
+  padding: var(--space-6, 24px) var(--space-4, 12px);
   display: flex;
   justify-content: flex-end;
-  gap: var(--space-3, 12px);
-  padding: var(--space-4, 16px) var(--space-5, 20px);
-  background: var(--color-white, #fff);
-  border-top: 1px solid var(--color-border, #e0d5c8);
-  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
+  gap: var(--space-4, 12px);
+}
+
+@media (max-width: 480px) {
+  .final-report-actions__inner {
+    flex-direction: column-reverse;
+    padding: var(--space-4, 12px) var(--space-3, 8px);
+  }
+
+  .final-report-actions__inner .btn {
+    width: 100%;
+  }
 }
 
 /* ── Alignment dropdown ───────────────────────────────────────────────────── */
@@ -287,8 +297,9 @@
     margin: 20mm;
   }
 
-  /* Hide all chrome — use display:none so hidden elements take up NO space */
+  /* Hide all chrome */
   .app-header,
+  .app-step-strip,
   .final-report-toolbar,
   .final-report-canvas,
   .final-report-actions {
@@ -380,10 +391,24 @@
 
 /* ── Responsive: narrow screens ──────────────────────────────────────────── */
 
-@media (max-width: 800px) {
+@media (max-width: 860px) {
   .final-report-page {
     width: 100%;
     min-height: auto;
     padding: var(--space-6, 24px);
   }
+}
+
+/* ── Touch-friendly image resize handles ─────────────────────────────────── */
+
+@media (pointer: coarse) {
+  .img-resize-handle {
+    width: 24px;
+    height: 24px;
+  }
+
+  .img-resize-handle--nw { top: -12px;    left: -12px; }
+  .img-resize-handle--ne { top: -12px;    right: -12px; }
+  .img-resize-handle--sw { bottom: -12px; left: -12px; }
+  .img-resize-handle--se { bottom: -12px; right: -12px; }
 }

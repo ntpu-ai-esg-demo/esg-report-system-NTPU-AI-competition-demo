@@ -2,8 +2,20 @@ import { useState, useRef } from 'react'
 import './UploadForm.css'
 
 const MODEL_OPTIONS = [
-  { value: 'claude-sonnet-4-6', label: 'Claude Sonnet 4.6（建議）' },
-  { value: 'claude-opus-4-5',   label: 'Claude Opus 4.5' },
+  {
+    value:  'claude-sonnet-4-6',
+    label:  'Claude Sonnet 4.6',
+    desc:   '速度快、成本低，適合一般報告生成',
+    badge:  '推薦',
+    badgeType: 'recommended',
+  },
+  {
+    value:  'claude-opus-4-5',
+    label:  'Claude Opus 4.5',
+    desc:   '推理深度強，適合複雜指標或審計需求',
+    badge:  '進階',
+    badgeType: 'advanced',
+  },
 ]
 
 // ── Indicator catalogue ────────────────────────────────────────────────────
@@ -64,6 +76,8 @@ export default function UploadForm({ onSubmit }) {
   )
   const [fieldError, setFieldError]             = useState('')
   const [isDragging, setIsDragging]             = useState(false)
+  const [companyIdError, setCompanyIdError]     = useState(false)
+  const [companyNameError, setCompanyNameError] = useState(false)
 
   const inputRef = useRef(null)
 
@@ -120,7 +134,11 @@ export default function UploadForm({ onSubmit }) {
       setFieldError('請至少上傳一份 PDF、CSV 或 XLSX 格式的檔案。')
       return
     }
-    if (!companyId.trim() || !companyName.trim()) {
+    const idEmpty   = !companyId.trim()
+    const nameEmpty = !companyName.trim()
+    if (idEmpty || nameEmpty) {
+      setCompanyIdError(idEmpty)
+      setCompanyNameError(nameEmpty)
       setFieldError('請填寫公司代號與公司名稱。')
       return
     }
@@ -222,10 +240,10 @@ export default function UploadForm({ onSubmit }) {
             <input
               id="company-id"
               type="text"
-              className="form-input"
+              className={`form-input${companyIdError ? ' form-input--error' : ''}`}
               placeholder="例：TSMC"
               value={companyId}
-              onChange={(e) => setCompanyId(e.target.value)}
+              onChange={(e) => { setCompanyId(e.target.value); setCompanyIdError(false) }}
               autoComplete="off"
             />
           </div>
@@ -238,10 +256,10 @@ export default function UploadForm({ onSubmit }) {
             <input
               id="company-name"
               type="text"
-              className="form-input"
+              className={`form-input${companyNameError ? ' form-input--error' : ''}`}
               placeholder="例：台積電"
               value={companyName}
-              onChange={(e) => setCompanyName(e.target.value)}
+              onChange={(e) => { setCompanyName(e.target.value); setCompanyNameError(false) }}
               autoComplete="off"
             />
           </div>
@@ -286,20 +304,32 @@ export default function UploadForm({ onSubmit }) {
 
         {/* ── Model selector ── */}
         <div className="form-field">
-          <label className="form-label" htmlFor="model-select">
+          <div className="form-label">
             分析模型
             <span className="form-label__optional">選填</span>
-          </label>
-          <select
-            id="model-select"
-            className="form-input form-select"
-            value={model}
-            onChange={(e) => setModel(e.target.value)}
-          >
+          </div>
+          <div className="model-cards" role="radiogroup" aria-label="選擇分析模型">
             {MODEL_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>{opt.label}</option>
+              <label
+                key={opt.value}
+                className={`model-card${model === opt.value ? ' model-card--selected' : ''}`}
+              >
+                <input
+                  type="radio"
+                  className="sr-only"
+                  name="model"
+                  value={opt.value}
+                  checked={model === opt.value}
+                  onChange={() => setModel(opt.value)}
+                />
+                <div className="model-card__top">
+                  <span className="model-card__name">{opt.label}</span>
+                  <span className={`model-card__badge model-card__badge--${opt.badgeType}`}>{opt.badge}</span>
+                </div>
+                <p className="model-card__desc">{opt.desc}</p>
+              </label>
             ))}
-          </select>
+          </div>
         </div>
 
         {/* ── Validation error ── */}
@@ -308,15 +338,24 @@ export default function UploadForm({ onSubmit }) {
         )}
 
         {/* ── Submit ── */}
-        <button
-          type="submit"
-          className="btn btn--primary btn--full upload-form__submit"
-          disabled={selectedIndicators.length === 0}
-        >
-          開始生成 ESG 報告書內文{selectedIndicators.length > 0
-            ? `（${selectedIndicators.join('、')}）`
-            : ''}
-        </button>
+        <div className="upload-form__submit-wrap">
+          {selectedIndicators.length > 0 ? (
+            <p className="upload-form__indicator-summary">
+              已選擇指標：{INDICATOR_OPTIONS.filter(o => selectedIndicators.includes(o.id)).map(o => `${o.id} ${o.topic}`).join('、')}
+            </p>
+          ) : (
+            <p className="upload-form__indicator-summary upload-form__indicator-summary--empty">
+              請至少選擇一個指標
+            </p>
+          )}
+          <button
+            type="submit"
+            className="btn btn--primary btn--full upload-form__submit"
+            disabled={selectedIndicators.length === 0}
+          >
+            開始生成報告
+          </button>
+        </div>
 
       </form>
 

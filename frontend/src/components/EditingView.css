@@ -114,8 +114,16 @@
 .editing-card__textarea[readonly] {
   background: var(--color-sand-50);
   color: var(--color-text-secondary);
-  cursor: default;
+  cursor: not-allowed;
   resize: none;
+  border-top: 1.5px dashed var(--color-border);
+}
+
+.editing-card__lock {
+  font-size: var(--text-xs);
+  opacity: 0.45;
+  margin-left: auto;
+  flex-shrink: 0;
 }
 
 /* ── Action Bar ───────────────────────────────────────────────────────────── */
@@ -162,11 +170,47 @@
   cursor: pointer;
 }
 
+.compliance-panel__upload-section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-left: var(--space-6);
+}
+
+.compliance-panel__format-hint {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  line-height: var(--leading-snug);
+  margin: 0;
+}
+
+.compliance-panel__format-hint code {
+  font-family: var(--font-mono);
+  background: var(--color-teal-100);
+  border-radius: var(--radius-xs);
+  padding: 0 3px;
+  font-size: 0.9em;
+}
+
+.compliance-panel__download-link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-text-link);
+  font-size: var(--text-xs);
+  cursor: pointer;
+  text-decoration: underline;
+  font-family: inherit;
+}
+
+.compliance-panel__download-link:hover {
+  color: var(--color-primary-dark);
+}
+
 .compliance-panel__upload {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  margin-left: var(--space-6);
   flex-wrap: wrap;
 }
 

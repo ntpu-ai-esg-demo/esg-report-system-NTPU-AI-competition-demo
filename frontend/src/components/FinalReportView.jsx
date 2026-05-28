@@ -180,6 +180,7 @@ function AlignDropdown({ editor }) {
 
 export default function FinalReportView({ initialHtml, onHtmlChange, onBack, onReset }) {
   const imageInputRef = useRef(null)
+  const [isPrinting, setIsPrinting] = useState(false)
 
   const editor = useEditor({
     extensions: [
@@ -203,7 +204,15 @@ export default function FinalReportView({ initialHtml, onHtmlChange, onBack, onR
     }
   }, [editor, initialHtml])
 
-  const handleExportPdf = () => window.print()
+  const handleExportPdf = () => {
+    setIsPrinting(true)
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        window.print()
+        setIsPrinting(false)
+      }, 50)
+    })
+  }
 
   const handleSetLink = () => {
     const prev = editor?.getAttributes('link').href ?? ''
@@ -341,17 +350,19 @@ export default function FinalReportView({ initialHtml, onHtmlChange, onBack, onR
         dangerouslySetInnerHTML={{ __html: editor?.getHTML() ?? initialHtml }}
       />
 
-      {/* ── Action bar (fixed to viewport bottom) ────────────────────────── */}
+      {/* ── Action bar — in-flow, content aligned to 1024px column ─────────── */}
       <div className="final-report-actions no-print">
-        <button type="button" className="btn btn--secondary" onClick={onReset}>
-          返回首頁
-        </button>
-        <button type="button" className="btn btn--secondary" onClick={onBack}>
-          返回
-        </button>
-        <button type="button" className="btn btn--primary" onClick={handleExportPdf}>
-          匯出 PDF
-        </button>
+        <div className="final-report-actions__inner">
+          <button type="button" className="btn btn--secondary" onClick={onReset}>
+            返回首頁
+          </button>
+          <button type="button" className="btn btn--secondary" onClick={onBack}>
+            上一步
+          </button>
+          <button type="button" className="btn btn--primary btn--lg" onClick={handleExportPdf} disabled={isPrinting}>
+            {isPrinting ? '準備中…' : '匯出 PDF'}
+          </button>
+        </div>
       </div>
     </div>
   )

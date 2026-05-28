@@ -220,10 +220,11 @@
   --container-md:  768px;
   --container-lg:  1024px;
   --container-xl:  1280px;
-  --container-app: 800px;   /* primary app content column */
+  --container-app: 1024px;  /* primary app content column */
 
   /* ── APP CHROME ────────────────────────────────────────────────────────── */
-  --header-height: 60px;    /* sticky app-header height — update if header padding changes */
+  --header-only-height: 60px;   /* just app-header — set by JS on mount */
+  --header-height:      100px;  /* app-header + step-strip — set by JS on mount */
 }
 
 /* ── Base Reset ─────────────────────────────────────────────────────────── */
@@ -608,10 +609,10 @@ textarea:focus-visible {
 
 .section-card {
   background: var(--color-surface);
-  border: 1.5px solid var(--color-border);
+  border: 1px solid rgba(224, 213, 200, 0.6);
   border-radius: var(--radius-xl);
   padding: var(--space-8);
-  box-shadow: var(--shadow-sm);
+  box-shadow: var(--shadow-md);
 }
 
 @media (max-width: 600px) {

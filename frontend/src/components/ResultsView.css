@@ -147,6 +147,15 @@
 .compliance-score--mid  .compliance-score__bar-fill { background: var(--color-warning-icon); }
 .compliance-score--low  .compliance-score__bar-fill { background: var(--color-error-text); }
 
+/* ── Flow connector ───────────────────────────────────────────────────────── */
+
+.results-flow-connector {
+  display: flex;
+  justify-content: center;
+  color: var(--color-teal-400);
+  margin: calc(-1 * var(--space-3)) 0;
+}
+
 /* ── Summary Bar ──────────────────────────────────────────────────────────── */
 
 .results-summary {
@@ -345,8 +354,10 @@
   position: relative;
   display: inline-flex;
   align-items: center;
-  cursor: help;
+  cursor: pointer;
   flex-shrink: 0;
+  min-width: 20px;
+  min-height: 20px;
 }
 
 .info-tooltip__icon {
@@ -407,8 +418,7 @@
   border-top-color: var(--color-text-primary);
 }
 
-.info-tooltip:hover .info-tooltip__bubble,
-.info-tooltip:focus-within .info-tooltip__bubble {
+.info-tooltip--open .info-tooltip__bubble {
   visibility: visible;
   opacity: 1;
 }

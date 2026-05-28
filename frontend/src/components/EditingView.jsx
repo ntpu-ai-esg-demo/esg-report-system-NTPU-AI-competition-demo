@@ -122,6 +122,9 @@ export default function EditingView({ records, onRecordsChange, onRunCompliance,
               <span className="indicator-tag">{record.indicator}</span>
               <span className="metric-code">{record.metric_code}</span>
               <span className="editing-card__topic">{record.topic}</span>
+              {!editingEnabled && (
+                <span className="editing-card__lock" aria-hidden="true" title="唯讀模式">🔒</span>
+              )}
             </div>
             <textarea
               className="editing-card__textarea"
@@ -176,24 +179,37 @@ export default function EditingView({ records, onRecordsChange, onRunCompliance,
           </label>
 
           {complianceSource === 'uploaded' && (
-            <div className="compliance-panel__upload">
-              <button
-                type="button"
-                className="btn btn--secondary btn--sm"
-                onClick={() => txtInputRef.current?.click()}
-              >
-                選擇 .txt 檔案
-              </button>
-              {uploadedFileName && (
-                <span className="compliance-panel__filename">{uploadedFileName}</span>
-              )}
-              <input
-                ref={txtInputRef}
-                type="file"
-                accept=".txt"
-                className="file-input-hidden"
-                onChange={handleTxtUpload}
-              />
+            <div className="compliance-panel__upload-section">
+              <p className="compliance-panel__format-hint">
+                預期格式與「下載文字檔」輸出相同（<code>=== E1 — TC-SC-110a.1 ===</code> 段落內容）。
+                尚未下載？
+                <button
+                  type="button"
+                  className="compliance-panel__download-link"
+                  onClick={handleDownload}
+                >
+                  立即下載
+                </button>
+              </p>
+              <div className="compliance-panel__upload">
+                <button
+                  type="button"
+                  className="btn btn--secondary btn--sm"
+                  onClick={() => txtInputRef.current?.click()}
+                >
+                  選擇 .txt 檔案
+                </button>
+                {uploadedFileName && (
+                  <span className="compliance-panel__filename">{uploadedFileName}</span>
+                )}
+                <input
+                  ref={txtInputRef}
+                  type="file"
+                  accept=".txt"
+                  className="file-input-hidden"
+                  onChange={handleTxtUpload}
+                />
+              </div>
             </div>
           )}
 

@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState, useEffect, useRef } from 'react'
 import { CHECKPOINT_DESCRIPTIONS, FIELD_LABELS } from '../constants'
 import './ResultsView.css'
 
@@ -28,9 +28,30 @@ function StatusBadge({ status, hasWarnings }) {
 
 function InfoTooltip({ checkpointId }) {
   const desc = CHECKPOINT_DESCRIPTIONS[checkpointId]
+  const [open, setOpen] = useState(false)
+  const ref = useRef(null)
+
+  useEffect(() => {
+    if (!open) return
+    const handler = (e) => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false)
+    }
+    document.addEventListener('pointerdown', handler)
+    return () => document.removeEventListener('pointerdown', handler)
+  }, [open])
+
   if (!desc) return null
   return (
-    <span className="info-tooltip" aria-label={desc} role="tooltip">
+    <span
+      ref={ref}
+      className={`info-tooltip${open ? ' info-tooltip--open' : ''}`}
+      role="button"
+      tabIndex={0}
+      aria-expanded={open}
+      aria-label={desc}
+      onClick={(e) => { e.stopPropagation(); setOpen(v => !v) }}
+      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setOpen(v => !v) } }}
+    >
       <span className="info-tooltip__icon" aria-hidden="true">i</span>
       <span className="info-tooltip__bubble">{desc}</span>
     </span>
@@ -236,6 +257,15 @@ export default function ResultsView({ jobData, companyContext, onReset, onBackTo
         </div>
       )}
 
+      {/* Flow connector */}
+      {complianceRate !== null && (
+        <div className="results-flow-connector" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M8 2v12M3 10l5 5 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        </div>
+      )}
+
       {/* Summary bar */}
       <div className="results-summary">
         {passCount > 0 && (
@@ -274,9 +304,9 @@ export default function ResultsView({ jobData, companyContext, onReset, onBackTo
           重新生成報告
         </button>
         <button className="btn btn--secondary" onClick={onBackToEdit}>
-          返回編輯
+          上一步
         </button>
-        <button className="btn btn--primary" onClick={onOpenFinalReport}>
+        <button className="btn btn--primary btn--lg" onClick={onOpenFinalReport}>
           編輯並匯出正式報告
         </button>
       </div>
