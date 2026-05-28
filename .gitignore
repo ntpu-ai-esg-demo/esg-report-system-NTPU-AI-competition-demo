@@ -28,6 +28,7 @@ Thumbs.db
 
 # Frontend build artifacts
 frontend/dist/
+node_modules/
 
 # Pipeline output files
 output/
