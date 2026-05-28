@@ -267,16 +267,15 @@ export default function App() {
   return (
     <div className="app-shell">
       <header className="app-header">
-        <span className="app-header__logo">ESG</span>
-        <h1 className="app-header__title">永續報告生成系統</h1>
+        <img
+          src="/icon.png"
+          className="app-header__logo"
+          alt="ESG 系統 Logo"
+          width="30"
+          height="30"
+        />
+        <h1 className="app-header__title">ESG 報告生成與合規驗證系統</h1>
         <span className="app-header__subtitle">NTPU AI Competition Demo</span>
-        {view !== 'upload' && view !== 'final_report' && (
-          <button className="app-header__home-btn" onClick={handleReset} title="返回首頁">
-            <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
-            </svg>
-          </button>
-        )}
       </header>
 
       <StepStrip view={view} />

@@ -207,8 +207,8 @@ export default function ProgressView({ jobData, jobId, title = '報告生成中�
     <div className="page-footer no-print">
       <div className="page-footer__inner">
         {onReset && (
-          <button className="btn btn--ghost" onClick={onReset} title="中止並返回首頁（後台任務仍會繼續執行）">
-            返回首頁
+          <button className="btn btn--danger" onClick={onReset} title="中斷前端生成流程（後台任務仍可能繼續執行）">
+            中斷生成
           </button>
         )}
       </div>
