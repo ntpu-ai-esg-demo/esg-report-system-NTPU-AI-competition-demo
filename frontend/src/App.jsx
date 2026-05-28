@@ -5,6 +5,7 @@ import ProgressView from './components/ProgressView'
 import EditingView from './components/EditingView'
 import ResultsView from './components/ResultsView'
 import PdfEditorView from './components/PdfEditorView'
+import FinalReportView from './components/FinalReportView'
 
 // ── Inline ErrorView ───────────────────────────────────────────────────────
 
@@ -25,13 +26,14 @@ function ErrorView({ message, onRetry }) {
 
 export default function App() {
   const [view, setView]                   = useState('upload')
-  // 'upload' | 'running' | 'editing' | 'compliance_running' | 'results' | 'pdf_editing' | 'error'
+  // 'upload' | 'running' | 'editing' | 'compliance_running' | 'results' | 'pdf_editing' | 'final_report' | 'error'
   const [jobId, setJobId]                 = useState(null)
   const [jobData, setJobData]             = useState(null)
   const [editedRecords, setEditedRecords] = useState([])
   const [errorMessage, setErrorMessage]   = useState('')
   const [companyContext, setCompanyContext] = useState({ id: '', name: '' })
   const [editSkipWarning, setEditSkipWarning] = useState(false)
+  const [finalReportHtml, setFinalReportHtml] = useState('')
 
   // ── Submit handler ────────────────────────────────────────────────────────
 
@@ -109,6 +111,33 @@ export default function App() {
     setView('results')
   }, [])
 
+  // ── Final report editor handlers ──────────────────────────────────────────
+
+  const handleOpenFinalReport = useCallback(() => {
+    if (!finalReportHtml) {
+      const records = jobData?.agent2_records ?? []
+      const name = companyContext.name || '企業'
+      let html = `<h1>${name} ESG 永續報告書</h1>`
+      for (const rec of records) {
+        html += `<h2>${rec.topic}</h2>`
+        const paras = rec.generated_text.split(/\n\n+/)
+        for (const p of paras) {
+          if (p.trim()) html += `<p>${p.trim()}</p>`
+        }
+      }
+      setFinalReportHtml(html)
+    }
+    setView('final_report')
+  }, [finalReportHtml, jobData, companyContext])
+
+  const handleFinalReportHtmlChange = useCallback((html) => {
+    setFinalReportHtml(html)
+  }, [])
+
+  const handleBackFromFinalReport = useCallback(() => {
+    setView('results')
+  }, [])
+
   // ── Polling ───────────────────────────────────────────────────────────────
 
   useEffect(() => {
@@ -163,6 +192,7 @@ export default function App() {
     setEditedRecords([])
     setErrorMessage('')
     setCompanyContext({ id: '', name: '' })
+    setFinalReportHtml('')
   }, [])
 
   // ── Render ────────────────────────────────────────────────────────────────
@@ -205,6 +235,7 @@ export default function App() {
             onReset={handleReset}
             onBackToEdit={handleBackToEdit}
             onOpenPdfEditor={handleOpenPdfEditor}
+            onOpenFinalReport={handleOpenFinalReport}
           />
         )}
         {view === 'pdf_editing' && (
@@ -213,6 +244,14 @@ export default function App() {
             companyContext={companyContext}
             onBack={handleBackFromPdf}
             onReset={handleReset}
+          />
+        )}
+        {view === 'final_report' && (
+          <FinalReportView
+            initialHtml={finalReportHtml}
+            onHtmlChange={handleFinalReportHtmlChange}
+            onBack={handleBackFromFinalReport}
+            companyContext={companyContext}
           />
         )}
         {view === 'error' && (

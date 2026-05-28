@@ -413,7 +413,7 @@ function ESGReportDocument({ mergedRecords, companyContext, complianceStats, com
             </View>
           </View>
 
-          <Text style={S.coverMeta}>產業：半導體　標準：SASB TC-SC 半導體產業</Text>
+          <Text style={S.coverMeta}>產業：半導體 標準：SASB TC-SC 半導體產業</Text>
 
           <View style={S.coverFooter}>
             <Text style={S.coverFooterText}>生成時間：{generatedDate}</Text>

@@ -1,0 +1,234 @@
+/* ── FinalReportView layout ───────────────────────────────────────────────── */
+
+.final-report-view {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100vh - var(--header-height, 64px));
+  background: var(--color-sand-50);
+}
+
+/* ── Toolbar ──────────────────────────────────────────────────────────────── */
+
+.final-report-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-sticky, 100);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2, 8px);
+  padding: var(--space-3, 12px) var(--space-5, 20px);
+  background: var(--color-white, #fff);
+  border-bottom: 1px solid var(--color-border, #e0d5c8);
+  box-shadow: var(--shadow-sm);
+}
+
+.toolbar-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 var(--space-2, 8px);
+  border: 1px solid var(--color-border, #e0d5c8);
+  border-radius: var(--radius-sm, 4px);
+  background: var(--color-white, #fff);
+  color: var(--color-text-primary, #2d2620);
+  font-family: var(--font-body);
+  font-size: var(--text-sm, 14px);
+  cursor: pointer;
+  transition: background var(--transition-fast, 150ms) ease,
+              color var(--transition-fast, 150ms) ease,
+              border-color var(--transition-fast, 150ms) ease;
+}
+
+.toolbar-btn:hover:not(:disabled) {
+  background: var(--color-teal-50, #eaf4f4);
+  border-color: var(--color-primary, #4a8b8c);
+  color: var(--color-primary-dark, #2e6e6f);
+}
+
+.toolbar-btn.is-active {
+  background: var(--color-primary, #4a8b8c);
+  border-color: var(--color-primary-dark, #2e6e6f);
+  color: var(--color-white, #fff);
+}
+
+.toolbar-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.toolbar-divider {
+  display: inline-block;
+  width: 1px;
+  height: 20px;
+  background: var(--color-border, #e0d5c8);
+  margin: 0 var(--space-1, 4px);
+  flex-shrink: 0;
+}
+
+/* ── A4 canvas ────────────────────────────────────────────────────────────── */
+
+.final-report-canvas {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-8, 32px) var(--space-4, 16px);
+  display: flex;
+  justify-content: center;
+}
+
+.final-report-page {
+  width: 210mm;
+  min-height: 297mm;
+  background: var(--color-white, #fff);
+  padding: 20mm;
+  box-shadow: var(--shadow-lg);
+  border-radius: var(--radius-sm, 4px);
+  font-family: var(--font-body);
+  font-size: var(--text-base, 16px);
+  line-height: var(--leading-base, 1.6);
+  color: var(--color-text-primary, #2d2620);
+}
+
+/* TipTap editor content inside the page */
+.final-report-page .tiptap {
+  outline: none;
+  min-height: 200px;
+}
+
+.final-report-page .tiptap h1 {
+  font-size: var(--text-2xl, 28px);
+  font-weight: var(--font-weight-bold, 700);
+  color: var(--color-teal-700, #2e6e6f);
+  margin-top: 0;
+  margin-bottom: 0.75em;
+  padding-bottom: 0.4em;
+  border-bottom: 2px solid var(--color-teal-200, #b2d8d8);
+}
+
+.final-report-page .tiptap h2 {
+  font-size: var(--text-xl, 22px);
+  font-weight: var(--font-weight-semibold, 600);
+  color: var(--color-teal-600, #3d7c7d);
+  margin-top: 1.6em;
+  margin-bottom: 0.5em;
+}
+
+.final-report-page .tiptap p {
+  margin-top: 0;
+  margin-bottom: 0.9em;
+}
+
+.final-report-page .tiptap ul,
+.final-report-page .tiptap ol {
+  margin: 0.5em 0 1em 1.5em;
+  padding: 0;
+}
+
+.final-report-page .tiptap li {
+  margin-bottom: 0.3em;
+}
+
+.final-report-page .tiptap strong {
+  font-weight: var(--font-weight-bold, 700);
+}
+
+.final-report-page .tiptap em {
+  font-style: italic;
+}
+
+/* ── Print-only area (hidden on screen) ───────────────────────────────────── */
+
+.print-area {
+  display: none;
+}
+
+/* ── Action bar ───────────────────────────────────────────────────────────── */
+
+.final-report-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: var(--z-sticky, 100);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-3, 12px);
+  padding: var(--space-4, 16px) var(--space-5, 20px);
+  background: var(--color-white, #fff);
+  border-top: 1px solid var(--color-border, #e0d5c8);
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.06);
+}
+
+/* ── Print stylesheet ─────────────────────────────────────────────────────── */
+
+@media print {
+  @page {
+    size: A4;
+    margin: 20mm;
+  }
+
+  /* Hide everything on the page */
+  body * {
+    visibility: hidden;
+  }
+
+  /* Show only the print area */
+  .print-area,
+  .print-area * {
+    visibility: visible;
+  }
+
+  .print-area {
+    display: block !important;
+    position: fixed;
+    inset: 0;
+    font-family: 'Noto Sans TC', 'Microsoft JhengHei', 'PingFang TC', sans-serif;
+    font-size: 12pt;
+    line-height: 1.8;
+    color: #000;
+    background: #fff;
+  }
+
+  .print-area h1 {
+    font-size: 20pt;
+    font-weight: 700;
+    margin-top: 0;
+    margin-bottom: 0.8em;
+    padding-bottom: 0.3em;
+    border-bottom: 1.5pt solid #4a8b8c;
+    page-break-after: avoid;
+  }
+
+  .print-area h2 {
+    font-size: 15pt;
+    font-weight: 700;
+    margin-top: 1.4em;
+    margin-bottom: 0.5em;
+    page-break-after: avoid;
+  }
+
+  .print-area p {
+    margin-top: 0;
+    margin-bottom: 0.8em;
+    orphans: 3;
+    widows: 3;
+  }
+
+  .print-area ul,
+  .print-area ol {
+    margin: 0.4em 0 0.9em 1.5em;
+  }
+
+  .print-area li {
+    margin-bottom: 0.2em;
+  }
+}
+
+/* ── Responsive: narrow screens ──────────────────────────────────────────── */
+
+@media (max-width: 800px) {
+  .final-report-page {
+    width: 100%;
+    min-height: auto;
+    padding: var(--space-6, 24px);
+  }
+}
