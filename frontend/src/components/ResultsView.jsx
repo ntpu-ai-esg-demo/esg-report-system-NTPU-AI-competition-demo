@@ -216,6 +216,7 @@ export default function ResultsView({ jobData, companyContext, onReset, onBackTo
     : '—'
 
   return (
+    <>
     <section className="results-section">
 
       {/* Company header */}
@@ -298,19 +299,22 @@ export default function ResultsView({ jobData, companyContext, onReset, onBackTo
         ))}
       </div>
 
-      {/* Action bar */}
-      <div className="results-actions">
+
+    </section>
+
+    <div className="page-footer no-print">
+      <div className="page-footer__inner">
         <button className="btn btn--secondary" onClick={onReset}>
           重新生成報告
         </button>
         <button className="btn btn--secondary" onClick={onBackToEdit}>
           上一步
         </button>
-        <button className="btn btn--primary btn--lg" onClick={onOpenFinalReport}>
+        <button className="btn btn--primary" onClick={onOpenFinalReport}>
           編輯並匯出正式報告
         </button>
       </div>
-
-    </section>
+    </div>
+  </>
   )
 }

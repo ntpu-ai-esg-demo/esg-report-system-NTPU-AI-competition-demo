@@ -678,3 +678,53 @@ textarea:focus-visible {
   line-height: var(--leading-base);
   min-width: 0;
 }
+
+/* ── Global page footer (fixed bottom, all non-upload views) ─────────────── */
+
+.page-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 190;
+  background: var(--color-sand-50);
+  border-top: 1.5px solid var(--color-border);
+}
+
+.page-footer__inner {
+  max-width: var(--container-app);
+  margin: 0 auto;
+  padding: var(--space-3) var(--space-6);
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.page-footer .btn {
+  font-size: var(--text-sm);
+  padding: var(--space-2) var(--space-6);
+  border-radius: var(--radius-sm);
+}
+
+@media (max-width: 600px) {
+  .page-footer__inner {
+    padding: var(--space-3) var(--space-4);
+  }
+}
+
+@media (max-width: 480px) {
+  .page-footer__inner {
+    flex-direction: column-reverse;
+    gap: var(--space-2);
+  }
+  .page-footer .btn {
+    width: 100%;
+  }
+}
+
+/* ── Print: hide screen-only chrome ─────────────────────────────────────── */
+
+@media print {
+  .no-print { display: none !important; }
+}

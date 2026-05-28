@@ -43,7 +43,7 @@ function StatusBadge({ status, hasWarnings }) {
 
 // ── ProgressView ───────────────────────────────────────────────────────────
 
-export default function ProgressView({ jobData, jobId, title = '報告生成中…' }) {
+export default function ProgressView({ jobData, jobId, title = '報告生成中…', onReset }) {
   const isConnecting = !jobId
 
   const pct         = jobData?.progress_pct ?? 0
@@ -89,6 +89,7 @@ export default function ProgressView({ jobData, jobId, title = '報告生成中�
   }, [agent2Records])
 
   return (
+    <>
     <section className="section-card progress-section">
 
       {/* Connecting state — shown while waiting for POST /pipeline/run */}
@@ -202,5 +203,16 @@ export default function ProgressView({ jobData, jobId, title = '報告生成中�
       )}
 
     </section>
+
+    <div className="page-footer no-print">
+      <div className="page-footer__inner">
+        {onReset && (
+          <button className="btn btn--ghost" onClick={onReset} title="中止並返回首頁（後台任務仍會繼續執行）">
+            返回首頁
+          </button>
+        )}
+      </div>
+    </div>
+  </>
   )
 }

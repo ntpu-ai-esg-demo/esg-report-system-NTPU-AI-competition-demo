@@ -431,14 +431,6 @@
 
 /* ── Action Bar ───────────────────────────────────────────────────────────── */
 
-.results-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-4);
-  padding-top: var(--space-6);
-  border-top: 1.5px solid var(--color-border);
-}
-
 /* ── Responsive ───────────────────────────────────────────────────────────── */
 
 /* lg: 768px */
@@ -481,14 +473,6 @@
 
   .results-header__company {
     font-size: var(--text-lg);
-  }
-
-  .results-actions {
-    flex-direction: column-reverse;
-  }
-
-  .results-actions .btn {
-    width: 100%;
   }
 
   .checkpoint-group {

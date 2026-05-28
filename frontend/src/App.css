@@ -172,7 +172,8 @@
   width: 100%;
   max-width: var(--container-app);
   margin: 0 auto;
-  padding: var(--space-6) var(--space-4) var(--space-12);
+  /* bottom: 80px = fixed page-footer (~54px) + breathing room */
+  padding: var(--space-6) var(--space-4) 80px;
 }
 
 /* ── Error View ─────────────────────────────────────────────────────────── */
@@ -262,7 +263,7 @@
   }
 
   .app-main {
-    padding: var(--space-4) var(--space-3) var(--space-10);
+    padding: var(--space-4) var(--space-3) 80px;
   }
 
   .step-strip__label {
@@ -289,7 +290,7 @@
   }
 
   .app-main {
-    padding: var(--space-3) var(--space-2) var(--space-8);
+    padding: var(--space-3) var(--space-2) 80px;
   }
 
   .error-view {

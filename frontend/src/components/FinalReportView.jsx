@@ -350,16 +350,16 @@ export default function FinalReportView({ initialHtml, onHtmlChange, onBack, onR
         dangerouslySetInnerHTML={{ __html: editor?.getHTML() ?? initialHtml }}
       />
 
-      {/* ── Action bar — in-flow, content aligned to 1024px column ─────────── */}
-      <div className="final-report-actions no-print">
-        <div className="final-report-actions__inner">
+      {/* ── Action bar — fixed footer, consistent with all views ───────────── */}
+      <div className="page-footer no-print">
+        <div className="page-footer__inner">
           <button type="button" className="btn btn--secondary" onClick={onReset}>
             返回首頁
           </button>
           <button type="button" className="btn btn--secondary" onClick={onBack}>
             上一步
           </button>
-          <button type="button" className="btn btn--primary btn--lg" onClick={handleExportPdf} disabled={isPrinting}>
+          <button type="button" className="btn btn--primary" onClick={handleExportPdf} disabled={isPrinting}>
             {isPrinting ? '準備中…' : '匯出 PDF'}
           </button>
         </div>

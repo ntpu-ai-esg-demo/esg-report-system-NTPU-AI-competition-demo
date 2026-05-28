@@ -125,7 +125,7 @@
 .final-report-canvas {
   flex: 1;
   overflow-x: hidden;
-  padding: var(--space-8, 32px) var(--space-4, 16px) var(--space-8, 32px);
+  padding: var(--space-8, 32px) var(--space-4, 16px) 80px;
   display: flex;
   justify-content: center;
 }
@@ -240,32 +240,7 @@
   display: none;
 }
 
-/* ── Action bar — in-flow, full-width, buttons aligned to 1024px column ───── */
-
-.final-report-actions {
-  background: var(--color-surface, #fff);
-  border-top: 1.5px solid var(--color-border, #e0d5c8);
-}
-
-.final-report-actions__inner {
-  max-width: var(--container-app, 1024px);
-  margin: 0 auto;
-  padding: var(--space-6, 24px) var(--space-4, 12px);
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--space-4, 12px);
-}
-
-@media (max-width: 480px) {
-  .final-report-actions__inner {
-    flex-direction: column-reverse;
-    padding: var(--space-4, 12px) var(--space-3, 8px);
-  }
-
-  .final-report-actions__inner .btn {
-    width: 100%;
-  }
-}
+/* page-footer used instead of final-report-actions — defined in index.css */
 
 /* ── Alignment dropdown ───────────────────────────────────────────────────── */
 
@@ -297,12 +272,11 @@
     margin: 20mm;
   }
 
-  /* Hide all chrome */
+  /* Hide all chrome (no-print class also handled globally in index.css) */
   .app-header,
   .app-step-strip,
   .final-report-toolbar,
-  .final-report-canvas,
-  .final-report-actions {
+  .final-report-canvas {
     display: none !important;
   }
 

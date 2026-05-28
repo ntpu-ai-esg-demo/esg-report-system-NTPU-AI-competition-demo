@@ -10,22 +10,26 @@ import FinalReportView from './components/FinalReportView'
 
 function ErrorView({ message, onRetry }) {
   return (
-    <div className="error-view section-card">
-      <div className="error-view__icon">✕</div>
-      <h2 className="error-view__title">執行失敗</h2>
-      {message && (
-        <div className="error-view__message-wrap">
-          <p className="error-view__message-lead">AI 執行過程發生錯誤，詳細資訊如下：</p>
-          <details className="error-view__details">
-            <summary className="error-view__details-summary">顯示詳細錯誤訊息</summary>
-            <pre className="error-view__message">{message}</pre>
-          </details>
+    <>
+      <div className="error-view section-card">
+        <div className="error-view__icon">✕</div>
+        <h2 className="error-view__title">執行失敗</h2>
+        {message && (
+          <div className="error-view__message-wrap">
+            <p className="error-view__message-lead">AI 執行過程發生錯誤，詳細資訊如下：</p>
+            <details className="error-view__details">
+              <summary className="error-view__details-summary">顯示詳細錯誤訊息</summary>
+              <pre className="error-view__message">{message}</pre>
+            </details>
+          </div>
+        )}
+      </div>
+      <div className="page-footer no-print">
+        <div className="page-footer__inner">
+          <button className="btn btn--primary" onClick={onRetry}>重新嘗試</button>
         </div>
-      )}
-      <button className="btn btn--primary" onClick={onRetry}>
-        重新嘗試
-      </button>
-    </div>
+      </div>
+    </>
   )
 }
 
@@ -266,7 +270,7 @@ export default function App() {
         <span className="app-header__logo">ESG</span>
         <h1 className="app-header__title">永續報告生成系統</h1>
         <span className="app-header__subtitle">NTPU AI Competition Demo</span>
-        {view !== 'upload' && (
+        {view !== 'upload' && view !== 'final_report' && (
           <button className="app-header__home-btn" onClick={handleReset} title="返回首頁">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
               <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
@@ -294,7 +298,7 @@ export default function App() {
             <UploadForm onSubmit={handleSubmit} />
           )}
           {view === 'running' && (
-            <ProgressView jobData={jobData} jobId={jobId} />
+            <ProgressView jobData={jobData} jobId={jobId} onReset={handleReset} />
           )}
           {view === 'editing' && (
             <EditingView
@@ -310,6 +314,7 @@ export default function App() {
               jobData={jobData}
               jobId={jobId}
               title="合規驗證中…"
+              onReset={handleReset}
             />
           )}
           {view === 'results' && (
