@@ -4,9 +4,13 @@ React 19 + Vite 8 SPA for the NTPU AI Competition ESG Report Generation System.
 
 ## Stack
 
-- **React 19** — UI
-- **Vite 8** — build tool & dev server (port 5173)
-- **Plain CSS** — custom RDS design system (no external UI library)
+| Layer | Technology |
+|---|---|
+| UI framework | React 19 |
+| Build tool | Vite 8 (dev server port 5173) |
+| Rich-text editor | TipTap v2 (StarterKit + Underline + Link + TextAlign + Color + TextStyle + custom ResizableImage) |
+| Styling | Plain CSS — custom design system, no external UI library |
+| Fonts | Noto Sans TC (`@fontsource/noto-sans-tc`) |
 
 ## Getting Started
 
@@ -26,69 +30,106 @@ npm run lint       # ESLint
 upload
   │  POST /api/pipeline/run
   ▼
-running          ← polls GET /api/pipeline/status/{id} every 3 s
-  │  status == agent2_completed
+running              ← polls GET /api/pipeline/status/{id} every 3 s
+  │  status === 'agent2_completed'
   ▼
-editing          ← user reviews / edits AI-generated paragraphs
+editing              ← user reviews / edits AI-generated paragraphs
   │  POST /api/pipeline/{id}/run-compliance
   ▼
-compliance_running  ← polls same status endpoint
-  │  status == completed
+compliance_running   ← polls same status endpoint
+  │  status === 'completed'
   ▼
-results          ──(返回編輯)──▶ editing
-  │  重新生成報告
+results              ──(返回編輯)──▶ editing
+  │  編輯並匯出正式報告
+  ▼
+final_report         ← TipTap rich-text editor, print-to-PDF export
+  │  返回首頁 / 重新生成報告
   ▼
 upload
 ```
 
-Any stage can transition to `error` on API failure.
+Any stage can transition to `error` on API failure. The header home button (🏠) is available on all non-upload views.
 
 ## Components
 
 | Component | Description |
 |---|---|
-| `UploadForm` | Unified drag-drop zone (PDF + CSV/XLSX), company fields, model selector, indicator checkboxes |
-| `ProgressView` | Progress bar, 3 agent status cards, live streaming of Agent2/3 records as they generate |
-| `EditingView` | Per-record textareas with read-only gate + warning banner. Download `.txt`, trigger compliance (current edits or upload a revised `.txt`) |
-| `ResultsView` | Report cards with compliance badges, passed/failed checkpoints, compliance score bar, info tooltips, download ZIP |
+| `UploadForm` | PDF + CSV file pickers, company name/ID fields, model selector |
+| `ProgressView` | Progress bar, 3 agent status cards, live Agent 2/3 record streaming |
+| `EditingView` | Per-record textareas with read-only gate + warning banner; trigger compliance |
+| `ResultsView` | Report cards with Pass/Fail badges, compliance score, checkpoint details |
+| `FinalReportView` | TipTap rich-text editor pre-filled from agent2 output; toolbar; print-to-PDF |
+
+### FinalReportView Toolbar
+
+| Group | Buttons |
+|---|---|
+| Link | 🔗 insert/edit hyperlink |
+| Formatting | **B** bold · *I* italic · <u>U</u> underline · ~~S~~ strikethrough · **A** text colour |
+| Headings | H1 · H2 · H3 |
+| Lists | ≡ bullet · 1≡ ordered |
+| Content | ❝ blockquote · 🖼 insert image (local file upload; drag corners to resize) |
+| Alignment | single dropdown icon → left / centre / right |
+| History | ↩ undo · ↪ redo |
+
+**PDF export** — `window.print()` with a `@media print` stylesheet that hides all chrome and renders only the clean report content (no compliance metadata, SASB codes, or system UI).
 
 ## Design System
 
-All design tokens are defined as CSS custom properties in `src/index.css`.
+All design tokens live in `src/index.css` as CSS custom properties.
 
 ```
-Colour palette  teal (#4A8B8C) + earthy sand tones + warm off-white background
-Spacing         4 px base scale: --space-1 (4px) … --space-16 (64px)
-Typography      Noto Sans TC / PingFang TC; --text-xs (12px) … --text-2xl (28px)
-Shadows         --shadow-sm, --shadow-md
-Radii           --radius-sm (4px) … --radius-xl (16px)
+Colour      teal primary (#4A8B8C) · earthy sand tones · warm off-white background
+Spacing     4 px base — --space-1 (4 px) … --space-16 (64 px)
+Typography  Noto Sans TC; --text-2xs (10 px) … --text-4xl (48 px)
+Shadows     --shadow-xs / sm / md / lg / xl
+Radii       --radius-sm (4 px) … --radius-full (9999 px)
+Z-index     --z-base / sticky / modal / toast
 ```
 
-Shared utility classes (available globally): `.btn`, `.btn--primary`, `.btn--secondary`, `.btn--sm`, `.section-card`, `.status-badge`, `.indicator-tag`, `.metric-code`.
+Shared classes (global): `.btn` / `.btn--primary` / `.btn--secondary` / `.btn--sm` / `.btn--lg` · `.section-card` · `.container`
+
+The `--header-height` variable is set dynamically via JavaScript (`offsetHeight` measurement on mount + resize) and consumed by `FinalReportView`'s sticky toolbar.
 
 ## Project Structure
 
 ```
 frontend/
 ├── public/
+│   └── fonts/                    NotoSansTC-Regular/Bold .woff2 (for PDF)
 ├── src/
-│   ├── App.jsx          # state machine + API handlers
-│   ├── App.css          # app shell layout
-│   ├── index.css        # design system tokens + global utilities
-│   ├── constants.js     # Chinese label maps (STATUS_LABELS, STAGE_STATUS_LABELS)
+│   ├── App.jsx                   6-state machine + API handlers
+│   ├── App.css                   App shell — header, main, error view
+│   ├── index.css                 Design system tokens + global utilities
+│   ├── constants.js              Chinese label maps (STATUS_LABELS, etc.)
 │   └── components/
 │       ├── UploadForm.jsx / .css
 │       ├── ProgressView.jsx / .css
 │       ├── EditingView.jsx / .css
-│       └── ResultsView.jsx / .css
+│       ├── ResultsView.jsx / .css
+│       └── FinalReportView.jsx / .css   TipTap editor + print export
 ├── index.html
-├── vite.config.js       # dev proxy /api → http://localhost:8000
+├── vite.config.js                dev proxy /api → http://localhost:8000
 └── package.json
+```
+
+## Key Dependencies
+
+```json
+"@tiptap/react":                   rich-text editor framework
+"@tiptap/starter-kit":             bold, italic, headings, lists, undo/redo, …
+"@tiptap/extension-underline":     underline mark
+"@tiptap/extension-link":          hyperlink mark
+"@tiptap/extension-text-align":    paragraph/heading alignment
+"@tiptap/extension-text-style":    inline style wrapper (required by Color)
+"@tiptap/extension-color":         text colour via <span style="color:…">
+"@tiptap/extension-image":         base image node (extended with drag-resize)
+"@fontsource/noto-sans-tc":        Traditional Chinese font (CJK print support)
 ```
 
 ## Production Build
 
-In production the React app is served as static files directly from FastAPI (`frontend/dist/` mounted at `/`). All `/api/*` routes still resolve to FastAPI handlers — no CORS configuration needed.
+In production the React app is served as static files directly from FastAPI (`frontend/dist/` mounted at `/`). All `/api/*` routes resolve to FastAPI handlers — no extra CORS configuration needed.
 
 ```bash
 npm run build

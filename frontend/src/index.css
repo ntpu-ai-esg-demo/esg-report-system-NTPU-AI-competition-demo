@@ -221,6 +221,9 @@
   --container-lg:  1024px;
   --container-xl:  1280px;
   --container-app: 800px;   /* primary app content column */
+
+  /* ── APP CHROME ────────────────────────────────────────────────────────── */
+  --header-height: 60px;    /* sticky app-header height — update if header padding changes */
 }
 
 /* ── Base Reset ─────────────────────────────────────────────────────────── */
@@ -249,22 +252,7 @@ body {
 }
 
 #root {
-  max-width: var(--container-app);
-  margin: 0 auto;
-  padding: 0 var(--space-5);
-}
-
-/* Responsive root padding */
-@media (max-width: 600px) {
-  #root {
-    padding: 0 var(--space-4);
-  }
-}
-
-@media (max-width: 480px) {
-  #root {
-    padding: 0 var(--space-3);
-  }
+  width: 100%;
 }
 
 h1, h2, h3, h4, h5, h6 {

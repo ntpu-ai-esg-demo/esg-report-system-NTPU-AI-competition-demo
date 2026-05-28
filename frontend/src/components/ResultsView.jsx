@@ -150,7 +150,7 @@ function RecordCard({ record }) {
 
 // ── ResultsView ────────────────────────────────────────────────────────────
 
-export default function ResultsView({ jobData, companyContext, onReset, onBackToEdit }) {
+export default function ResultsView({ jobData, companyContext, onReset, onBackToEdit, onOpenFinalReport }) {
   const completedAt = jobData?.completed_at
 
   // Join agent2 + agent3 records by metric_code
@@ -193,10 +193,6 @@ export default function ResultsView({ jobData, companyContext, onReset, onBackTo
         hour: '2-digit', minute: '2-digit',
       })
     : '—'
-
-  function handleDownload() {
-    window.location.href = `/api/reports/${encodeURIComponent(companyContext.id)}/download`
-  }
 
   return (
     <section className="results-section">
@@ -280,8 +276,8 @@ export default function ResultsView({ jobData, companyContext, onReset, onBackTo
         <button className="btn btn--secondary" onClick={onBackToEdit}>
           返回編輯
         </button>
-        <button className="btn btn--primary" onClick={handleDownload}>
-          下載完整報告 ZIP
+        <button className="btn btn--primary" onClick={onOpenFinalReport}>
+          編輯並匯出正式報告
         </button>
       </div>
 

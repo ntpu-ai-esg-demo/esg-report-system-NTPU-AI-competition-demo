@@ -19,6 +19,7 @@
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
+  width: 100%;
 }
 
 .app-header__logo {
@@ -49,11 +50,34 @@
   flex-shrink: 0;
 }
 
+.app-header__home-btn {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  color: var(--color-text-inverse);
+  background: rgba(255, 255, 255, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background var(--transition-fast) ease;
+  margin-left: var(--space-3);
+}
+
+.app-header__home-btn:hover {
+  background: rgba(255, 255, 255, 0.28);
+}
+
 /* ── App Main ───────────────────────────────────────────────────────────── */
 
 .app-main {
   flex: 1;
-  padding: var(--space-8) 0 var(--space-16);
+  width: 100%;
+  max-width: var(--container-app);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-5) var(--space-16);
 }
 
 /* ── Error View ─────────────────────────────────────────────────────────── */
@@ -110,7 +134,7 @@
   }
 
   .app-main {
-    padding: var(--space-6) 0 var(--space-12);
+    padding: var(--space-6) var(--space-4) var(--space-12);
   }
 }
 
@@ -125,7 +149,7 @@
   }
 
   .app-main {
-    padding: var(--space-5) 0 var(--space-10);
+    padding: var(--space-5) var(--space-3) var(--space-10);
   }
 
   .error-view {

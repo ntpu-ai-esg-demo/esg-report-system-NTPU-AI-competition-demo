@@ -1,7 +1,7 @@
 import json
 import re
 import os
-from openai import OpenAI
+import anthropic
 import math
 
 class ComplianceAgent:
@@ -14,14 +14,14 @@ class ComplianceAgent:
 
     MAX_EXTRA_METRICS = 2
 
-    def __init__(self, checklist_path, api_key=None, model="gpt-4o"):
+    def __init__(self, checklist_path, api_key=None, model="claude-sonnet-4-6"):
         """
         初始化 Compliance Agent
-        :param api_key: OpenAI API Key（預設從環境變數 OPENAI_API_KEY 讀取）
-        :param model: 預設使用 gpt-4o
+        :param api_key: Anthropic API Key（預設從環境變數 ANTHROPIC_API_KEY 讀取）
+        :param model: 預設使用 claude-sonnet-4-6
         """
-        key = api_key or os.getenv("OPENAI_API_KEY", "")
-        self.client = OpenAI(api_key=key)
+        key = api_key or os.getenv("ANTHROPIC_API_KEY", "")
+        self.client = anthropic.Anthropic(api_key=key)
         self.model = model
 
         # 載入 Checklist 規則
@@ -71,17 +71,17 @@ Text:
 {text}"""
 
         try:
-            response = self.client.chat.completions.create(
+            response = self.client.messages.create(
                 model=self.model,
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user",   "content": user_prompt},
-                ],
+                max_tokens=1024,
+                system=system_prompt,
+                messages=[{"role": "user", "content": user_prompt}],
                 temperature=0,
-                response_format={"type": "json_object"},
             )
-            content = response.choices[0].message.content
-            return json.loads(content)
+            content = response.content[0].text
+            content = re.sub(r"^```(?:json)?\s*", "", content, flags=re.MULTILINE)
+            content = re.sub(r"\s*```\s*$", "", content, flags=re.MULTILINE)
+            return json.loads(content.strip())
         except Exception as e:
             print(f"LLM Extraction Error: {e}")
             return {"standard_items": [], "extra_metrics": []}

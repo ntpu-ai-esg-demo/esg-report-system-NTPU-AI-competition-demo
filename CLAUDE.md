@@ -41,12 +41,12 @@ npm run preview    # preview production build
 Create a `.env` file at the project root:
 
 ```
-OPENAI_API_KEY=sk-...
 ANTHROPIC_API_KEY=sk-ant-...
+GOOGLE_API_KEY=AIza...
 ```
 
-`OPENAI_API_KEY` — embeddings (`text-embedding-3-large`) for Agent2 style retrieval and GPT-4o for Agent3 compliance verification.
-`ANTHROPIC_API_KEY` — Claude for Agent2 generation (and optionally Agent1 page localization).
+`ANTHROPIC_API_KEY` — Agent1 page localization, Agent2 generation, Agent3 compliance verification.
+`GOOGLE_API_KEY` — Agent2 style retrieval embeddings (`text-embedding-004` via Gemini API, free tier).
 
 ---
 

@@ -3,7 +3,7 @@
 
 > NTPU AI Competition Demo — Taiwan, 2026
 
-A production-ready system that automates the drafting and compliance verification of corporate ESG sustainability reports. Given a company's annual report PDF and ESG data CSV, the system outputs publication-quality IFRS-aligned paragraphs with a full compliance audit trail.
+A full-stack system that automates the drafting and compliance verification of corporate ESG sustainability reports. Given a company's annual report PDF and ESG data CSV, the system produces publication-quality IFRS-aligned paragraphs, runs a rule-based compliance audit, and lets users edit and export a clean final report — all without leaving the browser.
 
 ---
 
@@ -21,46 +21,48 @@ Taiwan's Financial Supervisory Commission (FSC) has mandated listed companies to
 
 ## System Architecture
 
-The system uses a **Multi-Agent RAG framework** that decomposes the reporting workflow into three specialist agents:
+The system uses a **three-agent RAG pipeline** that decomposes the reporting workflow into specialist modules:
 
 ```
- Input                 Core Agent Modules                          Output
-─────────  ──────────────────────────────────────────────────  ──────────────
-PDF Report  ┌─ Agent 1: Data Retrieval ──────────────────────┐
-CSV Data    │  Page Locator   → locates relevant PDF pages    │
-            │  Data Extractor → extracts structured JSON data │  Report
-            └────────────────────────────┬───────────────────┘  Draft
-                                         │
-            ┌─ Agent 2: Generation ───────▼──────────────────┐  (generated
-Style KB    │  Shadow Query Agent → semantic fact description  │   paragraphs)
-            │  Style Retriever   → cosine-search style KB     │
-            │  Generation Agent  → Claude produces paragraph  │
-            └────────────────────────────┬───────────────────┘
-                                         │
-IFRS        ┌─ Agent 3: Compliance ───────▼──────────────────┐  Compliance
-Checklist   │  Semantic Extractor → GPT-4o parses output      │  Report
+ Input                  Core Agent Modules                           Output
+─────────  ───────────────────────────────────────────────────  ──────────────
+PDF Report  ┌─ Agent 1: Data Retrieval ───────────────────────┐
+CSV Data    │  Page Locator   → maps 12 IFRS indicators to     │
+            │                   relevant PDF pages             │  Structured
+            │  Data Extractor → extracts quantitative (L1) +   │  JSON Facts
+            │                   qualitative (L2) fields        │
+            └─────────────────────────┬───────────────────────┘
+                                      │
+Style KB    ┌─ Agent 2: Generation ───▼───────────────────────┐  Report
+(Gemini     │  Shadow Query Agent → semantic fact description  │  Draft
+ embeds)    │  Style Retriever   → cosine-search style KB     │  (250–350 w
+            │  Generation Agent  → Claude drafts paragraph     │   Chinese)
+            └─────────────────────────┬───────────────────────┘
+                                      │
+IFRS        ┌─ Agent 3: Compliance ───▼───────────────────────┐  Compliance
+Checklist   │  Semantic Extractor → Claude parses output       │  Report
             │  Logic Verifier    → rule engine checks:        │  (Pass/Fail
             │    [T] Completeness · [G] Accuracy · [H] Halluc │   per item)
-            └────────────────────────────────────────────────┘
+            └─────────────────────────────────────────────────┘
 ```
 
 ### Agent Details
 
 **Agent 1 — Data Retrieval**
 - `stage1_page_locator.py` — Batches PDF pages (25/call) and maps 12 IFRS indicators (E1–E4, S1–S4, G1–G4) to page numbers. Supports checkpoint/resume.
-- `stage2_content_extractor.py` — Extracts quantitative (Layer 1) and qualitative (Layer 2) fields per indicator as structured JSON.
+- `stage2_content_extractor.py` — Extracts quantitative (Layer 1) and qualitative (Layer 2) structured fields per indicator as JSON.
 - `pipeline/csv_processor.py` — Parses Taiwan Stock Exchange ESG CSV into `fact_db` (for Agent 2) and `compliance_facts` (ground truth for Agent 3).
 
 **Agent 2 — Report Generation**
 - `ShadowQueryAgent` — Converts raw fact values into a 1–2 sentence semantic description of the company's ESG profile.
-- `StyleRetriever` — Embeds the shadow query with `text-embedding-3-large` and cosine-searches a pre-built style knowledge base for a stylistically similar reference paragraph.
-- `GenerationAgent` — Prompts Claude with facts + style template + SASB-specific guidance to produce a 250–350 word Chinese report paragraph.
+- `StyleRetriever` — Embeds the shadow query using Gemini `text-embedding-004` (free tier) and cosine-searches a pre-built style knowledge base for a stylistically similar reference paragraph.
+- `GenerationAgent` — Prompts Claude Sonnet with facts + style template + SASB-specific guidance to produce a 250–350 word Chinese report paragraph.
 
 **Agent 3 — Compliance Verification**
-- `SemanticExtractor` — GPT-4o parses the generated text back into structured fields.
+- `SemanticExtractor` — Claude parses the generated text back into structured fields.
 - `LogicVerifier` — Python rule engine checks three dimensions against ground truth:
   - **[T] Completeness** — required fields present, correct units and citations
-  - **[G] Accuracy** — numerical values match source data
+  - **[G] Accuracy** — numerical values match source data within tolerance
   - **[H] Hallucination** — no unauthorised metrics introduced
 
 ---
@@ -83,7 +85,7 @@ The demo runs on three indicators for **TSMC (台積電)** following **SASB TC-S
 
 - Python 3.10+
 - Node.js 18+
-- API keys for Anthropic (Claude) and OpenAI (embeddings + GPT-4o)
+- API keys for **Anthropic** (Claude) and **Google** (Gemini embeddings)
 
 ### 1. Environment
 
@@ -94,7 +96,7 @@ cd esg-report-system-NTPU-AI-competition-demo
 
 # Create .env at project root
 cp .env.example .env
-# Fill in ANTHROPIC_API_KEY and OPENAI_API_KEY
+# Fill in ANTHROPIC_API_KEY and GOOGLE_API_KEY
 ```
 
 ### 2. Backend
@@ -122,21 +124,28 @@ Open **http://localhost:5173** — the frontend proxies all `/api/*` calls to th
 ## User Workflow
 
 ```
-① Upload       Upload company PDF + ESG CSV, enter company name/ID,
-               select model and target indicators
+① Upload         Upload company PDF + ESG CSV, enter company name/ID,
+                 select model and target indicators.
 
-② Running      System runs Agent 1 → Agent 2 with live progress bar
-               and streaming paragraph preview
+② Running        System runs Agent 1 (PDF extraction) → Agent 2 (paragraph
+                 generation) with a live progress bar and status cards.
 
-③ Editing      Review AI-generated paragraphs; edit inline or download
-               as .txt. Warning shown before overwriting original output.
+③ Editing        Review AI-generated paragraphs; edit inline. A warning
+                 is shown before overwriting the original output.
 
-④ Compliance   Choose content source (current edits or upload revised .txt)
-               and trigger Agent 3 compliance verification
+④ Compliance     Trigger Agent 3 compliance verification on the current
+                 (possibly edited) paragraphs.
 
-⑤ Results      View Pass/Fail badges, compliance score, passed/failed
-               checkpoints per indicator. Download full ZIP report.
-               "返回編輯" allows unlimited re-runs.
+⑤ Results        View Pass/Fail badges, compliance score, and passed/failed
+                 checkpoints per indicator. "返回編輯" allows unlimited
+                 re-runs with new edits.
+
+⑥ Final Report   Open the rich-text editor: pre-filled with company title
+                 and one section per topic. Edit freely with the TipTap
+                 toolbar (bold, italic, underline, strikethrough, headings,
+                 lists, alignment, text colour, images with drag-to-resize,
+                 blockquote, links, undo/redo). Click "匯出 PDF" to print
+                 a clean submission-ready PDF — no system metadata included.
 ```
 
 ---
@@ -158,36 +167,43 @@ Full specification: [API spec.md](API%20spec.md)
 ## Project Structure
 
 ```
-├── api/                        FastAPI backend
-│   ├── main.py                 App factory, CORS, SPA static file mount
-│   ├── job_store.py            In-memory job state, single-job concurrency gate
-│   ├── models/                 Pydantic schemas (job, report)
-│   └── routers/                pipeline.py, reports.py
+├── api/                          FastAPI backend
+│   ├── main.py                   App factory, CORS, SPA static file mount
+│   ├── job_store.py              In-memory job state, single-job concurrency gate
+│   ├── models/                   Pydantic schemas (job, report)
+│   └── routers/                  pipeline.py, reports.py
 │
 ├── pipeline/
-│   ├── main.py                 CLI entry point (bypasses API)
-│   └── csv_processor.py        Taiwan Stock Exchange ESG CSV parser
+│   ├── main.py                   CLI entry point (bypasses API)
+│   └── csv_processor.py          Taiwan Stock Exchange ESG CSV parser
 │
-├── Agent1/                     PDF page localization + content extraction
-├── Agent2/ESG_Report_Agent/    Modular RAG generation pipeline
+├── Agent1/                       PDF page localization + content extraction
+├── Agent2/ESG_Report_Agent/      Modular RAG generation pipeline
 │   └── src/
-│       ├── pipeline.py         Main orchestrator
+│       ├── pipeline.py           Main orchestrator
 │       ├── shadow_query_agent.py
-│       ├── style_retriever.py
-│       └── generation_agent.py
-├── Agent3/                     SASB compliance verification
+│       ├── style_retriever.py    Gemini text-embedding-004 + cosine search
+│       └── generation_agent.py   Claude Sonnet paragraph generation
+├── Agent3/                       SASB compliance verification
 │   ├── compliance_agent.py
 │   └── compliance_checklist.json
 │
-├── frontend/                   React 19 + Vite 8 SPA
+├── frontend/                     React 19 + Vite 8 SPA
 │   └── src/
-│       ├── App.jsx             5-state machine
-│       └── components/         UploadForm, ProgressView, EditingView, ResultsView
+│       ├── App.jsx               6-state machine (upload→running→editing→
+│       │                          compliance_running→results→final_report)
+│       ├── index.css             Design system (CSS custom properties)
+│       └── components/
+│           ├── UploadForm.jsx    File upload + company fields
+│           ├── ProgressView.jsx  Live progress bar + agent status cards
+│           ├── EditingView.jsx   Paragraph review and inline editing
+│           ├── ResultsView.jsx   Compliance badges and score summary
+│           └── FinalReportView.jsx  TipTap rich-text editor + print-to-PDF
 │
-├── Dockerfile                  Two-stage build (Node → Python)
-├── render.yaml                 Render.com deployment config
-├── .env.example                Required environment variables
-└── CLAUDE.md                   Developer guide for Claude Code
+├── Dockerfile                    Two-stage build (Node → Python)
+├── render.yaml                   Render.com deployment config
+├── .env.example                  Required environment variables
+└── CLAUDE.md                     Developer guide for Claude Code
 ```
 
 ---
@@ -206,8 +222,18 @@ docker run -p 8000:8000 --env-file .env esg-report-system
 To deploy to **Render.com**:
 1. Push to GitHub
 2. Create a new **Web Service**, connect the repo — Render auto-detects `render.yaml`
-3. Set `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` in the Render **Environment** tab
+3. Set `ANTHROPIC_API_KEY` and `GOOGLE_API_KEY` in the Render **Environment** tab
 4. Deploy
+
+---
+
+## Environment Variables
+
+| Variable | Required | Purpose |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | Yes | Claude — Agent 1 page localization, Agent 2 paragraph generation, Agent 3 compliance parsing |
+| `GOOGLE_API_KEY` | Yes | Gemini `text-embedding-004` — Agent 2 style retrieval (free tier) |
+| `CORS_ORIGINS` | No | Comma-separated extra origins for production CORS |
 
 ---
 
@@ -217,18 +243,9 @@ To deploy to **Render.com**:
 |---|---|---|---|---|
 | Processing speed | Very slow | Fast | Medium | **Fully automated** |
 | Data traceability | Difficult | None (hallucination-prone) | Partial | **Every sentence traceable** |
-| Writing style | High-cost | Generic tone | No generation | **Custom ICL style** |
-| Compliance checking | Manual review | No rule checking | Template fill | **Built-in rule engine** |
-
----
-
-## Environment Variables
-
-| Variable | Required | Purpose |
-|---|---|---|
-| `ANTHROPIC_API_KEY` | Yes | Claude (Agent 2 generation) |
-| `OPENAI_API_KEY` | Yes | Embeddings (`text-embedding-3-large`) + GPT-4o (Agent 3) |
-| `CORS_ORIGINS` | No | Comma-separated extra origins for production CORS |
+| Writing style | High-cost | Generic tone | No generation | **Custom ICL style matching** |
+| Compliance checking | Manual review | No rule checking | Template fill | **Built-in 3-dimension rule engine** |
+| Report editing | External tools | Copy-paste | None | **Integrated rich-text editor + PDF export** |
 
 ---
 

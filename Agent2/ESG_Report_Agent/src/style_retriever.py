@@ -2,32 +2,31 @@ import json
 import sys
 import numpy as np
 from pathlib import Path
-from openai import OpenAI
+from google import genai
 
 # 動態將專案根目錄加入系統路徑
 project_root = Path(__file__).resolve().parent.parent
 sys.path.append(str(project_root))
 
-from src.config import STYLE_KB_PATH, OPENAI_API_KEY, EMBEDDING_MODEL
+from src.config import STYLE_KB_PATH, EMBEDDING_MODEL, GOOGLE_API_KEY
 
 class StyleRetriever:
     def __init__(self):
-        self.client = OpenAI(api_key=OPENAI_API_KEY)
-        self.model = EMBEDDING_MODEL
-        
+        self.client = genai.Client(api_key=GOOGLE_API_KEY)
+
         if not STYLE_KB_PATH.exists():
             raise FileNotFoundError(f"找不到風格知識庫: {STYLE_KB_PATH}")
-            
+
         with open(STYLE_KB_PATH, 'r', encoding='utf-8') as f:
             self.style_kb = json.load(f)
 
     def get_embedding(self, text: str) -> list[float]:
-        """呼叫 OpenAI API 取得文本的 Embedding 向量"""
-        response = self.client.embeddings.create(
-            input=text,
-            model=self.model
+        """呼叫 Gemini text-embedding-004 取得文本的 Embedding 向量"""
+        result = self.client.models.embed_content(
+            model=EMBEDDING_MODEL,
+            contents=text,
         )
-        return response.data[0].embedding
+        return result.embeddings[0].values
 
     def cosine_similarity(self, vec1: list[float], vec2: list[float]) -> float:
         """計算兩個向量的餘弦相似度 (Cosine Similarity)"""
