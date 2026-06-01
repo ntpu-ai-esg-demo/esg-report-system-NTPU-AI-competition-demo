@@ -62,6 +62,50 @@ def _clear_directories() -> None:
 
 # ── Agent 1 + 2 background task ────────────────────────────────────────────���──
 
+def _supplement_fact_db_from_pdf(
+    fact_db: dict,
+    company_name: str,
+    pdf_stage2: dict,
+) -> dict:
+    """
+    用 PDF stage2 layer1 的抽取結果補充 fact_db 裡缺少的主題。
+    優先使用 CSV 資料（較精確），PDF 資料只補空缺，不覆蓋已有資料。
+    """
+    from pipeline.main import INDICATOR_META
+
+    company_data = dict(fact_db.get(company_name, {}))
+
+    for indicator, stage2_data in pdf_stage2.items():
+        meta = INDICATOR_META.get(indicator)
+        if not meta:
+            continue
+        topic = meta["topic"]
+        if topic in company_data:
+            continue  # CSV 已有此主題，不覆蓋
+
+        layer1 = stage2_data.get("layer1", {}) if isinstance(stage2_data, dict) else {}
+        facts: dict = {}
+        for field_key, field_data in layer1.items():
+            if field_key.startswith("_"):
+                continue
+            if not isinstance(field_data, dict):
+                continue
+            value = field_data.get("value")
+            unit  = field_data.get("unit", "")
+            if value is not None and value not in ("not_disclosed", "N/A"):
+                label = f"{value} {unit}".strip() if unit else str(value)
+                facts[field_key] = label
+
+        if facts:
+            company_data[topic] = facts
+
+    if company_data:
+        result = dict(fact_db)
+        result[company_name] = company_data
+        return result
+    return fact_db
+
+
 def run_pipeline_job(
     job_id: str,
     pdf_path: Optional[str],
@@ -141,15 +185,21 @@ def run_pipeline_job(
             csv_data = {"fact_db": {}, "compliance_facts": {}}
 
         # Build agent1_output
+        pdf_stage2 = s2_result.get("stage2", {})
+        fact_db = _supplement_fact_db_from_pdf(
+            fact_db=csv_data["fact_db"],
+            company_name=company_name,
+            pdf_stage2=pdf_stage2,
+        )
         agent1_output = {
             "company_id": company_id,
             "company_name": company_name,
             "industry": "semiconductor",
             "source_pdf": pdf_original_name or "",
             "source_csv": csv_original_name or "",
-            "fact_db": csv_data["fact_db"],
+            "fact_db": fact_db,
             "compliance_facts": csv_data["compliance_facts"],
-            "pdf_stage2": s2_result.get("stage2", {}),
+            "pdf_stage2": pdf_stage2,
         }
 
         OUTPUT_DIR.mkdir(exist_ok=True)
