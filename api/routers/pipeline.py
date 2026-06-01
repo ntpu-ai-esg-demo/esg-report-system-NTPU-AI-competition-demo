@@ -116,7 +116,9 @@ def run_pipeline_job(
     company_name: str,
     model: str,
     indicators: List[str],
-    example_paragraph: Optional[str] = None,
+    example_e: Optional[str] = None,
+    example_s: Optional[str] = None,
+    example_g: Optional[str] = None,
 ) -> None:
     """
     Runs Agent1 and Agent2 only.  Stops at status='agent2_completed' and waits
@@ -217,18 +219,21 @@ def run_pipeline_job(
             agent1_output_full=agent1_output,   # stored internally for Agent3 re-run
         )
 
-        # ── De-identify example paragraph (once, before Agent2 loop) ────────
-        deidentified_style: Optional[str] = None
-        if example_paragraph and example_paragraph.strip():
-            from Agent2.ESG_Report_Agent.src.deidentification_agent import DeidentificationAgent
-            update_job(
-                job_id,
-                status="agent2_running",
-                current_stage="Agent2: 去識別化公司自提範例段落",
-                progress_pct=38,
-            )
-            deident_agent = DeidentificationAgent()
-            deidentified_style = deident_agent.deidentify(example_paragraph.strip())
+        # ── De-identify per-dimension example paragraphs (before Agent2 loop) ─
+        from Agent2.ESG_Report_Agent.src.deidentification_agent import DeidentificationAgent
+        dim_examples = {"E": example_e, "S": example_s, "G": example_g}
+        deidentified_styles: dict = {}
+        for dim, raw_text in dim_examples.items():
+            if raw_text and raw_text.strip():
+                dim_label = {"E": "環境面", "S": "社會面", "G": "治理面"}[dim]
+                update_job(
+                    job_id,
+                    status="agent2_running",
+                    current_stage=f"Agent2: 去識別化{dim_label}範例段落",
+                    progress_pct=38,
+                )
+                agent = DeidentificationAgent()
+                deidentified_styles[dim] = agent.deidentify(raw_text.strip())
 
         # ── Agent 2 — per-indicator generation ───────────────────────────────
         all_codes: list[tuple[str, str, str]] = []
@@ -251,13 +256,15 @@ def run_pipeline_job(
                 progress_pct=40 + int((k - 1) / total_a2 * 30),
             )
             try:
-                if deidentified_style:
+                dimension = indicator[0]  # "E", "S", or "G"
+                custom_style = deidentified_styles.get(dimension)
+                if custom_style:
                     result = esg_pipeline.run_with_custom_style(
                         company_name=company_name,
                         topic=topic,
                         metric_code=sasb_code,
                         source_file=agent1_output["source_pdf"],
-                        custom_style_text=deidentified_style,
+                        custom_style_text=custom_style,
                     )
                 else:
                     result = esg_pipeline.run_proposed(
@@ -414,7 +421,9 @@ async def run_pipeline(
     company_name: str = Form(...),
     model: str = Form("claude-sonnet-4-6"),
     indicators: str = Form('["E1","E2","E3"]'),
-    example_paragraph: Optional[str] = Form(None),
+    example_e: Optional[str] = Form(None),
+    example_s: Optional[str] = Form(None),
+    example_g: Optional[str] = Form(None),
     pdf_file: Optional[UploadFile] = File(None),
     csv_file: Optional[UploadFile] = File(None),
 ) -> JobCreatedResponse:
@@ -486,7 +495,9 @@ async def run_pipeline(
         company_name=company_name,
         model=model,
         indicators=indicator_list,
-        example_paragraph=example_paragraph or None,
+        example_e=example_e or None,
+        example_s=example_s or None,
+        example_g=example_g or None,
     )
 
     return JobCreatedResponse(

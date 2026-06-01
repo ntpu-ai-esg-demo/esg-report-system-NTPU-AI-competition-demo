@@ -79,8 +79,8 @@ export default function UploadForm({ onSubmit }) {
   const [model, setModel]                       = useState('claude-sonnet-4-6')
   // Default: E1, E2, E3 pre-selected (the core environmental indicators)
   const [selectedIndicators, setSelectedIndicators] = useState(['E1', 'E2', 'E3'])
-  const [exampleParagraph, setExampleParagraph] = useState('')
-  const [showExample, setShowExample]           = useState(false)
+  const [examples, setExamples]                 = useState({ E: '', S: '', G: '' })
+  const [showExamples, setShowExamples]         = useState(false)
   const [fieldError, setFieldError]             = useState('')
   const [isDragging, setIsDragging]             = useState(false)
   const [companyIdError, setCompanyIdError]     = useState(false)
@@ -161,7 +161,9 @@ export default function UploadForm({ onSubmit }) {
     fd.append('company_name', companyName.trim())
     fd.append('model',        model)
     fd.append('indicators',   JSON.stringify(selectedIndicators))
-    if (exampleParagraph.trim()) fd.append('example_paragraph', exampleParagraph.trim())
+    if (examples.E.trim()) fd.append('example_e', examples.E.trim())
+    if (examples.S.trim()) fd.append('example_s', examples.S.trim())
+    if (examples.G.trim()) fd.append('example_g', examples.G.trim())
     onSubmit(fd)
   }
 
@@ -340,42 +342,64 @@ export default function UploadForm({ onSubmit }) {
           </div>
         </div>
 
-        {/* ── Example paragraph (optional one-shot style) ── */}
-        <div className="form-field example-paragraph-field">
-          <button
-            type="button"
-            className="example-toggle"
-            onClick={() => setShowExample((v) => !v)}
-            aria-expanded={showExample}
-          >
-            <span className="example-toggle__icon">{showExample ? '▾' : '▸'}</span>
-            <span className="example-toggle__label">提供風格範例段落</span>
-            <span className="example-toggle__badge">選填</span>
-            {exampleParagraph.trim() && (
-              <span className="example-toggle__set">已設定</span>
-            )}
-          </button>
+        {/* ── Example paragraphs per ESG dimension (optional one-shot style) ── */}
+        {(() => {
+          const activeDims = INDICATOR_GROUPS.filter(g =>
+            g.items.some(item => selectedIndicators.includes(item.id))
+          )
+          const hasAnyExample = activeDims.some(g => examples[g.key].trim())
+          const DIM_LABELS = { E: '環境面', S: '社會面', G: '治理面' }
+          const DIM_HINTS  = {
+            E: '例如：溫室氣體排放、能源管理、水資源管理等段落',
+            S: '例如：職業健康安全、人才培育、多元共融等段落',
+            G: '例如：董事會治理、商業道德、資訊安全等段落',
+          }
+          return (
+            <div className="form-field example-paragraph-field">
+              <button
+                type="button"
+                className="example-toggle"
+                onClick={() => setShowExamples(v => !v)}
+                aria-expanded={showExamples}
+              >
+                <span className="example-toggle__icon">{showExamples ? '▾' : '▸'}</span>
+                <span className="example-toggle__label">提供風格範例段落</span>
+                <span className="example-toggle__badge">選填</span>
+                {hasAnyExample && <span className="example-toggle__set">已設定</span>}
+              </button>
 
-          {showExample && (
-            <div className="example-panel">
-              <p className="example-panel__desc">
-                貼上貴公司過往 ESG 報告中的任一段落，系統將自動去識別化後作為寫作風格參考。
-                <br />
-                未提供時，系統將從內建風格資料庫自動檢索最相近的範本。
-              </p>
-              <textarea
-                className="example-panel__textarea"
-                placeholder="貼上報告段落文字（建議 100–300 字，任何主題皆可）…"
-                value={exampleParagraph}
-                onChange={(e) => setExampleParagraph(e.target.value)}
-                rows={6}
-              />
-              {exampleParagraph.trim() && (
-                <p className="example-panel__count">{exampleParagraph.trim().length} 字</p>
+              {showExamples && (
+                <div className="example-panel">
+                  <p className="example-panel__desc">
+                    貼上貴公司過往 ESG 報告中的段落，系統將自動去識別化後作為各面向的寫作風格參考。
+                    依已選指標顯示對應面向，未填寫則自動從內建風格資料庫檢索。
+                  </p>
+                  {activeDims.map(g => (
+                    <div key={g.key} className="example-dim-block">
+                      <div className="example-dim-block__header">
+                        <span className={`example-dim-badge example-dim-badge--${g.key.toLowerCase()}`}>
+                          {g.key}
+                        </span>
+                        <span className="example-dim-block__label">{DIM_LABELS[g.key]}</span>
+                        <span className="example-dim-block__hint">{DIM_HINTS[g.key]}</span>
+                      </div>
+                      <textarea
+                        className="example-panel__textarea"
+                        placeholder={`貼上${DIM_LABELS[g.key]}報告段落（建議 100–300 字）…`}
+                        value={examples[g.key]}
+                        onChange={e => setExamples(prev => ({ ...prev, [g.key]: e.target.value }))}
+                        rows={5}
+                      />
+                      {examples[g.key].trim() && (
+                        <p className="example-panel__count">{examples[g.key].trim().length} 字</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
               )}
             </div>
-          )}
-        </div>
+          )
+        })()}
 
         {/* ── Validation error ── */}
         {fieldError && (

@@ -45,11 +45,20 @@ class ESGPipeline:
 
         shadow_query = self.shadow_agent.generate_shadow_query(company_name, topic)
 
+        # 明確告知 Claude 此為純風格參考，防止其嘗試對應佔位符而忽略事實資料
+        style_for_generator = (
+            "【語氣與句型結構參考（已去識別化）】\n"
+            "請僅學習以下段落的寫作風格、句型節奏與段落組織方式，"
+            "切勿對應或沿用段落中的任何佔位符。"
+            "所有數值與事實內容必須完全來自【事實資料】，不得省略任何已提供的數值。\n\n"
+            + custom_style_text
+        )
+
         final_text = self.generator.generate_final_report(
             company_name=company_name,
             topic=topic,
             fact_data=facts,
-            style_template=custom_style_text,
+            style_template=style_for_generator,
             metric_code=metric_code,
         )
 
