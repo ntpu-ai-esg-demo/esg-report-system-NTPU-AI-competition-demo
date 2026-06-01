@@ -79,6 +79,8 @@ export default function UploadForm({ onSubmit }) {
   const [model, setModel]                       = useState('claude-sonnet-4-6')
   // Default: E1, E2, E3 pre-selected (the core environmental indicators)
   const [selectedIndicators, setSelectedIndicators] = useState(['E1', 'E2', 'E3'])
+  const [exampleParagraph, setExampleParagraph] = useState('')
+  const [showExample, setShowExample]           = useState(false)
   const [fieldError, setFieldError]             = useState('')
   const [isDragging, setIsDragging]             = useState(false)
   const [companyIdError, setCompanyIdError]     = useState(false)
@@ -159,6 +161,7 @@ export default function UploadForm({ onSubmit }) {
     fd.append('company_name', companyName.trim())
     fd.append('model',        model)
     fd.append('indicators',   JSON.stringify(selectedIndicators))
+    if (exampleParagraph.trim()) fd.append('example_paragraph', exampleParagraph.trim())
     onSubmit(fd)
   }
 
@@ -335,6 +338,43 @@ export default function UploadForm({ onSubmit }) {
               </label>
             ))}
           </div>
+        </div>
+
+        {/* ── Example paragraph (optional one-shot style) ── */}
+        <div className="form-field example-paragraph-field">
+          <button
+            type="button"
+            className="example-toggle"
+            onClick={() => setShowExample((v) => !v)}
+            aria-expanded={showExample}
+          >
+            <span className="example-toggle__icon">{showExample ? '▾' : '▸'}</span>
+            <span className="example-toggle__label">提供風格範例段落</span>
+            <span className="example-toggle__badge">選填</span>
+            {exampleParagraph.trim() && (
+              <span className="example-toggle__set">已設定</span>
+            )}
+          </button>
+
+          {showExample && (
+            <div className="example-panel">
+              <p className="example-panel__desc">
+                貼上貴公司過往 ESG 報告中的任一段落，系統將自動去識別化後作為寫作風格參考。
+                <br />
+                未提供時，系統將從內建風格資料庫自動檢索最相近的範本。
+              </p>
+              <textarea
+                className="example-panel__textarea"
+                placeholder="貼上報告段落文字（建議 100–300 字，任何主題皆可）…"
+                value={exampleParagraph}
+                onChange={(e) => setExampleParagraph(e.target.value)}
+                rows={6}
+              />
+              {exampleParagraph.trim() && (
+                <p className="example-panel__count">{exampleParagraph.trim().length} 字</p>
+              )}
+            </div>
+          )}
         </div>
 
         {/* ── Validation error ── */}

@@ -511,6 +511,107 @@
   letter-spacing: 0.05em;
 }
 
+/* ── Example Paragraph (One-Shot Style) ─────────────────────────────────── */
+
+.example-paragraph-field {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.example-toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-raised);
+  border: none;
+  cursor: pointer;
+  text-align: left;
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+  transition: background 0.15s;
+}
+
+.example-toggle:hover {
+  background: var(--color-teal-50);
+}
+
+.example-toggle__icon {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  width: 12px;
+}
+
+.example-toggle__label {
+  font-weight: var(--font-weight-medium);
+  flex: 1;
+}
+
+.example-toggle__badge {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  background: var(--color-sand-100);
+  border: 1px solid var(--color-sand-200);
+  border-radius: var(--radius-sm);
+  padding: 1px 6px;
+}
+
+.example-toggle__set {
+  font-size: var(--text-xs);
+  color: var(--color-teal-700);
+  background: var(--color-primary-light);
+  border: 1px solid var(--color-teal-200);
+  border-radius: var(--radius-sm);
+  padding: 1px 6px;
+  font-weight: var(--font-weight-medium);
+}
+
+.example-panel {
+  padding: var(--space-4);
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.example-panel__desc {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+  line-height: var(--leading-relaxed);
+  margin: 0;
+}
+
+.example-panel__textarea {
+  width: 100%;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  font-family: inherit;
+  color: var(--color-text-primary);
+  background: var(--color-surface-raised);
+  resize: vertical;
+  line-height: var(--leading-relaxed);
+  transition: border-color 0.15s;
+  box-sizing: border-box;
+}
+
+.example-panel__textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(74, 139, 140, 0.12);
+}
+
+.example-panel__count {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-align: right;
+  margin: 0;
+}
+
 /* ── Responsive ───────────────────────────────────────────────────────────── */
 
 /* md: 600px — collapse form grid */

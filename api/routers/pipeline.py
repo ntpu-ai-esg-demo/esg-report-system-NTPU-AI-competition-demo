@@ -72,6 +72,7 @@ def run_pipeline_job(
     company_name: str,
     model: str,
     indicators: List[str],
+    example_paragraph: Optional[str] = None,
 ) -> None:
     """
     Runs Agent1 and Agent2 only.  Stops at status='agent2_completed' and waits
@@ -166,6 +167,19 @@ def run_pipeline_job(
             agent1_output_full=agent1_output,   # stored internally for Agent3 re-run
         )
 
+        # ── De-identify example paragraph (once, before Agent2 loop) ────────
+        deidentified_style: Optional[str] = None
+        if example_paragraph and example_paragraph.strip():
+            from Agent2.ESG_Report_Agent.src.deidentification_agent import DeidentificationAgent
+            update_job(
+                job_id,
+                status="agent2_running",
+                current_stage="Agent2: 去識別化公司自提範例段落",
+                progress_pct=38,
+            )
+            deident_agent = DeidentificationAgent()
+            deidentified_style = deident_agent.deidentify(example_paragraph.strip())
+
         # ── Agent 2 — per-indicator generation ───────────────────────────────
         all_codes: list[tuple[str, str, str]] = []
         for indicator in indicators:
@@ -187,12 +201,21 @@ def run_pipeline_job(
                 progress_pct=40 + int((k - 1) / total_a2 * 30),
             )
             try:
-                result = esg_pipeline.run_proposed(
-                    company_name=company_name,
-                    topic=topic,
-                    metric_code=sasb_code,
-                    source_file=agent1_output["source_pdf"],
-                )
+                if deidentified_style:
+                    result = esg_pipeline.run_with_custom_style(
+                        company_name=company_name,
+                        topic=topic,
+                        metric_code=sasb_code,
+                        source_file=agent1_output["source_pdf"],
+                        custom_style_text=deidentified_style,
+                    )
+                else:
+                    result = esg_pipeline.run_proposed(
+                        company_name=company_name,
+                        topic=topic,
+                        metric_code=sasb_code,
+                        source_file=agent1_output["source_pdf"],
+                    )
                 record = {
                     "indicator": indicator,
                     "metric_code": sasb_code,
@@ -341,6 +364,7 @@ async def run_pipeline(
     company_name: str = Form(...),
     model: str = Form("claude-sonnet-4-6"),
     indicators: str = Form('["E1","E2","E3"]'),
+    example_paragraph: Optional[str] = Form(None),
     pdf_file: Optional[UploadFile] = File(None),
     csv_file: Optional[UploadFile] = File(None),
 ) -> JobCreatedResponse:
@@ -412,6 +436,7 @@ async def run_pipeline(
         company_name=company_name,
         model=model,
         indicators=indicator_list,
+        example_paragraph=example_paragraph or None,
     )
 
     return JobCreatedResponse(
