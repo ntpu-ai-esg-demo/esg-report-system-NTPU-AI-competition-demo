@@ -1,0 +1,146 @@
+{
+  "TC-SC-110a.1": {
+    "metric_name": "GHG Emissions",
+    "ground_truth_fields": ["scope1", "pfcs"],
+    "checkpoints": [
+      {"id": "G1-1", "type": "[T]", "name": "Scope 1 完整性", "criteria": "是否揭露 Scope 1 數值？"},
+      {"id": "G1-2", "type": "[T]", "name": "PFCs 完整性", "criteria": "是否揭露 PFCs 數值？"},
+      {"id": "G1-3", "type": "[T]", "name": "單位檢查", "criteria": "單位是否為 t-CO2e？"},
+      {"id": "G1-4", "type": "[G]", "name": "數值正確性", "criteria": "Scope 1 與 PFCs 數值是否與 Ground Truth 一致？"},
+      {"id": "G1-5", "type": "[H]", "name": "邊界檢查", "criteria": "是否未編造 Scope 3 等額外指標？"}
+    ]
+  },
+  "TC-SC-110a.2": {
+    "metric_name": "GHG Strategy",
+    "ground_truth_fields": ["target_year", "base_year", "reduction_goal"],
+    "checkpoints": [
+      {"id": "S2-1", "type": "[T]", "name": "目標年完整性",   "criteria": "是否揭露目標年份？"},
+      {"id": "S2-2", "type": "[T]", "name": "基準年完整性",   "criteria": "是否揭露基準年份？"},
+      {"id": "S2-3", "type": "[T]", "name": "減量目標完整性", "criteria": "是否揭露具體減量目標？"},
+      {"id": "S2-4", "type": "[G]", "name": "目標一致性",     "criteria": "減量目標描述是否與 Ground Truth 一致？"},
+      {"id": "S2-5", "type": "[H]", "name": "邊界檢查",       "criteria": "是否未編造額外的綠電承諾？"}
+    ]
+  },
+  "TC-SC-130a.1": {
+    "metric_name": "Energy Management",
+    "ground_truth_fields": ["total_energy", "grid_electricity_percentage", "renewable_percentage"],
+    "checkpoints": [
+      {"id": "E3-1", "type": "[T]", "name": "總能耗完整性",     "criteria": "是否揭露總能耗？"},
+      {"id": "E3-2", "type": "[T]", "name": "電網電力完整性",   "criteria": "是否揭露電網電力百分比？"},
+      {"id": "E3-3", "type": "[T]", "name": "再生能源完整性",   "criteria": "是否揭露再生能源百分比？"},
+      {"id": "E3-4", "type": "[T]", "name": "單位檢查",         "criteria": "總能耗單位是否為 GJ？"},
+      {"id": "E3-5", "type": "[G]", "name": "數值正確性",       "criteria": "提取的三個數值是否與 Ground Truth 一致？"},
+      {"id": "E3-6", "type": "[H]", "name": "邊界檢查",         "criteria": "是否未編造其他能源數據？"}
+    ]
+  },
+  "TC-SC-140a.1": {
+    "metric_name": "Water Management",
+    "ground_truth_fields": ["total_withdrawn", "withdrawn_stress_percentage", "total_consumed", "consumed_stress_percentage"],
+    "optional_fields": ["withdrawn_stress_percentage", "consumed_stress_percentage"],
+    "checkpoints": [
+      {"id": "W4-1", "type": "[T]", "name": "取水量完整性", "criteria": "是否揭露總取水量？"},
+      {"id": "W4-2", "type": "[T]", "name": "耗水量完整性", "criteria": "是否揭露總耗水量？"},
+      {"id": "W4-3", "type": "[T]", "name": "壓力區完整性", "criteria": "是否揭露取水與耗水的壓力區百分比？"},
+      {"id": "W4-4", "type": "[T]", "name": "單位檢查",     "criteria": "水量單位是否為 1000 m3？"},
+      {"id": "W4-5", "type": "[G]", "name": "數值正確性",   "criteria": "提取的數值是否與 Ground Truth 一致？"},
+      {"id": "W4-6", "type": "[H]", "name": "邊界檢查",     "criteria": "是否未編造水質指標？"}
+    ]
+  },
+  "TC-SC-150a.1": {
+    "metric_name": "Waste Management",
+    "ground_truth_fields": ["hazardous_waste_generated", "hazardous_waste_recycling_rate"],
+    "optional_fields": ["hazardous_waste_recycling_rate"],
+    "checkpoints": [
+      {"id": "WM-1", "type": "[T]", "name": "有害廢棄物產生量完整性", "criteria": "是否揭露有害廢棄物產生量數值？"},
+      {"id": "WM-2", "type": "[T]", "name": "再循環率完整性",         "criteria": "是否揭露有害廢棄物再循環率？"},
+      {"id": "WM-3", "type": "[T]", "name": "單位檢查",               "criteria": "廢棄物重量單位是否為公噸（metric tons）？"},
+      {"id": "WM-4", "type": "[G]", "name": "數值正確性",             "criteria": "有害廢棄物相關數值是否與 Ground Truth 一致？"},
+      {"id": "WM-5", "type": "[H]", "name": "邊界檢查",               "criteria": "是否未編造未揭露的廢棄物處置方式數據？"}
+    ]
+  },
+  "TC-SC-320a.1": {
+    "metric_name": "Employee Health & Safety",
+    "ground_truth_fields": ["ltir", "trir"],
+    "optional_fields": ["trir"],
+    "checkpoints": [
+      {"id": "HS-1", "type": "[T]", "name": "LTIR 完整性",  "criteria": "是否揭露失能傷害頻率（LTIR）數值？"},
+      {"id": "HS-2", "type": "[T]", "name": "TRIR 完整性",  "criteria": "是否揭露總可記錄傷害頻率（TRIR）數值？"},
+      {"id": "HS-3", "type": "[G]", "name": "數值正確性",   "criteria": "LTIR 與 TRIR 數值是否與 Ground Truth 一致？"},
+      {"id": "HS-4", "type": "[H]", "name": "邊界檢查",     "criteria": "是否未編造未揭露的職業病發生率或工時數？"}
+    ]
+  },
+  "TC-SC-330a.1": {
+    "metric_name": "Training & Development",
+    "ground_truth_fields": ["avg_training_hours"],
+    "checkpoints": [
+      {"id": "TD-1", "type": "[T]", "name": "平均受訓時數完整性", "criteria": "是否揭露每位員工平均年度受訓時數？"},
+      {"id": "TD-2", "type": "[G]", "name": "數值正確性",         "criteria": "平均受訓時數是否與 Ground Truth 一致？"},
+      {"id": "TD-3", "type": "[H]", "name": "邊界檢查",           "criteria": "是否未編造未揭露的培訓投資金額或比率？"}
+    ]
+  },
+  "GRI-405-1": {
+    "metric_name": "Diversity & Equal Opportunity",
+    "ground_truth_fields": ["female_employee_pct", "female_manager_pct", "turnover_rate"],
+    "optional_fields": ["turnover_rate"],
+    "checkpoints": [
+      {"id": "DI-1", "type": "[T]", "name": "女性員工比例完整性", "criteria": "是否揭露女性員工占比？"},
+      {"id": "DI-2", "type": "[T]", "name": "女性管理職完整性",   "criteria": "是否揭露女性管理職（主管）占比？"},
+      {"id": "DI-3", "type": "[G]", "name": "數值正確性",         "criteria": "女性員工比例、女性管理職比例是否與 Ground Truth 一致？"},
+      {"id": "DI-4", "type": "[H]", "name": "邊界檢查",           "criteria": "是否未編造未揭露的薪酬差距數據或少數族裔比例？"}
+    ]
+  },
+  "TC-SC-430a.1": {
+    "metric_name": "Supply Chain Labor Standards",
+    "ground_truth_fields": ["supplier_audit_coverage_pct", "major_violation_count"],
+    "optional_fields": ["major_violation_count"],
+    "checkpoints": [
+      {"id": "SC-1", "type": "[T]", "name": "稽核覆蓋率完整性",   "criteria": "是否揭露供應商稽核覆蓋率百分比？"},
+      {"id": "SC-2", "type": "[T]", "name": "違規件數完整性",     "criteria": "是否揭露重大違規供應商件數？"},
+      {"id": "SC-3", "type": "[G]", "name": "數值正確性",         "criteria": "稽核覆蓋率與違規件數是否與 Ground Truth 一致？"},
+      {"id": "SC-4", "type": "[H]", "name": "邊界檢查",           "criteria": "是否未編造未揭露的供應商淘汰數量或罰款金額？"}
+    ]
+  },
+  "GRI-405-1b": {
+    "metric_name": "Board Diversity",
+    "ground_truth_fields": ["independent_director_pct", "female_director_pct", "total_directors"],
+    "optional_fields": ["total_directors"],
+    "checkpoints": [
+      {"id": "BD-1", "type": "[T]", "name": "獨立董事比例完整性", "criteria": "是否揭露獨立董事占比？"},
+      {"id": "BD-2", "type": "[T]", "name": "女性董事比例完整性", "criteria": "是否揭露女性董事占比？"},
+      {"id": "BD-3", "type": "[G]", "name": "數值正確性",         "criteria": "獨立董事比例與女性董事比例是否與 Ground Truth 一致？"},
+      {"id": "BD-4", "type": "[H]", "name": "邊界檢查",           "criteria": "是否未編造未揭露的董事報酬或委員會組成細節？"}
+    ]
+  },
+  "GRI-205-3": {
+    "metric_name": "Anti-Corruption",
+    "ground_truth_fields": ["anti_corruption_training_pct", "confirmed_corruption_incidents"],
+    "optional_fields": ["confirmed_corruption_incidents"],
+    "checkpoints": [
+      {"id": "AC-1", "type": "[T]", "name": "訓練覆蓋率完整性", "criteria": "是否揭露接受反貪腐訓練的員工比例？"},
+      {"id": "AC-2", "type": "[T]", "name": "事件數完整性",     "criteria": "是否揭露已確認的貪腐事件數（含零件數聲明）？"},
+      {"id": "AC-3", "type": "[G]", "name": "數值正確性",       "criteria": "訓練覆蓋率與事件數是否與 Ground Truth 一致？"},
+      {"id": "AC-4", "type": "[H]", "name": "邊界檢查",         "criteria": "是否未編造未揭露的罰款金額或法律訴訟案件數？"}
+    ]
+  },
+  "TCFD-Scenario": {
+    "metric_name": "Climate Risk & Scenario Analysis",
+    "ground_truth_fields": ["scenario_count"],
+    "optional_fields": ["scenario_count"],
+    "checkpoints": [
+      {"id": "CR-1", "type": "[T]", "name": "情境數量完整性",   "criteria": "是否揭露所使用的氣候情境數量或情境名稱？"},
+      {"id": "CR-2", "type": "[T]", "name": "風險類別完整性",   "criteria": "是否同時涵蓋實體風險與轉型風險的討論？"},
+      {"id": "CR-3", "type": "[H]", "name": "邊界檢查",         "criteria": "是否未編造未揭露的具體財務衝擊數值？"}
+    ]
+  },
+  "GRI-418-1": {
+    "metric_name": "Customer Privacy",
+    "ground_truth_fields": ["data_breach_incidents"],
+    "optional_fields": ["data_breach_incidents"],
+    "checkpoints": [
+      {"id": "PR-1", "type": "[T]", "name": "資安事件數完整性", "criteria": "是否揭露客戶資料洩露事件數（含零件數聲明）？"},
+      {"id": "PR-2", "type": "[T]", "name": "認證完整性",       "criteria": "是否提及資訊安全相關認證（如 ISO 27001）或管理措施？"},
+      {"id": "PR-3", "type": "[G]", "name": "數值正確性",       "criteria": "資安事件數是否與 Ground Truth 一致？"},
+      {"id": "PR-4", "type": "[H]", "name": "邊界檢查",         "criteria": "是否未編造未揭露的資安投資金額或系統滲透測試結果？"}
+    ]
+  }
+}

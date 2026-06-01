@@ -1,0 +1,376 @@
+/* ── Progress Section ─────────────────────────────────────────────────────── */
+
+.progress-section {
+  margin-top: var(--space-2);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+}
+
+/* ── Connecting State ─────────────────────────────────────────────────────── */
+
+.connecting-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  padding: var(--space-16) var(--space-4);
+  text-align: center;
+}
+
+.connecting-dots {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.connecting-dots span {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  animation: bounce-dot 1.4s ease-in-out infinite;
+}
+
+.connecting-dots span:nth-child(2) { animation-delay: 0.2s; }
+.connecting-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+@keyframes bounce-dot {
+  0%, 80%, 100% { transform: translateY(0);     opacity: 0.4; }
+  40%            { transform: translateY(-10px); opacity: 1;   }
+}
+
+.connecting-text {
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+  margin: 0;
+}
+
+.connecting-hint {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  margin: 0;
+}
+
+/* ── Header ───────────────────────────────────────────────────────────────── */
+
+.progress-header {
+  padding-bottom: var(--space-6);
+  border-bottom: 1.5px solid var(--color-border);
+}
+
+.progress-header__title {
+  font-size: var(--text-xl);
+  margin-bottom: var(--space-2);
+}
+
+.progress-header__stage {
+  font-size: var(--text-sm);
+  color: var(--color-teal-600);
+  font-family: var(--font-mono);
+  background: var(--color-teal-50);
+  border: 1px solid var(--color-teal-100);
+  border-radius: var(--radius-md);
+  padding: var(--space-2) var(--space-3);
+  display: inline-block;
+  word-break: break-all;
+}
+
+/* ── Progress Bar ─────────────────────────────────────────────────────────── */
+
+.progress-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.progress-bar-track {
+  flex: 1;
+  height: 10px;
+  background: var(--color-sand-200);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--color-teal-500), var(--color-teal-400));
+  border-radius: var(--radius-full);
+  transition: width 600ms ease;
+  min-width: 4px;
+}
+
+.progress-bar-pct {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-teal-700);
+  min-width: 36px;
+  text-align: right;
+}
+
+.progress-elapsed {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+  text-align: right;
+  margin: 0;
+}
+
+/* ── Agent Cards ──────────────────────────────────────────────────────────── */
+
+.agent-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-4);
+}
+
+.agent-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  background: var(--color-bg);
+  border: 1.5px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-4);
+  transition:
+    border-color var(--transition-normal),
+    background var(--transition-normal);
+}
+
+.agent-card--running {
+  border-color: var(--color-teal-400);
+  background: var(--color-teal-50);
+}
+
+.agent-card--done {
+  border-color: var(--color-success-border);
+  background: var(--color-success-bg);
+}
+
+.agent-card--error {
+  border-color: var(--color-error-border);
+  background: var(--color-error-bg);
+}
+
+/* Status dot */
+
+.agent-card__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: var(--radius-full);
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.agent-card--pending .agent-card__dot { background: var(--color-status-pending); }
+.agent-card--running .agent-card__dot {
+  background: var(--color-status-running);
+  animation: pulse-dot 1.4s ease-in-out infinite;
+}
+.agent-card--done    .agent-card__dot { background: var(--color-status-done); }
+.agent-card--error   .agent-card__dot { background: var(--color-status-error); }
+
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1;   transform: scale(1); }
+  50%       { opacity: 0.5; transform: scale(1.3); }
+}
+
+.agent-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.agent-card__label {
+  font-size: var(--text-sm);
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text-primary);
+}
+
+.agent-card--running .agent-card__label { color: var(--color-teal-900); }
+.agent-card--done    .agent-card__label { color: var(--color-success-text); }
+.agent-card--error   .agent-card__label { color: var(--color-error-text); }
+
+.agent-card__status {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.agent-card--running .agent-card__status { color: var(--color-teal-600); }
+.agent-card--done    .agent-card__status { color: var(--color-success-text); }
+.agent-card--error   .agent-card__status { color: var(--color-error-text); }
+
+.agent-card__desc {
+  font-size: var(--text-2xs);
+  color: var(--color-text-muted);
+  line-height: var(--leading-snug);
+}
+
+.agent-card--running .agent-card__desc {
+  color: var(--color-teal-600);
+}
+
+.agent-card__duration {
+  font-size: var(--text-xs);
+  font-family: var(--font-mono);
+  color: var(--color-text-muted);
+}
+
+/* ── Live Records ─────────────────────────────────────────────────────────── */
+
+.live-records,
+.live-compliance {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.live-records__title,
+.live-compliance__title {
+  font-size: var(--text-base);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.live-records__count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  width: 20px;
+  height: 20px;
+  border-radius: var(--radius-full);
+}
+
+.live-record-card {
+  background: var(--color-surface);
+  border: 1.5px solid var(--color-sand-200);
+  border-left: 4px solid var(--color-primary);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  animation: slide-in 300ms ease;
+}
+
+@keyframes slide-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.live-record-card__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-sand-50);
+  border-bottom: 1px solid var(--color-sand-200);
+  flex-wrap: wrap;
+}
+
+.live-record-card__topic {
+  font-size: var(--text-sm);
+  color: var(--color-text-secondary);
+}
+
+.live-record-card__text {
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--text-sm);
+  line-height: var(--leading-base);
+  color: var(--color-text-primary);
+  white-space: pre-wrap;
+}
+
+.live-record-card--new {
+  animation: slide-in 300ms ease, new-ring 2.5s ease forwards;
+}
+
+@keyframes new-ring {
+  0%   { box-shadow: 0 0 0 2px var(--color-primary); }
+  100% { box-shadow: 0 0 0 0px transparent; }
+}
+
+.live-record-card--error {
+  border-color: #e57373;
+  background: #fff5f5;
+}
+
+.live-record-card__error {
+  padding: var(--space-4) var(--space-5);
+  font-size: var(--text-sm);
+  line-height: var(--leading-base);
+  color: #c62828;
+  white-space: pre-wrap;
+}
+
+.error-badge {
+  margin-left: auto;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: #c62828;
+  background: #ffebee;
+  border: 1px solid #e57373;
+  border-radius: 4px;
+  padding: 2px 8px;
+}
+
+/* ── Live Compliance ──────────────────────────────────────────────────────── */
+
+.live-compliance__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.compliance-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  animation: slide-in 300ms ease;
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+
+/* lg: 768px — go to 2-col */
+@media (max-width: 768px) {
+  .agent-cards {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* md: 600px */
+@media (max-width: 600px) {
+  .progress-section {
+    gap: var(--space-6);
+  }
+
+  .live-record-card__text {
+    padding: var(--space-3) var(--space-4);
+  }
+}
+
+/* sm: 480px — go to 1-col */
+@media (max-width: 480px) {
+  .agent-cards {
+    grid-template-columns: 1fr;
+  }
+
+  .connecting-state {
+    padding: var(--space-10) var(--space-4);
+  }
+
+  .progress-header__title {
+    font-size: var(--text-lg);
+  }
+}

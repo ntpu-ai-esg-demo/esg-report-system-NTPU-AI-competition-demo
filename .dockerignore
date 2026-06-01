@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.Python
+*.egg-info/
+.venv
+venv/
+
+# Secrets
+.env
+*.env
+
+# Large input / output files
+*.pdf
+*.csv
+input data/
+output/
+
+# Agent intermediate cache
+Agent1/stage1_results/
+Agent1/stage2_results/
+
+# Frontend build artifacts and deps (rebuilt in Docker)
+frontend/node_modules/
+frontend/dist/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.claude/
+
+# Git
+.git/
+.gitignore

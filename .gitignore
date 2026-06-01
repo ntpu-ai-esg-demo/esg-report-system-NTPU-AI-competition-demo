@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+.env
+.venv
+venv/
+
+# API keys (never commit)
+.env
+*.env
+config_secret.py
+
+# Large input files
+*.pdf
+input data/*.pdf
+
+# Agent1 intermediate cache
+Agent1/stage1_results/
+Agent1/stage2_results/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Frontend build artifacts
+frontend/dist/
+node_modules/
+
+# Pipeline output files
+output/
+
+# IDE
+.vscode/
+.idea/
+*.claude/

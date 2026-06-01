@@ -1,0 +1,8942 @@
+{
+  "schema_version": "3.0",
+  "description": "最終 Ground Truth（L1 量化欄位，三模型多數決合併；已刪除 E4.hazardous_product_revenue_pct 及 S1.occupational_disease_rate）",
+  "source_models": [
+    "claude-sonnet-4-6",
+    "gemini-3.1-pro-preview",
+    "gpt-5.4-2026-03-05"
+  ],
+  "tolerance": 0.05,
+  "field_statuses": {
+    "unanimous": "三方數值在 ±5% 內完全一致，取中位數",
+    "majority": "兩方數值在 ±5% 內一致，取兩方中位數",
+    "not_disclosed": "多數（≥2 方）未找到數值，標記為未揭露",
+    "MANUAL_REVIEW": "三方數值均不同且無法多數決，需人工填入正確值"
+  },
+  "total_units": 180,
+  "stats": {
+    "unanimous": 197,
+    "majority": 88,
+    "human_verified": 11,
+    "not_disclosed": 64
+  },
+  "records": [
+    {
+      "unit_id": "TSMC_E1",
+      "company_id": "TSMC",
+      "company_name": "台積電",
+      "industry": "semiconductor",
+      "indicator": "E1",
+      "indicator_name": "氣候變遷與溫室氣體管理",
+      "std_code": "TC-SC-110a.1",
+      "stage1": {
+        "relevant_pages": [
+          9,
+          108,
+          113,
+          114,
+          115,
+          119,
+          151,
+          152,
+          153,
+          260,
+          266
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scope1_tco2e": {
+          "raw_value": 1825872.0,
+          "raw_unit": "公噸－二氧化碳當量",
+          "source_page": 266,
+          "_rater_values": [
+            "1825872",
+            "1825872",
+            "1825872"
+          ],
+          "_status": "unanimous"
+        },
+        "scope2_tco2e": {
+          "raw_value": 10957397.0,
+          "raw_unit": "公噸－二氧化碳當量",
+          "source_page": 266,
+          "_rater_values": [
+            "10957397",
+            "10957397",
+            "10957397"
+          ],
+          "_status": "unanimous"
+        },
+        "scope3_tco2e": {
+          "raw_value": 8223173.0,
+          "raw_unit": "公噸二氧化碳當量",
+          "source_page": 266,
+          "_rater_values": [
+            "8223173",
+            "8223173",
+            "4966476"
+          ],
+          "_status": "majority"
+        },
+        "pfcs_tco2e": {
+          "raw_value": 1097070.0,
+          "raw_unit": "公噸二氧化碳當量",
+          "source_page": 266,
+          "_rater_values": [
+            "1097070",
+            "1097070",
+            "None"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "TSMC_E2",
+      "company_id": "TSMC",
+      "company_name": "台積電",
+      "industry": "semiconductor",
+      "indicator": "E2",
+      "indicator_name": "能源管理與再生能源",
+      "std_code": "TC-SC-130a.1",
+      "stage1": {
+        "relevant_pages": [
+          9,
+          24,
+          108,
+          117,
+          118,
+          119,
+          120,
+          121,
+          258,
+          266,
+          267
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_energy_gj": {
+          "raw_value": "274.56",
+          "raw_unit": "億度",
+          "source_page": 120,
+          "_rater_values": [
+            "98917200",
+            "274.56",
+            "None"
+          ],
+          "_status": "human_verified"
+        },
+        "grid_electricity_pct": {
+          "raw_value": 93.0,
+          "raw_unit": "%",
+          "source_page": 119,
+          "_rater_values": [
+            "79.87",
+            "93.0",
+            "93.0"
+          ],
+          "_status": "majority"
+        },
+        "renewable_pct": {
+          "raw_value": 14.1,
+          "raw_unit": "%",
+          "source_page": 117,
+          "_rater_values": [
+            "14.1",
+            "14.1",
+            "14.1"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "TSMC_E3",
+      "company_id": "TSMC",
+      "company_name": "台積電",
+      "industry": "semiconductor",
+      "indicator": "E3",
+      "indicator_name": "水資源管理",
+      "std_code": "TC-SC-140a.1",
+      "stage1": {
+        "relevant_pages": [
+          9,
+          24,
+          124,
+          125,
+          126,
+          127,
+          128,
+          129,
+          130,
+          131,
+          132,
+          133,
+          134,
+          258,
+          267,
+          268
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_withdrawn_1000m3": {
+          "raw_value": "128.8",
+          "raw_unit": "百萬立方公尺",
+          "source_page": null,
+          "_rater_values": [
+            "128800",
+            "128.8",
+            "None"
+          ],
+          "_status": "human_verified"
+        },
+        "total_consumed_1000m3": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "TSMC_E4",
+      "company_id": "TSMC",
+      "company_name": "台積電",
+      "industry": "semiconductor",
+      "indicator": "E4",
+      "indicator_name": "廢棄物管理",
+      "std_code": "TC-SC-150a.1",
+      "stage1": {
+        "relevant_pages": [
+          9,
+          12,
+          75,
+          76,
+          104,
+          135,
+          136,
+          137,
+          138,
+          139,
+          140,
+          141,
+          142,
+          143,
+          144,
+          145,
+          146,
+          258,
+          268
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ewaste_recycled_t": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        },
+        "recycling_rate_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "97",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "TSMC_S1",
+      "company_id": "TSMC",
+      "company_name": "台積電",
+      "industry": "semiconductor",
+      "indicator": "S1",
+      "indicator_name": "職業健康與安全",
+      "std_code": "TC-SC-320a.1",
+      "stage1": {
+        "relevant_pages": [
+          13,
+          187,
+          188,
+          189,
+          190,
+          192,
+          193,
+          194,
+          195,
+          196,
+          198,
+          199,
+          200,
+          201,
+          202,
+          270
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ltir": {
+          "raw_value": 0.26,
+          "raw_unit": "件/百萬工時",
+          "source_page": 270,
+          "_rater_values": [
+            "0.26",
+            "0.26",
+            "None"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "TSMC_S2",
+      "company_id": "TSMC",
+      "company_name": "台積電",
+      "industry": "semiconductor",
+      "indicator": "S2",
+      "indicator_name": "人才培育與員工發展",
+      "std_code": "GRI 404-1/2/3",
+      "stage1": {
+        "relevant_pages": [
+          9,
+          13,
+          29,
+          154,
+          176,
+          178,
+          179,
+          180,
+          182,
+          183,
+          184,
+          185,
+          186,
+          270
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "avg_training_hours": {
+          "raw_value": 100.5,
+          "raw_unit": "小時/人",
+          "source_page": 184,
+          "_rater_values": [
+            "100.5",
+            "100.5",
+            "None"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "TSMC_S3",
+      "company_id": "TSMC",
+      "company_name": "台積電",
+      "industry": "semiconductor",
+      "indicator": "S3",
+      "indicator_name": "多元平等與包容",
+      "std_code": "GRI 405-1/2",
+      "stage1": {
+        "relevant_pages": [
+          29,
+          155,
+          157,
+          161,
+          162,
+          163,
+          164,
+          166,
+          167,
+          168,
+          176,
+          269,
+          270
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "female_employee_pct": {
+          "raw_value": 33.7,
+          "raw_unit": "%",
+          "source_page": 161,
+          "_rater_values": [
+            "33.7",
+            "33.7",
+            "33.7"
+          ],
+          "_status": "unanimous"
+        },
+        "female_manager_pct": {
+          "raw_value": 14.6,
+          "raw_unit": "%",
+          "source_page": 155,
+          "_rater_values": [
+            "14.6",
+            "14.6",
+            "14.6"
+          ],
+          "_status": "unanimous"
+        },
+        "turnover_rate_pct": {
+          "raw_value": 3.5,
+          "raw_unit": "%",
+          "source_page": 176,
+          "_rater_values": [
+            "3.5",
+            "3.5",
+            "3.5"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "TSMC_S4",
+      "company_id": "TSMC",
+      "company_name": "台積電",
+      "industry": "semiconductor",
+      "indicator": "S4",
+      "indicator_name": "供應鏈永續管理",
+      "std_code": "GRI 414-1/2",
+      "stage1": {
+        "relevant_pages": [
+          11,
+          24,
+          29,
+          33,
+          67,
+          74,
+          75,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          105,
+          265,
+          266
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "supplier_audit_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 85,
+          "_rater_values": [
+            "100",
+            "100",
+            "100"
+          ],
+          "_status": "unanimous"
+        },
+        "major_violation_count": {
+          "raw_value": 0.0,
+          "raw_unit": "家",
+          "source_page": 91,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "TSMC_G1",
+      "company_id": "TSMC",
+      "company_name": "台積電",
+      "industry": "semiconductor",
+      "indicator": "G1",
+      "indicator_name": "董事會治理與多元性",
+      "std_code": "GRI 2-9 / 405-1",
+      "stage1": {
+        "relevant_pages": [
+          234,
+          235,
+          263
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "independent_director_pct": {
+          "raw_value": 70.0,
+          "raw_unit": "%",
+          "source_page": 263,
+          "_rater_values": [
+            "70",
+            "70",
+            "70"
+          ],
+          "_status": "unanimous"
+        },
+        "female_director_pct": {
+          "raw_value": 20.0,
+          "raw_unit": "%",
+          "source_page": 263,
+          "_rater_values": [
+            "20",
+            "20",
+            "20"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "TSMC_G2",
+      "company_id": "TSMC",
+      "company_name": "台積電",
+      "industry": "semiconductor",
+      "indicator": "G2",
+      "indicator_name": "商業道德與反貪腐",
+      "std_code": "GRI 205-2/3",
+      "stage1": {
+        "relevant_pages": [
+          30,
+          171,
+          236
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "anti_corruption_training_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 171,
+          "_rater_values": [
+            "100",
+            "100",
+            "100"
+          ],
+          "_status": "unanimous"
+        },
+        "confirmed_corruption_incident_count": {
+          "raw_value": 1.0,
+          "raw_unit": "件",
+          "source_page": 236,
+          "_rater_values": [
+            "1",
+            "1",
+            "1"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "TSMC_G3",
+      "company_id": "TSMC",
+      "company_name": "台積電",
+      "industry": "semiconductor",
+      "indicator": "G3",
+      "indicator_name": "風險管理與氣候風險",
+      "std_code": "GRI 2-12 / IFRS S2",
+      "stage1": {
+        "relevant_pages": [
+          5,
+          24,
+          110,
+          111,
+          112,
+          237,
+          238,
+          239,
+          240,
+          259
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scenario_count": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "TSMC_G4",
+      "company_id": "TSMC",
+      "company_name": "台積電",
+      "industry": "semiconductor",
+      "indicator": "G4",
+      "indicator_name": "資訊安全與隱私保護",
+      "std_code": "GRI 418-1",
+      "stage1": {
+        "relevant_pages": [
+          81,
+          82,
+          245,
+          246,
+          247,
+          248
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "customer_data_breach_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 245,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "UMC_E1",
+      "company_id": "UMC",
+      "company_name": "聯電",
+      "industry": "semiconductor",
+      "indicator": "E1",
+      "indicator_name": "氣候變遷與溫室氣體管理",
+      "std_code": "TC-SC-110a.1",
+      "stage1": {
+        "relevant_pages": [
+          3,
+          10,
+          14,
+          27,
+          44,
+          50,
+          61,
+          89,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          199,
+          203,
+          205,
+          208,
+          209
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scope1_tco2e": {
+          "raw_value": 463670.0,
+          "raw_unit": "公噸CO2e",
+          "source_page": 99,
+          "_rater_values": [
+            "463670",
+            "463670",
+            "463670"
+          ],
+          "_status": "unanimous"
+        },
+        "scope2_tco2e": {
+          "raw_value": 1523855.0,
+          "raw_unit": "公噸CO2e",
+          "source_page": 99,
+          "_rater_values": [
+            "1523855",
+            "1523855",
+            "1523855"
+          ],
+          "_status": "unanimous"
+        },
+        "scope3_tco2e": {
+          "raw_value": 1713507.0,
+          "raw_unit": "公噸CO2e",
+          "source_page": 100,
+          "_rater_values": [
+            "1713507",
+            "1713507",
+            "1713507"
+          ],
+          "_status": "unanimous"
+        },
+        "pfcs_tco2e": {
+          "raw_value": 356526.0,
+          "raw_unit": "公噸CO2e",
+          "source_page": 101,
+          "_rater_values": [
+            "356526",
+            "356526",
+            "None"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "UMC_E2",
+      "company_id": "UMC",
+      "company_name": "聯電",
+      "industry": "semiconductor",
+      "indicator": "E2",
+      "indicator_name": "能源管理與再生能源",
+      "std_code": "TC-SC-130a.1",
+      "stage1": {
+        "relevant_pages": [
+          10,
+          14,
+          26,
+          27,
+          44,
+          50,
+          93,
+          94,
+          95,
+          104,
+          105,
+          106,
+          107,
+          200,
+          203,
+          207,
+          209
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_energy_gj": {
+          "raw_value": 14866944.0,
+          "raw_unit": "GJ",
+          "source_page": 203,
+          "_rater_values": [
+            "14866944",
+            "14866944",
+            "14866944"
+          ],
+          "_status": "unanimous"
+        },
+        "grid_electricity_pct": {
+          "raw_value": 77.9,
+          "raw_unit": "%",
+          "source_page": 203,
+          "_rater_values": [
+            "77.9",
+            "77.9",
+            "None"
+          ],
+          "_status": "majority"
+        },
+        "renewable_pct": {
+          "raw_value": 16.1,
+          "raw_unit": "%",
+          "source_page": 203,
+          "_rater_values": [
+            "16.1",
+            "16.1",
+            "17.1"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "UMC_E3",
+      "company_id": "UMC",
+      "company_name": "聯電",
+      "industry": "semiconductor",
+      "indicator": "E3",
+      "indicator_name": "水資源管理",
+      "std_code": "TC-SC-140a.1",
+      "stage1": {
+        "relevant_pages": [
+          10,
+          14,
+          46,
+          50,
+          91,
+          93,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          200,
+          203,
+          207,
+          210
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_withdrawn_1000m3": {
+          "raw_value": 27562.0,
+          "raw_unit": "千立方公尺",
+          "source_page": 203,
+          "_rater_values": [
+            "27562",
+            "27562",
+            "27560"
+          ],
+          "_status": "unanimous"
+        },
+        "total_consumed_1000m3": {
+          "raw_value": 8218.0,
+          "raw_unit": "千立方公尺",
+          "source_page": 203,
+          "_rater_values": [
+            "8218",
+            "8218",
+            "8218"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "UMC_E4",
+      "company_id": "UMC",
+      "company_name": "聯電",
+      "industry": "semiconductor",
+      "indicator": "E4",
+      "indicator_name": "廢棄物管理",
+      "std_code": "TC-SC-150a.1",
+      "stage1": {
+        "relevant_pages": [
+          10,
+          11,
+          14,
+          88,
+          118,
+          119,
+          120,
+          121,
+          122,
+          123,
+          200,
+          203,
+          207,
+          210,
+          211
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ewaste_recycled_t": {
+          "raw_value": 55.9,
+          "raw_unit": "公噸（t）",
+          "source_page": 207,
+          "_rater_values": [
+            "55.9",
+            "55.9",
+            "55.9"
+          ],
+          "_status": "unanimous"
+        },
+        "recycling_rate_pct": {
+          "raw_value": 90.1,
+          "raw_unit": "百分比（%）",
+          "source_page": 207,
+          "_rater_values": [
+            "90.1",
+            "90.1",
+            "90.1"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "UMC_S1",
+      "company_id": "UMC",
+      "company_name": "聯電",
+      "industry": "semiconductor",
+      "indicator": "S1",
+      "indicator_name": "職業健康與安全",
+      "std_code": "TC-SC-320a.1",
+      "stage1": {
+        "relevant_pages": [
+          11,
+          14,
+          159,
+          160,
+          161,
+          162,
+          163,
+          164,
+          165,
+          202,
+          207,
+          211
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ltir": {
+          "raw_value": 0.18,
+          "raw_unit": "件/百萬工時（失能傷害頻率FR）",
+          "source_page": 161,
+          "_rater_values": [
+            "0.18",
+            "0.18",
+            "None"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "UMC_S2",
+      "company_id": "UMC",
+      "company_name": "聯電",
+      "industry": "semiconductor",
+      "indicator": "S2",
+      "indicator_name": "人才培育與員工發展",
+      "std_code": "GRI 404-1/2/3",
+      "stage1": {
+        "relevant_pages": [
+          14,
+          150,
+          151,
+          152,
+          153,
+          154,
+          155,
+          156,
+          157,
+          158,
+          211
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "avg_training_hours": {
+          "raw_value": 77.5,
+          "raw_unit": "小時",
+          "source_page": 150,
+          "_rater_values": [
+            "60.3",
+            "77.5",
+            "77.5"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "UMC_S3",
+      "company_id": "UMC",
+      "company_name": "聯電",
+      "industry": "semiconductor",
+      "indicator": "S3",
+      "indicator_name": "多元平等與包容",
+      "std_code": "GRI 405-1/2",
+      "stage1": {
+        "relevant_pages": [
+          11,
+          14,
+          127,
+          138,
+          141,
+          142,
+          143,
+          145,
+          146,
+          147,
+          148,
+          151,
+          209,
+          211
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "female_employee_pct": {
+          "raw_value": 41.4,
+          "raw_unit": "%",
+          "source_page": 143,
+          "_rater_values": [
+            "41.4",
+            "41.4",
+            "41.4"
+          ],
+          "_status": "unanimous"
+        },
+        "female_manager_pct": {
+          "raw_value": 22.3,
+          "raw_unit": "%",
+          "source_page": 143,
+          "_rater_values": [
+            "22.3",
+            "22.3",
+            "22.3"
+          ],
+          "_status": "unanimous"
+        },
+        "turnover_rate_pct": {
+          "raw_value": 5.4,
+          "raw_unit": "%",
+          "source_page": 211,
+          "_rater_values": [
+            "5.4",
+            "6.1",
+            "5.4"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "UMC_S4",
+      "company_id": "UMC",
+      "company_name": "聯電",
+      "industry": "semiconductor",
+      "indicator": "S4",
+      "indicator_name": "供應鏈永續管理",
+      "std_code": "GRI 414-1/2",
+      "stage1": {
+        "relevant_pages": [
+          10,
+          21,
+          46,
+          62,
+          63,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          131,
+          197,
+          198,
+          204
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "supplier_audit_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 62,
+          "_rater_values": [
+            "100",
+            "100",
+            "100"
+          ],
+          "_status": "unanimous"
+        },
+        "major_violation_count": {
+          "raw_value": "0",
+          "raw_unit": "件",
+          "source_page": 67,
+          "_rater_values": [
+            "0",
+            "25",
+            "None"
+          ],
+          "_status": "human_verified"
+        }
+      }
+    },
+    {
+      "unit_id": "UMC_G1",
+      "company_id": "UMC",
+      "company_name": "聯電",
+      "industry": "semiconductor",
+      "indicator": "G1",
+      "indicator_name": "董事會治理與多元性",
+      "std_code": "GRI 2-9 / 405-1",
+      "stage1": {
+        "relevant_pages": [
+          8,
+          12,
+          30,
+          31,
+          32,
+          209
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "independent_director_pct": {
+          "raw_value": 66.7,
+          "raw_unit": "%",
+          "source_page": 30,
+          "_rater_values": [
+            "66.7",
+            "None",
+            "66.7"
+          ],
+          "_status": "majority"
+        },
+        "female_director_pct": {
+          "raw_value": 33.3,
+          "raw_unit": "%",
+          "source_page": 209,
+          "_rater_values": [
+            "33.3",
+            "33.3",
+            "33.3"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "UMC_G2",
+      "company_id": "UMC",
+      "company_name": "聯電",
+      "industry": "semiconductor",
+      "indicator": "G2",
+      "indicator_name": "商業道德與反貪腐",
+      "std_code": "GRI 205-2/3",
+      "stage1": {
+        "relevant_pages": [
+          35
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "anti_corruption_training_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 35,
+          "_rater_values": [
+            "100",
+            "100",
+            "100"
+          ],
+          "_status": "unanimous"
+        },
+        "confirmed_corruption_incident_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 35,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "UMC_G3",
+      "company_id": "UMC",
+      "company_name": "聯電",
+      "industry": "semiconductor",
+      "indicator": "G3",
+      "indicator_name": "風險管理與氣候風險",
+      "std_code": "GRI 2-12 / IFRS S2",
+      "stage1": {
+        "relevant_pages": [
+          42,
+          43,
+          44,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          96,
+          97,
+          98,
+          100,
+          205,
+          208,
+          214
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scenario_count": {
+          "raw_value": 6.0,
+          "raw_unit": "個",
+          "source_page": 50,
+          "_rater_values": [
+            "6",
+            "None",
+            "6"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "UMC_G4",
+      "company_id": "UMC",
+      "company_name": "聯電",
+      "industry": "semiconductor",
+      "indicator": "G4",
+      "indicator_name": "資訊安全與隱私保護",
+      "std_code": "GRI 418-1",
+      "stage1": {
+        "relevant_pages": [
+          37,
+          38,
+          39,
+          47,
+          48,
+          49,
+          131,
+          198,
+          199
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "customer_data_breach_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 39,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "ASE_E1",
+      "company_id": "ASE",
+      "company_name": "日月光",
+      "industry": "semiconductor",
+      "indicator": "E1",
+      "indicator_name": "氣候變遷與溫室氣體管理",
+      "std_code": "TC-SC-110a.1",
+      "stage1": {
+        "relevant_pages": [
+          4,
+          5,
+          12,
+          13,
+          27,
+          36,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          118,
+          119,
+          121,
+          126,
+          127,
+          128,
+          129,
+          204,
+          205,
+          216,
+          223,
+          242,
+          243,
+          247,
+          261,
+          265,
+          267,
+          268
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scope1_tco2e": {
+          "raw_value": 72269.0,
+          "raw_unit": "tCO2e",
+          "source_page": 36,
+          "_rater_values": [
+            "72269",
+            "72269",
+            "72269"
+          ],
+          "_status": "unanimous"
+        },
+        "scope2_tco2e": {
+          "raw_value": 1733310.0,
+          "raw_unit": "tCO2e",
+          "source_page": 36,
+          "_rater_values": [
+            "1733310",
+            "1733310",
+            "1733310"
+          ],
+          "_status": "unanimous"
+        },
+        "scope3_tco2e": {
+          "raw_value": 18067529.0,
+          "raw_unit": "tCO2e",
+          "source_page": 36,
+          "_rater_values": [
+            "18067529",
+            "18067529",
+            "18067529"
+          ],
+          "_status": "unanimous"
+        },
+        "pfcs_tco2e": {
+          "raw_value": 17910.0,
+          "raw_unit": "tCO2e",
+          "source_page": 126,
+          "_rater_values": [
+            "17910",
+            "17910",
+            "17910"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "ASE_E2",
+      "company_id": "ASE",
+      "company_name": "日月光",
+      "industry": "semiconductor",
+      "indicator": "E2",
+      "indicator_name": "能源管理與再生能源",
+      "std_code": "TC-SC-130a.1",
+      "stage1": {
+        "relevant_pages": [
+          12,
+          27,
+          36,
+          104,
+          109,
+          117,
+          120,
+          122,
+          123,
+          124,
+          125,
+          128,
+          129,
+          161,
+          203,
+          216,
+          223,
+          242,
+          260,
+          265,
+          267
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_energy_gj": {
+          "raw_value": 16058499.0,
+          "raw_unit": "GJ",
+          "source_page": 267,
+          "_rater_values": [
+            "16058499",
+            "16058499",
+            "None"
+          ],
+          "_status": "majority"
+        },
+        "grid_electricity_pct": {
+          "raw_value": 79.29,
+          "raw_unit": "%",
+          "source_page": 267,
+          "_rater_values": [
+            "79.29",
+            "79.29",
+            "80.8"
+          ],
+          "_status": "unanimous"
+        },
+        "renewable_pct": {
+          "raw_value": 18.48,
+          "raw_unit": "%",
+          "source_page": 267,
+          "_rater_values": [
+            "18.48",
+            "18.48",
+            "19.2"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "ASE_E3",
+      "company_id": "ASE",
+      "company_name": "日月光",
+      "industry": "semiconductor",
+      "indicator": "E3",
+      "indicator_name": "水資源管理",
+      "std_code": "TC-SC-140a.1",
+      "stage1": {
+        "relevant_pages": [
+          27,
+          36,
+          104,
+          130,
+          131,
+          132,
+          133,
+          134,
+          135,
+          136,
+          137,
+          138,
+          139,
+          140,
+          159,
+          204,
+          241,
+          244,
+          261,
+          265,
+          266,
+          267
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_withdrawn_1000m3": {
+          "raw_value": 21886295.0,
+          "raw_unit": "m3",
+          "source_page": 267,
+          "_rater_values": [
+            "21886.295",
+            "21886295",
+            "21886295"
+          ],
+          "_status": "majority"
+        },
+        "total_consumed_1000m3": {
+          "raw_value": 6014921.0,
+          "raw_unit": "m3",
+          "source_page": 267,
+          "_rater_values": [
+            "6014.921",
+            "6014921",
+            "6014921"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "ASE_E4",
+      "company_id": "ASE",
+      "company_name": "日月光",
+      "industry": "semiconductor",
+      "indicator": "E4",
+      "indicator_name": "廢棄物管理",
+      "std_code": "TC-SC-150a.1",
+      "stage1": {
+        "relevant_pages": [
+          27,
+          36,
+          96,
+          97,
+          104,
+          141,
+          142,
+          143,
+          144,
+          145,
+          153,
+          161,
+          204,
+          211,
+          241,
+          246,
+          261,
+          265,
+          266,
+          267
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ewaste_recycled_t": {
+          "raw_value": 641.0,
+          "raw_unit": "ton",
+          "source_page": 246,
+          "_rater_values": [
+            "641",
+            "641",
+            "None"
+          ],
+          "_status": "majority"
+        },
+        "recycling_rate_pct": {
+          "raw_value": 1.0,
+          "raw_unit": "%",
+          "source_page": 267,
+          "_rater_values": [
+            "1",
+            "1",
+            "None"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "ASE_S1",
+      "company_id": "ASE",
+      "company_name": "日月光",
+      "industry": "semiconductor",
+      "indicator": "S1",
+      "indicator_name": "職業健康與安全",
+      "std_code": "TC-SC-320a.1",
+      "stage1": {
+        "relevant_pages": [
+          28,
+          37,
+          79,
+          163,
+          185,
+          186,
+          187,
+          188,
+          189,
+          190,
+          191,
+          192,
+          254,
+          262,
+          263,
+          265,
+          267
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ltir": {
+          "raw_value": 0.53,
+          "raw_unit": "失能傷害頻率（FR）",
+          "source_page": 187,
+          "_rater_values": [
+            "0.53",
+            "0.53",
+            "None"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "ASE_S2",
+      "company_id": "ASE",
+      "company_name": "日月光",
+      "industry": "semiconductor",
+      "indicator": "S2",
+      "indicator_name": "人才培育與員工發展",
+      "std_code": "GRI 404-1/2/3",
+      "stage1": {
+        "relevant_pages": [
+          28,
+          101,
+          163,
+          172,
+          173,
+          174,
+          176,
+          177,
+          178,
+          179,
+          180,
+          181,
+          182,
+          183,
+          184,
+          253,
+          263
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "avg_training_hours": {
+          "raw_value": 91.2,
+          "raw_unit": "時",
+          "source_page": 179,
+          "_rater_values": [
+            "91.2",
+            "94.1",
+            "91.2"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "ASE_S3",
+      "company_id": "ASE",
+      "company_name": "日月光",
+      "industry": "semiconductor",
+      "indicator": "S3",
+      "indicator_name": "多元平等與包容",
+      "std_code": "GRI 405-1/2",
+      "stage1": {
+        "relevant_pages": [
+          28,
+          163,
+          164,
+          165,
+          166,
+          168,
+          169,
+          174,
+          175,
+          176,
+          179,
+          183,
+          248,
+          249,
+          250,
+          251,
+          252,
+          263
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "female_employee_pct": {
+          "raw_value": 47.6,
+          "raw_unit": "%",
+          "source_page": 164,
+          "_rater_values": [
+            "47.6",
+            "47.6",
+            "47.6"
+          ],
+          "_status": "unanimous"
+        },
+        "female_manager_pct": {
+          "raw_value": 29.7,
+          "raw_unit": "%",
+          "source_page": 163,
+          "_rater_values": [
+            "29.7",
+            "29.7",
+            "29.7"
+          ],
+          "_status": "unanimous"
+        },
+        "turnover_rate_pct": {
+          "raw_value": 11.4,
+          "raw_unit": "%",
+          "source_page": 28,
+          "_rater_values": [
+            "11.4",
+            "11.4",
+            "11.4"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "ASE_S4",
+      "company_id": "ASE",
+      "company_name": "日月光",
+      "industry": "semiconductor",
+      "indicator": "S4",
+      "indicator_name": "供應鏈永續管理",
+      "std_code": "GRI 414-1/2",
+      "stage1": {
+        "relevant_pages": [
+          5,
+          12,
+          23,
+          29,
+          37,
+          51,
+          62,
+          75,
+          79,
+          95,
+          112,
+          136,
+          137,
+          154,
+          155,
+          194,
+          195,
+          196,
+          197,
+          198,
+          199,
+          200,
+          201,
+          202,
+          203,
+          204,
+          205,
+          206,
+          207,
+          208,
+          209,
+          210,
+          211,
+          212,
+          213,
+          256,
+          260,
+          263,
+          265,
+          266
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "supplier_audit_coverage_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        },
+        "major_violation_count": {
+          "raw_value": 0.0,
+          "raw_unit": "家",
+          "source_page": 211,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "ASE_G1",
+      "company_id": "ASE",
+      "company_name": "日月光",
+      "industry": "semiconductor",
+      "indicator": "G1",
+      "indicator_name": "董事會治理與多元性",
+      "std_code": "GRI 2-9 / 405-1",
+      "stage1": {
+        "relevant_pages": [
+          19,
+          56,
+          57,
+          58,
+          258,
+          259,
+          260
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "independent_director_pct": {
+          "raw_value": 33.33,
+          "raw_unit": "%",
+          "source_page": 56,
+          "_rater_values": [
+            "33.33",
+            "None",
+            "33.33"
+          ],
+          "_status": "majority"
+        },
+        "female_director_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "ASE_G2",
+      "company_id": "ASE",
+      "company_name": "日月光",
+      "industry": "semiconductor",
+      "indicator": "G2",
+      "indicator_name": "商業道德與反貪腐",
+      "std_code": "GRI 205-2/3",
+      "stage1": {
+        "relevant_pages": [
+          25,
+          61,
+          62,
+          63,
+          260,
+          264
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "anti_corruption_training_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 25,
+          "_rater_values": [
+            "100",
+            "100",
+            "100"
+          ],
+          "_status": "unanimous"
+        },
+        "confirmed_corruption_incident_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 63,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "ASE_G3",
+      "company_id": "ASE",
+      "company_name": "日月光",
+      "industry": "semiconductor",
+      "indicator": "G3",
+      "indicator_name": "風險管理與氣候風險",
+      "std_code": "GRI 2-12 / IFRS S2",
+      "stage1": {
+        "relevant_pages": [
+          11,
+          64,
+          65,
+          66,
+          67,
+          70,
+          71,
+          72,
+          73,
+          106,
+          107,
+          108,
+          109,
+          110,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          131,
+          132,
+          133,
+          134,
+          135,
+          136,
+          137,
+          151,
+          152,
+          153,
+          247,
+          268,
+          269
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scenario_count": {
+          "raw_value": "8",
+          "raw_unit": "種",
+          "source_page": 110,
+          "_rater_values": [
+            "8",
+            "4",
+            "None"
+          ],
+          "_status": "human_verified"
+        }
+      }
+    },
+    {
+      "unit_id": "ASE_G4",
+      "company_id": "ASE",
+      "company_name": "日月光",
+      "industry": "semiconductor",
+      "indicator": "G4",
+      "indicator_name": "資訊安全與隱私保護",
+      "std_code": "GRI 418-1",
+      "stage1": {
+        "relevant_pages": [
+          25,
+          67,
+          75,
+          80,
+          82,
+          83,
+          85,
+          87,
+          204,
+          206,
+          263,
+          264
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "customer_data_breach_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 264,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Realtek_E1",
+      "company_id": "Realtek",
+      "company_name": "瑞昱",
+      "industry": "semiconductor",
+      "indicator": "E1",
+      "indicator_name": "氣候變遷與溫室氣體管理",
+      "std_code": "TC-SC-110a.1",
+      "stage1": {
+        "relevant_pages": [
+          6,
+          13,
+          69,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          104,
+          164,
+          167,
+          168
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scope1_tco2e": {
+          "raw_value": 1362.0,
+          "raw_unit": "tCO2e",
+          "source_page": 75,
+          "_rater_values": [
+            "1362",
+            "1362",
+            "1362"
+          ],
+          "_status": "unanimous"
+        },
+        "scope2_tco2e": {
+          "raw_value": 30046.0,
+          "raw_unit": "tCO2e",
+          "source_page": 75,
+          "_rater_values": [
+            "30046",
+            "30046",
+            "30046"
+          ],
+          "_status": "unanimous"
+        },
+        "scope3_tco2e": {
+          "raw_value": 672198.0,
+          "raw_unit": "tCO2e",
+          "source_page": 75,
+          "_rater_values": [
+            "672198",
+            "672198",
+            "672198"
+          ],
+          "_status": "unanimous"
+        },
+        "pfcs_tco2e": {
+          "raw_value": 0.0,
+          "raw_unit": "tCO2e",
+          "source_page": 164,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Realtek_E2",
+      "company_id": "Realtek",
+      "company_name": "瑞昱",
+      "industry": "semiconductor",
+      "indicator": "E2",
+      "indicator_name": "能源管理與再生能源",
+      "std_code": "TC-SC-130a.1",
+      "stage1": {
+        "relevant_pages": [
+          13,
+          69,
+          70,
+          71,
+          72,
+          74,
+          75,
+          79,
+          80,
+          81,
+          82,
+          83,
+          164,
+          166
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_energy_gj": {
+          "raw_value": 196077.26,
+          "raw_unit": "GJ",
+          "source_page": 162,
+          "_rater_values": [
+            "196077.26",
+            "196077.26",
+            "196077.26"
+          ],
+          "_status": "unanimous"
+        },
+        "grid_electricity_pct": {
+          "raw_value": 97.4,
+          "raw_unit": "%",
+          "source_page": 162,
+          "_rater_values": [
+            "97.4",
+            "97.4",
+            "97.4"
+          ],
+          "_status": "unanimous"
+        },
+        "renewable_pct": {
+          "raw_value": 2.3,
+          "raw_unit": "%",
+          "source_page": 162,
+          "_rater_values": [
+            "2.3",
+            "2.3",
+            "2.3"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Realtek_E3",
+      "company_id": "Realtek",
+      "company_name": "瑞昱",
+      "industry": "semiconductor",
+      "indicator": "E3",
+      "indicator_name": "水資源管理",
+      "std_code": "TC-SC-140a.1",
+      "stage1": {
+        "relevant_pages": [
+          6,
+          13,
+          69,
+          71,
+          75,
+          85,
+          86,
+          164,
+          166
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_withdrawn_1000m3": {
+          "raw_value": 171.65,
+          "raw_unit": "百萬公升（ML）",
+          "source_page": 85,
+          "_rater_values": [
+            "171.65",
+            "171650",
+            "171.65"
+          ],
+          "_status": "majority"
+        },
+        "total_consumed_1000m3": {
+          "raw_value": "95700",
+          "raw_unit": "m3",
+          "source_page": 166,
+          "_rater_values": [
+            "60.69",
+            "95700",
+            "95.7"
+          ],
+          "_status": "human_verified"
+        }
+      }
+    },
+    {
+      "unit_id": "Realtek_E4",
+      "company_id": "Realtek",
+      "company_name": "瑞昱",
+      "industry": "semiconductor",
+      "indicator": "E4",
+      "indicator_name": "廢棄物管理",
+      "std_code": "TC-SC-150a.1",
+      "stage1": {
+        "relevant_pages": [
+          13,
+          69,
+          71,
+          87,
+          88,
+          105,
+          164,
+          165,
+          166
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ewaste_recycled_t": {
+          "raw_value": 9.3,
+          "raw_unit": "公噸",
+          "source_page": 164,
+          "_rater_values": [
+            "9.3",
+            "9.3",
+            "None"
+          ],
+          "_status": "majority"
+        },
+        "recycling_rate_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 164,
+          "_rater_values": [
+            "100",
+            "100",
+            "None"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Realtek_S1",
+      "company_id": "Realtek",
+      "company_name": "瑞昱",
+      "industry": "semiconductor",
+      "indicator": "S1",
+      "indicator_name": "職業健康與安全",
+      "std_code": "TC-SC-320a.1",
+      "stage1": {
+        "relevant_pages": [
+          144,
+          145,
+          146,
+          149,
+          164,
+          166
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ltir": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "0",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "Realtek_S2",
+      "company_id": "Realtek",
+      "company_name": "瑞昱",
+      "industry": "semiconductor",
+      "indicator": "S2",
+      "indicator_name": "人才培育與員工發展",
+      "std_code": "GRI 404-1/2/3",
+      "stage1": {
+        "relevant_pages": [
+          13,
+          109,
+          111,
+          120,
+          121,
+          122,
+          123,
+          125,
+          126,
+          127,
+          163
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "avg_training_hours": {
+          "raw_value": 18.9,
+          "raw_unit": "小時 / 人",
+          "source_page": 122,
+          "_rater_values": [
+            "18.9",
+            "18.9",
+            "18.9"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Realtek_S3",
+      "company_id": "Realtek",
+      "company_name": "瑞昱",
+      "industry": "semiconductor",
+      "indicator": "S3",
+      "indicator_name": "多元平等與包容",
+      "std_code": "GRI 405-1/2",
+      "stage1": {
+        "relevant_pages": [
+          109,
+          111,
+          112,
+          113,
+          114,
+          115,
+          116,
+          117,
+          142,
+          143,
+          163
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "female_employee_pct": {
+          "raw_value": 19.88,
+          "raw_unit": "%",
+          "source_page": 112,
+          "_rater_values": [
+            "19.88",
+            "19.88",
+            "19.88"
+          ],
+          "_status": "unanimous"
+        },
+        "female_manager_pct": {
+          "raw_value": 11.28,
+          "raw_unit": "%",
+          "source_page": 114,
+          "_rater_values": [
+            "11.28",
+            "11.28",
+            "11.28"
+          ],
+          "_status": "unanimous"
+        },
+        "turnover_rate_pct": {
+          "raw_value": 5.07,
+          "raw_unit": "%",
+          "source_page": 109,
+          "_rater_values": [
+            "5.07",
+            "5.07",
+            "5.07"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Realtek_S4",
+      "company_id": "Realtek",
+      "company_name": "瑞昱",
+      "industry": "semiconductor",
+      "indicator": "S4",
+      "indicator_name": "供應鏈永續管理",
+      "std_code": "GRI 414-1/2",
+      "stage1": {
+        "relevant_pages": [
+          14,
+          92,
+          93,
+          94,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          131,
+          132,
+          133,
+          162,
+          165
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "supplier_audit_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 97,
+          "_rater_values": [
+            "100",
+            "100",
+            "None"
+          ],
+          "_status": "majority"
+        },
+        "major_violation_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 93,
+          "_rater_values": [
+            "0",
+            "0",
+            "None"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Realtek_G1",
+      "company_id": "Realtek",
+      "company_name": "瑞昱",
+      "industry": "semiconductor",
+      "indicator": "G1",
+      "indicator_name": "董事會治理與多元性",
+      "std_code": "GRI 2-9 / 405-1",
+      "stage1": {
+        "relevant_pages": [
+          40,
+          41
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "independent_director_pct": {
+          "raw_value": 33.315,
+          "raw_unit": "%",
+          "source_page": 40,
+          "_rater_values": [
+            "33.33",
+            "None",
+            "33.3"
+          ],
+          "_status": "majority"
+        },
+        "female_director_pct": {
+          "raw_value": 11.105,
+          "raw_unit": "%",
+          "source_page": 40,
+          "_rater_values": [
+            "11.11",
+            "None",
+            "11.1"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Realtek_G2",
+      "company_id": "Realtek",
+      "company_name": "瑞昱",
+      "industry": "semiconductor",
+      "indicator": "G2",
+      "indicator_name": "商業道德與反貪腐",
+      "std_code": "GRI 205-2/3",
+      "stage1": {
+        "relevant_pages": [
+          45,
+          46,
+          47
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "anti_corruption_training_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 47,
+          "_rater_values": [
+            "100",
+            "100",
+            "100"
+          ],
+          "_status": "unanimous"
+        },
+        "confirmed_corruption_incident_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 46,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Realtek_G3",
+      "company_id": "Realtek",
+      "company_name": "瑞昱",
+      "industry": "semiconductor",
+      "indicator": "G3",
+      "indicator_name": "風險管理與氣候風險",
+      "std_code": "GRI 2-12 / IFRS S2",
+      "stage1": {
+        "relevant_pages": [
+          49,
+          50,
+          73,
+          74,
+          75,
+          76,
+          77,
+          167,
+          168
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scenario_count": {
+          "raw_value": 3.0,
+          "raw_unit": "種",
+          "source_page": 73,
+          "_rater_values": [
+            "3",
+            "3",
+            "3"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Realtek_G4",
+      "company_id": "Realtek",
+      "company_name": "瑞昱",
+      "industry": "semiconductor",
+      "indicator": "G4",
+      "indicator_name": "資訊安全與隱私保護",
+      "std_code": "GRI 418-1",
+      "stage1": {
+        "relevant_pages": [
+          13,
+          25,
+          39,
+          53,
+          54,
+          57,
+          128,
+          131,
+          160
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "customer_data_breach_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 54,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "MediaTek_E1",
+      "company_id": "MediaTek",
+      "company_name": "聯發科",
+      "industry": "semiconductor",
+      "indicator": "E1",
+      "indicator_name": "氣候變遷與溫室氣體管理",
+      "std_code": "TC-SC-110a.1",
+      "stage1": {
+        "relevant_pages": [
+          7,
+          58,
+          61,
+          63,
+          67,
+          91,
+          92,
+          93,
+          94,
+          95,
+          96
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scope1_tco2e": {
+          "raw_value": 4185.0,
+          "raw_unit": "公噸CO2e",
+          "source_page": 67,
+          "_rater_values": [
+            "4185",
+            "4,185",
+            "4185"
+          ],
+          "_status": "unanimous"
+        },
+        "scope2_tco2e": {
+          "raw_value": 94158.0,
+          "raw_unit": "公噸CO2e",
+          "source_page": 67,
+          "_rater_values": [
+            "94158",
+            "94,158",
+            "94158"
+          ],
+          "_status": "unanimous"
+        },
+        "scope3_tco2e": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        },
+        "pfcs_tco2e": {
+          "raw_value": 0.0,
+          "raw_unit": "公噸二氧化碳當量（ton CO2e）",
+          "source_page": 67,
+          "_rater_values": [
+            "0.0",
+            "0.00",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "MediaTek_E2",
+      "company_id": "MediaTek",
+      "company_name": "聯發科",
+      "industry": "semiconductor",
+      "indicator": "E2",
+      "indicator_name": "能源管理與再生能源",
+      "std_code": "TC-SC-130a.1",
+      "stage1": {
+        "relevant_pages": [
+          57,
+          63,
+          64,
+          65,
+          66,
+          91,
+          92,
+          93,
+          94,
+          96
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_energy_gj": {
+          "raw_value": 693593.0,
+          "raw_unit": "GJ",
+          "source_page": 124,
+          "_rater_values": [
+            "693593",
+            "693593",
+            "693593"
+          ],
+          "_status": "unanimous"
+        },
+        "grid_electricity_pct": {
+          "raw_value": 98.93,
+          "raw_unit": "%",
+          "source_page": 124,
+          "_rater_values": [
+            "98.93",
+            "98.93",
+            "98.93"
+          ],
+          "_status": "unanimous"
+        },
+        "renewable_pct": {
+          "raw_value": 0.0,
+          "raw_unit": "%",
+          "source_page": 124,
+          "_rater_values": [
+            "0.0",
+            "0.0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "MediaTek_E3",
+      "company_id": "MediaTek",
+      "company_name": "聯發科",
+      "industry": "semiconductor",
+      "indicator": "E3",
+      "indicator_name": "水資源管理",
+      "std_code": "TC-SC-140a.1",
+      "stage1": {
+        "relevant_pages": [
+          68,
+          91,
+          92
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_withdrawn_1000m3": {
+          "raw_value": 525.0,
+          "raw_unit": "百萬公升",
+          "source_page": 68,
+          "_rater_values": [
+            "525",
+            "525",
+            "525"
+          ],
+          "_status": "unanimous"
+        },
+        "total_consumed_1000m3": {
+          "raw_value": 307.0,
+          "raw_unit": "百萬公升",
+          "source_page": 68,
+          "_rater_values": [
+            "307",
+            "307",
+            "307"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "MediaTek_E4",
+      "company_id": "MediaTek",
+      "company_name": "聯發科",
+      "industry": "semiconductor",
+      "indicator": "E4",
+      "indicator_name": "廢棄物管理",
+      "std_code": "TC-SC-150a.1",
+      "stage1": {
+        "relevant_pages": [
+          69,
+          91,
+          92,
+          94
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ewaste_recycled_t": {
+          "raw_value": 51.65,
+          "raw_unit": "公噸",
+          "source_page": 69,
+          "_rater_values": [
+            "None",
+            "51.65",
+            "51.65"
+          ],
+          "_status": "majority"
+        },
+        "recycling_rate_pct": {
+          "raw_value": 27.0,
+          "raw_unit": "%",
+          "source_page": 69,
+          "_rater_values": [
+            "27",
+            "None",
+            "27"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "MediaTek_S1",
+      "company_id": "MediaTek",
+      "company_name": "聯發科",
+      "industry": "semiconductor",
+      "indicator": "S1",
+      "indicator_name": "職業健康與安全",
+      "std_code": "TC-SC-320a.1",
+      "stage1": {
+        "relevant_pages": [
+          44,
+          45,
+          64,
+          91,
+          92
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ltir": {
+          "raw_value": 0.08,
+          "raw_unit": "件/百萬工時",
+          "source_page": 45,
+          "_rater_values": [
+            "0.08",
+            "0.08",
+            "None"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "MediaTek_S2",
+      "company_id": "MediaTek",
+      "company_name": "聯發科",
+      "industry": "semiconductor",
+      "indicator": "S2",
+      "indicator_name": "人才培育與員工發展",
+      "std_code": "GRI 404-1/2/3",
+      "stage1": {
+        "relevant_pages": [
+          15,
+          30,
+          40,
+          41,
+          42,
+          90
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "avg_training_hours": {
+          "raw_value": 40.0,
+          "raw_unit": "小時",
+          "source_page": 30,
+          "_rater_values": [
+            "40",
+            "40",
+            "40"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "MediaTek_S3",
+      "company_id": "MediaTek",
+      "company_name": "聯發科",
+      "industry": "semiconductor",
+      "indicator": "S3",
+      "indicator_name": "多元平等與包容",
+      "std_code": "GRI 405-1/2",
+      "stage1": {
+        "relevant_pages": [
+          15,
+          32,
+          35,
+          36,
+          90
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "female_employee_pct": {
+          "raw_value": 18.3,
+          "raw_unit": "%",
+          "source_page": 32,
+          "_rater_values": [
+            "18.3",
+            "18.3",
+            "18.3"
+          ],
+          "_status": "unanimous"
+        },
+        "female_manager_pct": {
+          "raw_value": "null",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "2.8",
+            "None",
+            "13.9"
+          ],
+          "_status": "human_verified"
+        },
+        "turnover_rate_pct": {
+          "raw_value": 5.2,
+          "raw_unit": "%",
+          "source_page": 36,
+          "_rater_values": [
+            "5.2",
+            "5.2",
+            "5.2"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "MediaTek_S4",
+      "company_id": "MediaTek",
+      "company_name": "聯發科",
+      "industry": "semiconductor",
+      "indicator": "S4",
+      "indicator_name": "供應鏈永續管理",
+      "std_code": "GRI 414-1/2",
+      "stage1": {
+        "relevant_pages": [
+          58,
+          59,
+          60,
+          91,
+          94
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "supplier_audit_coverage_pct": {
+          "raw_value": 88.0,
+          "raw_unit": "%",
+          "source_page": 58,
+          "_rater_values": [
+            "88",
+            "88",
+            "88"
+          ],
+          "_status": "unanimous"
+        },
+        "major_violation_count": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "0",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "MediaTek_G1",
+      "company_id": "MediaTek",
+      "company_name": "聯發科",
+      "industry": "semiconductor",
+      "indicator": "G1",
+      "indicator_name": "董事會治理與多元性",
+      "std_code": "GRI 2-9 / 405-1",
+      "stage1": {
+        "relevant_pages": [
+          4,
+          7,
+          49,
+          50,
+          51,
+          90
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "independent_director_pct": {
+          "raw_value": 50.0,
+          "raw_unit": "%",
+          "source_page": 50,
+          "_rater_values": [
+            "50",
+            "1/2",
+            "50"
+          ],
+          "_status": "majority"
+        },
+        "female_director_pct": {
+          "raw_value": 12.5,
+          "raw_unit": "%",
+          "source_page": 50,
+          "_rater_values": [
+            "12.5",
+            "None",
+            "12.5"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "MediaTek_G2",
+      "company_id": "MediaTek",
+      "company_name": "聯發科",
+      "industry": "semiconductor",
+      "indicator": "G2",
+      "indicator_name": "商業道德與反貪腐",
+      "std_code": "GRI 205-2/3",
+      "stage1": {
+        "relevant_pages": [
+          53,
+          90
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "anti_corruption_training_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 53,
+          "_rater_values": [
+            "100",
+            "100",
+            "100"
+          ],
+          "_status": "unanimous"
+        },
+        "confirmed_corruption_incident_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 53,
+          "_rater_values": [
+            "0",
+            "0",
+            "None"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "MediaTek_G3",
+      "company_id": "MediaTek",
+      "company_name": "聯發科",
+      "industry": "semiconductor",
+      "indicator": "G3",
+      "indicator_name": "風險管理與氣候風險",
+      "std_code": "GRI 2-12 / IFRS S2",
+      "stage1": {
+        "relevant_pages": [
+          61,
+          62,
+          63,
+          92,
+          93,
+          94
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scenario_count": {
+          "raw_value": 2.0,
+          "raw_unit": "個",
+          "source_page": 61,
+          "_rater_values": [
+            "2",
+            "2",
+            "2"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "MediaTek_G4",
+      "company_id": "MediaTek",
+      "company_name": "聯發科",
+      "industry": "semiconductor",
+      "indicator": "G4",
+      "indicator_name": "資訊安全與隱私保護",
+      "std_code": "GRI 418-1",
+      "stage1": {
+        "relevant_pages": [
+          52,
+          55,
+          56,
+          91
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "customer_data_breach_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 91,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Cathay_E1",
+      "company_id": "Cathay",
+      "company_name": "國泰金控",
+      "industry": "finance",
+      "indicator": "E1",
+      "indicator_name": "氣候變遷與溫室氣體管理",
+      "std_code": "IFRS S2 General",
+      "stage1": {
+        "relevant_pages": [
+          44,
+          45,
+          46,
+          58,
+          59,
+          64,
+          65,
+          197,
+          198,
+          199,
+          200,
+          201,
+          202,
+          203,
+          204,
+          218,
+          222,
+          224,
+          227,
+          228,
+          229
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scope1_tco2e": {
+          "raw_value": "5660.61",
+          "raw_unit": "tCO2e",
+          "source_page": 200,
+          "_rater_values": [
+            "6640.89",
+            "5660.61",
+            "None"
+          ],
+          "_status": "human_verified"
+        },
+        "scope2_tco2e": {
+          "raw_value": "41033.53",
+          "raw_unit": "tCO2e",
+          "source_page": 200,
+          "_rater_values": [
+            "47102.39",
+            "41033.53",
+            "None"
+          ],
+          "_status": "human_verified"
+        },
+        "scope3_tco2e": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "319296.0",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        },
+        "pfcs_tco2e": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "Cathay_E2",
+      "company_id": "Cathay",
+      "company_name": "國泰金控",
+      "industry": "finance",
+      "indicator": "E2",
+      "indicator_name": "能源管理與再生能源",
+      "std_code": "IFRS S1 General",
+      "stage1": {
+        "relevant_pages": [
+          58,
+          59,
+          62,
+          63,
+          64,
+          204
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_energy_gj_or_kwh": {
+          "raw_value": 475682.0,
+          "raw_unit": "GJ",
+          "source_page": 204,
+          "_rater_values": [
+            "475682",
+            "475682",
+            "132134"
+          ],
+          "_status": "majority"
+        },
+        "grid_electricity_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        },
+        "renewable_pct": {
+          "raw_value": 26.12,
+          "raw_unit": "%",
+          "source_page": 60,
+          "_rater_values": [
+            "26.12",
+            "26.12",
+            "26.12"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Cathay_E3",
+      "company_id": "Cathay",
+      "company_name": "國泰金控",
+      "industry": "finance",
+      "indicator": "E3",
+      "indicator_name": "水資源管理",
+      "std_code": "IFRS S1 General",
+      "stage1": {
+        "relevant_pages": [
+          60,
+          66,
+          204
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_withdrawn_1000m3": {
+          "raw_value": 731639.0,
+          "raw_unit": "度",
+          "source_page": 204,
+          "_rater_values": [
+            "731.639",
+            "731639",
+            "731639"
+          ],
+          "_status": "majority"
+        },
+        "total_consumed_1000m3": {
+          "raw_value": 731639.0,
+          "raw_unit": "度",
+          "source_page": 204,
+          "_rater_values": [
+            "731.639",
+            "731639",
+            "731639"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Cathay_E4",
+      "company_id": "Cathay",
+      "company_name": "國泰金控",
+      "industry": "finance",
+      "indicator": "E4",
+      "indicator_name": "廢棄物管理",
+      "std_code": "IFRS S1 General",
+      "stage1": {
+        "relevant_pages": [
+          60,
+          66,
+          204
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ewaste_recycled_t": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        },
+        "recycling_rate_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "Cathay_S1",
+      "company_id": "Cathay",
+      "company_name": "國泰金控",
+      "industry": "finance",
+      "indicator": "S1",
+      "indicator_name": "職業健康與安全",
+      "std_code": "IFRS S1 General",
+      "stage1": {
+        "relevant_pages": [
+          75,
+          81,
+          82,
+          83,
+          176,
+          210
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ltir": {
+          "raw_value": 1.35,
+          "raw_unit": "件/百萬工時",
+          "source_page": 208,
+          "_rater_values": [
+            "1.35",
+            "1.35",
+            "1.35"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Cathay_S2",
+      "company_id": "Cathay",
+      "company_name": "國泰金控",
+      "industry": "finance",
+      "indicator": "S2",
+      "indicator_name": "人才培育與員工發展",
+      "std_code": "GRI 404-1/2/3",
+      "stage1": {
+        "relevant_pages": [
+          101,
+          102,
+          103,
+          104,
+          105,
+          106,
+          107,
+          108,
+          109,
+          110,
+          184,
+          209
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "avg_training_hours": {
+          "raw_value": 211.0,
+          "raw_unit": "小時/人",
+          "source_page": 209,
+          "_rater_values": [
+            "211",
+            "211",
+            "None"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Cathay_S3",
+      "company_id": "Cathay",
+      "company_name": "國泰金控",
+      "industry": "finance",
+      "indicator": "S3",
+      "indicator_name": "多元平等與包容",
+      "std_code": "GRI 405-1/2",
+      "stage1": {
+        "relevant_pages": [
+          103,
+          104,
+          111,
+          114,
+          176,
+          205,
+          207,
+          208,
+          226,
+          229
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "female_employee_pct": {
+          "raw_value": 68.8,
+          "raw_unit": "%",
+          "source_page": 208,
+          "_rater_values": [
+            "68.8",
+            "68.8",
+            "68.8"
+          ],
+          "_status": "unanimous"
+        },
+        "female_manager_pct": {
+          "raw_value": 53.5,
+          "raw_unit": "%",
+          "source_page": 208,
+          "_rater_values": [
+            "53.5",
+            "53.5",
+            "53.5"
+          ],
+          "_status": "unanimous"
+        },
+        "turnover_rate_pct": {
+          "raw_value": 9.22,
+          "raw_unit": "%",
+          "source_page": 207,
+          "_rater_values": [
+            "9.22",
+            "9.22",
+            "9.22"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Cathay_S4",
+      "company_id": "Cathay",
+      "company_name": "國泰金控",
+      "industry": "finance",
+      "indicator": "S4",
+      "indicator_name": "供應鏈永續管理",
+      "std_code": "GRI 414-1/2",
+      "stage1": {
+        "relevant_pages": [
+          67,
+          129,
+          130,
+          131,
+          132,
+          133,
+          134,
+          136,
+          175,
+          177,
+          178
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "supplier_audit_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 67,
+          "_rater_values": [
+            "100",
+            "100",
+            "None"
+          ],
+          "_status": "majority"
+        },
+        "major_violation_count": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "Cathay_G1",
+      "company_id": "Cathay",
+      "company_name": "國泰金控",
+      "industry": "finance",
+      "indicator": "G1",
+      "indicator_name": "董事會治理與多元性",
+      "std_code": "GRI 2-9 / 405-1",
+      "stage1": {
+        "relevant_pages": [
+          157,
+          158
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "independent_director_pct": {
+          "raw_value": 39.0,
+          "raw_unit": "%",
+          "source_page": 156,
+          "_rater_values": [
+            "38",
+            "39",
+            "39"
+          ],
+          "_status": "unanimous"
+        },
+        "female_director_pct": {
+          "raw_value": 23.0,
+          "raw_unit": "%",
+          "source_page": 156,
+          "_rater_values": [
+            "23",
+            "23",
+            "23"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Cathay_G2",
+      "company_id": "Cathay",
+      "company_name": "國泰金控",
+      "industry": "finance",
+      "indicator": "G2",
+      "indicator_name": "商業道德與反貪腐",
+      "std_code": "GRI 205-2/3",
+      "stage1": {
+        "relevant_pages": [
+          180,
+          181,
+          182
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "anti_corruption_training_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 181,
+          "_rater_values": [
+            "100",
+            "100",
+            "100"
+          ],
+          "_status": "unanimous"
+        },
+        "confirmed_corruption_incident_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 181,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Cathay_G3",
+      "company_id": "Cathay",
+      "company_name": "國泰金控",
+      "industry": "finance",
+      "indicator": "G3",
+      "indicator_name": "風險管理與氣候風險",
+      "std_code": "GRI 2-12 / IFRS S2",
+      "stage1": {
+        "relevant_pages": [
+          39,
+          40,
+          41,
+          42,
+          43,
+          44,
+          45,
+          46,
+          47,
+          64,
+          165,
+          168,
+          169,
+          170,
+          171,
+          172,
+          173,
+          174,
+          197,
+          198,
+          199,
+          200,
+          222,
+          224,
+          227,
+          228,
+          229
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scenario_count": {
+          "raw_value": 4.0,
+          "raw_unit": "個",
+          "source_page": 169,
+          "_rater_values": [
+            "4",
+            "None",
+            "4"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Cathay_G4",
+      "company_id": "Cathay",
+      "company_name": "國泰金控",
+      "industry": "finance",
+      "indicator": "G4",
+      "indicator_name": "資訊安全與隱私保護",
+      "std_code": "GRI 418-1",
+      "stage1": {
+        "relevant_pages": [
+          36,
+          153,
+          155,
+          185,
+          186,
+          187,
+          191,
+          213,
+          214,
+          225
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "customer_data_breach_count": {
+          "raw_value": 18.0,
+          "raw_unit": "件",
+          "source_page": 189,
+          "_rater_values": [
+            "18",
+            "18",
+            "18"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Mega_E1",
+      "company_id": "Mega",
+      "company_name": "兆豐金控",
+      "industry": "finance",
+      "indicator": "E1",
+      "indicator_name": "氣候變遷與溫室氣體管理",
+      "std_code": "IFRS S2 General",
+      "stage1": {
+        "relevant_pages": [
+          30,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          73,
+          74,
+          75,
+          152,
+          153
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scope1_tco2e": {
+          "raw_value": 2638.86,
+          "raw_unit": "公噸CO2e",
+          "source_page": 153,
+          "_rater_values": [
+            "2638.86",
+            "2638.86",
+            "None"
+          ],
+          "_status": "majority"
+        },
+        "scope2_tco2e": {
+          "raw_value": 14928.72,
+          "raw_unit": "公噸CO2e",
+          "source_page": 153,
+          "_rater_values": [
+            "14928.72",
+            "14928.72",
+            "None"
+          ],
+          "_status": "majority"
+        },
+        "scope3_tco2e": {
+          "raw_value": 9052152.01,
+          "raw_unit": "公噸CO2e",
+          "source_page": 152,
+          "_rater_values": [
+            "9052152.01",
+            "9052152.01",
+            "None"
+          ],
+          "_status": "majority"
+        },
+        "pfcs_tco2e": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "Mega_E2",
+      "company_id": "Mega",
+      "company_name": "兆豐金控",
+      "industry": "finance",
+      "indicator": "E2",
+      "indicator_name": "能源管理與再生能源",
+      "std_code": "IFRS S1 General",
+      "stage1": {
+        "relevant_pages": [
+          30,
+          55,
+          73,
+          74,
+          75,
+          152
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_energy_gj_or_kwh": {
+          "raw_value": 143024.0,
+          "raw_unit": "GJ",
+          "source_page": 152,
+          "_rater_values": [
+            "143024",
+            "143024",
+            "143024"
+          ],
+          "_status": "unanimous"
+        },
+        "grid_electricity_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        },
+        "renewable_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "60"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "Mega_E3",
+      "company_id": "Mega",
+      "company_name": "兆豐金控",
+      "industry": "finance",
+      "indicator": "E3",
+      "indicator_name": "水資源管理",
+      "std_code": "IFRS S1 General",
+      "stage1": {
+        "relevant_pages": [
+          72,
+          74,
+          154
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_withdrawn_1000m3": {
+          "raw_value": 195.97,
+          "raw_unit": "百萬公升",
+          "source_page": 154,
+          "_rater_values": [
+            "195.97",
+            "195.97",
+            "195.97"
+          ],
+          "_status": "unanimous"
+        },
+        "total_consumed_1000m3": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "Mega_E4",
+      "company_id": "Mega",
+      "company_name": "兆豐金控",
+      "industry": "finance",
+      "indicator": "E4",
+      "indicator_name": "廢棄物管理",
+      "std_code": "IFRS S1 General",
+      "stage1": {
+        "relevant_pages": [
+          72,
+          75,
+          154
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ewaste_recycled_t": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        },
+        "recycling_rate_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "Mega_S1",
+      "company_id": "Mega",
+      "company_name": "兆豐金控",
+      "industry": "finance",
+      "indicator": "S1",
+      "indicator_name": "職業健康與安全",
+      "std_code": "IFRS S1 General",
+      "stage1": {
+        "relevant_pages": [
+          29,
+          116,
+          130,
+          131,
+          132,
+          133,
+          134,
+          135,
+          136,
+          158,
+          171
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ltir": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "3.94",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "Mega_S2",
+      "company_id": "Mega",
+      "company_name": "兆豐金控",
+      "industry": "finance",
+      "indicator": "S2",
+      "indicator_name": "人才培育與員工發展",
+      "std_code": "GRI 404-1/2/3",
+      "stage1": {
+        "relevant_pages": [
+          38,
+          84,
+          116,
+          121,
+          122,
+          123,
+          124,
+          125,
+          126,
+          128,
+          157
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "avg_training_hours": {
+          "raw_value": 62.5,
+          "raw_unit": "小時",
+          "source_page": 120,
+          "_rater_values": [
+            "62.5",
+            "62.53",
+            "62.5"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Mega_S3",
+      "company_id": "Mega",
+      "company_name": "兆豐金控",
+      "industry": "finance",
+      "indicator": "S3",
+      "indicator_name": "多元平等與包容",
+      "std_code": "GRI 405-1/2",
+      "stage1": {
+        "relevant_pages": [
+          29,
+          36,
+          37,
+          117,
+          118,
+          119,
+          127,
+          128,
+          139,
+          155,
+          156
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "female_employee_pct": {
+          "raw_value": 59.4,
+          "raw_unit": "%",
+          "source_page": 117,
+          "_rater_values": [
+            "59.4",
+            "59.4",
+            "59.4"
+          ],
+          "_status": "unanimous"
+        },
+        "female_manager_pct": {
+          "raw_value": 53.9,
+          "raw_unit": "%",
+          "source_page": 118,
+          "_rater_values": [
+            "53.9",
+            "53.9",
+            "53.9"
+          ],
+          "_status": "unanimous"
+        },
+        "turnover_rate_pct": {
+          "raw_value": 5.38,
+          "raw_unit": "%",
+          "source_page": 119,
+          "_rater_values": [
+            "5.38",
+            "5.38",
+            "5.38"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Mega_S4",
+      "company_id": "Mega",
+      "company_name": "兆豐金控",
+      "industry": "finance",
+      "indicator": "S4",
+      "indicator_name": "供應鏈永續管理",
+      "std_code": "GRI 414-1/2",
+      "stage1": {
+        "relevant_pages": [
+          20,
+          39,
+          63,
+          76,
+          77,
+          137,
+          138
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "supplier_audit_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 77,
+          "_rater_values": [
+            "100",
+            "100",
+            "None"
+          ],
+          "_status": "majority"
+        },
+        "major_violation_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 74,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Mega_G1",
+      "company_id": "Mega",
+      "company_name": "兆豐金控",
+      "industry": "finance",
+      "indicator": "G1",
+      "indicator_name": "董事會治理與多元性",
+      "std_code": "GRI 2-9 / 405-1",
+      "stage1": {
+        "relevant_pages": [
+          24,
+          35,
+          36,
+          37
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "independent_director_pct": {
+          "raw_value": 33.33,
+          "raw_unit": "%",
+          "source_page": 36,
+          "_rater_values": [
+            "33.33",
+            "None",
+            "33.33"
+          ],
+          "_status": "majority"
+        },
+        "female_director_pct": {
+          "raw_value": 47.0,
+          "raw_unit": "%",
+          "source_page": 36,
+          "_rater_values": [
+            "40",
+            "47",
+            "47"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Mega_G2",
+      "company_id": "Mega",
+      "company_name": "兆豐金控",
+      "industry": "finance",
+      "indicator": "G2",
+      "indicator_name": "商業道德與反貪腐",
+      "std_code": "GRI 205-2/3",
+      "stage1": {
+        "relevant_pages": [
+          24,
+          39,
+          40,
+          50
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "anti_corruption_training_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 39,
+          "_rater_values": [
+            "100",
+            "100",
+            "100"
+          ],
+          "_status": "unanimous"
+        },
+        "confirmed_corruption_incident_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 39,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Mega_G3",
+      "company_id": "Mega",
+      "company_name": "兆豐金控",
+      "industry": "finance",
+      "indicator": "G3",
+      "indicator_name": "風險管理與氣候風險",
+      "std_code": "GRI 2-12 / IFRS S2",
+      "stage1": {
+        "relevant_pages": [
+          26,
+          30,
+          41,
+          42,
+          44,
+          45,
+          46,
+          58,
+          59,
+          60,
+          61,
+          62,
+          63,
+          64,
+          166
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scenario_count": {
+          "raw_value": 5.0,
+          "raw_unit": "個",
+          "source_page": 58,
+          "_rater_values": [
+            "5",
+            "5",
+            "5"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Mega_G4",
+      "company_id": "Mega",
+      "company_name": "兆豐金控",
+      "industry": "finance",
+      "indicator": "G4",
+      "indicator_name": "資訊安全與隱私保護",
+      "std_code": "GRI 418-1",
+      "stage1": {
+        "relevant_pages": [
+          22,
+          39,
+          45,
+          46,
+          108,
+          109,
+          110,
+          111,
+          170,
+          171
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "customer_data_breach_count": {
+          "raw_value": 1.0,
+          "raw_unit": "件",
+          "source_page": 111,
+          "_rater_values": [
+            "1",
+            "1",
+            "1"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "ESun_E1",
+      "company_id": "ESun",
+      "company_name": "玉山金控",
+      "industry": "finance",
+      "indicator": "E1",
+      "indicator_name": "氣候變遷與溫室氣體管理",
+      "std_code": "IFRS S2 General",
+      "stage1": {
+        "relevant_pages": [
+          6,
+          7,
+          31,
+          39,
+          45,
+          57,
+          60,
+          61,
+          62,
+          168,
+          173,
+          177,
+          178,
+          192
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scope1_tco2e": {
+          "raw_value": 2403.0,
+          "raw_unit": "噸",
+          "source_page": 177,
+          "_rater_values": [
+            "2403",
+            "2403",
+            "2403"
+          ],
+          "_status": "unanimous"
+        },
+        "scope2_tco2e": {
+          "raw_value": 10291.0,
+          "raw_unit": "噸",
+          "source_page": 177,
+          "_rater_values": [
+            "10291",
+            "10291",
+            "10291"
+          ],
+          "_status": "unanimous"
+        },
+        "scope3_tco2e": {
+          "raw_value": 5546097.0,
+          "raw_unit": "噸",
+          "source_page": 177,
+          "_rater_values": [
+            "5546097",
+            "5546097",
+            "5546097"
+          ],
+          "_status": "unanimous"
+        },
+        "pfcs_tco2e": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "ESun_E2",
+      "company_id": "ESun",
+      "company_name": "玉山金控",
+      "industry": "finance",
+      "indicator": "E2",
+      "indicator_name": "能源管理與再生能源",
+      "std_code": "IFRS S1 General",
+      "stage1": {
+        "relevant_pages": [
+          7,
+          18,
+          31,
+          39,
+          45,
+          57,
+          62,
+          168,
+          179,
+          193
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_energy_gj_or_kwh": {
+          "raw_value": 182977.0,
+          "raw_unit": "GJ",
+          "source_page": 179,
+          "_rater_values": [
+            "50827",
+            "182977",
+            "182977"
+          ],
+          "_status": "majority"
+        },
+        "grid_electricity_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        },
+        "renewable_pct": {
+          "raw_value": 61.2,
+          "raw_unit": "%",
+          "source_page": 57,
+          "_rater_values": [
+            "61.2",
+            "61.2",
+            "61.2"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "ESun_E3",
+      "company_id": "ESun",
+      "company_name": "玉山金控",
+      "industry": "finance",
+      "indicator": "E3",
+      "indicator_name": "水資源管理",
+      "std_code": "IFRS S1 General",
+      "stage1": {
+        "relevant_pages": [
+          31,
+          45,
+          58,
+          173,
+          179
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_withdrawn_1000m3": {
+          "raw_value": 237.0,
+          "raw_unit": "megaliters（千噸）",
+          "source_page": 179,
+          "_rater_values": [
+            "237",
+            "236648",
+            "237"
+          ],
+          "_status": "majority"
+        },
+        "total_consumed_1000m3": {
+          "raw_value": 23665.0,
+          "raw_unit": "噸",
+          "source_page": 179,
+          "_rater_values": [
+            "23665",
+            "23665",
+            "23665"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "ESun_E4",
+      "company_id": "ESun",
+      "company_name": "玉山金控",
+      "industry": "finance",
+      "indicator": "E4",
+      "indicator_name": "廢棄物管理",
+      "std_code": "IFRS S1 General",
+      "stage1": {
+        "relevant_pages": [
+          31,
+          45,
+          58,
+          173,
+          179,
+          193
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ewaste_recycled_t": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        },
+        "recycling_rate_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "ESun_S1",
+      "company_id": "ESun",
+      "company_name": "玉山金控",
+      "industry": "finance",
+      "indicator": "S1",
+      "indicator_name": "職業健康與安全",
+      "std_code": "IFRS S1 General",
+      "stage1": {
+        "relevant_pages": [
+          145,
+          146,
+          147,
+          148,
+          163,
+          165,
+          183,
+          184,
+          185
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ltir": {
+          "raw_value": 0.81,
+          "raw_unit": null,
+          "source_page": 145,
+          "_rater_values": [
+            "0.81",
+            "0.81",
+            "0.81"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "ESun_S2",
+      "company_id": "ESun",
+      "company_name": "玉山金控",
+      "industry": "finance",
+      "indicator": "S2",
+      "indicator_name": "人才培育與員工發展",
+      "std_code": "GRI 404-1/2/3",
+      "stage1": {
+        "relevant_pages": [
+          32,
+          112,
+          113,
+          114,
+          133,
+          134,
+          135,
+          137,
+          162,
+          166
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "avg_training_hours": {
+          "raw_value": 68.09,
+          "raw_unit": "小時",
+          "source_page": 133,
+          "_rater_values": [
+            "68.09",
+            "68.09",
+            "68.09"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "ESun_S3",
+      "company_id": "ESun",
+      "company_name": "玉山金控",
+      "industry": "finance",
+      "indicator": "S3",
+      "indicator_name": "多元平等與包容",
+      "std_code": "GRI 405-1/2",
+      "stage1": {
+        "relevant_pages": [
+          33,
+          107,
+          141,
+          143,
+          144,
+          163,
+          166,
+          174,
+          180,
+          181,
+          182,
+          183
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "female_employee_pct": {
+          "raw_value": 56.99,
+          "raw_unit": "%",
+          "source_page": 180,
+          "_rater_values": [
+            "56.99",
+            "56.99",
+            "56.99"
+          ],
+          "_status": "unanimous"
+        },
+        "female_manager_pct": {
+          "raw_value": 41.29,
+          "raw_unit": "%",
+          "source_page": 181,
+          "_rater_values": [
+            "41.29",
+            "41.29",
+            "41.29"
+          ],
+          "_status": "unanimous"
+        },
+        "turnover_rate_pct": {
+          "raw_value": 9.16,
+          "raw_unit": "%",
+          "source_page": 182,
+          "_rater_values": [
+            "9.16",
+            "9.16",
+            "9.16"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "ESun_S4",
+      "company_id": "ESun",
+      "company_name": "玉山金控",
+      "industry": "finance",
+      "indicator": "S4",
+      "indicator_name": "供應鏈永續管理",
+      "std_code": "GRI 414-1/2",
+      "stage1": {
+        "relevant_pages": [
+          25,
+          49,
+          50,
+          59,
+          78,
+          79,
+          165,
+          166,
+          185,
+          186
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "supplier_audit_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 59,
+          "_rater_values": [
+            "100",
+            "100",
+            "100"
+          ],
+          "_status": "unanimous"
+        },
+        "major_violation_count": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "ESun_G1",
+      "company_id": "ESun",
+      "company_name": "玉山金控",
+      "industry": "finance",
+      "indicator": "G1",
+      "indicator_name": "董事會治理與多元性",
+      "std_code": "GRI 2-9 / 405-1",
+      "stage1": {
+        "relevant_pages": [
+          19,
+          41,
+          42,
+          106,
+          107,
+          108,
+          161,
+          166
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "independent_director_pct": {
+          "raw_value": 41.67,
+          "raw_unit": "%",
+          "source_page": 107,
+          "_rater_values": [
+            "41.67",
+            "41.67",
+            "41.67"
+          ],
+          "_status": "unanimous"
+        },
+        "female_director_pct": {
+          "raw_value": 16.67,
+          "raw_unit": "%",
+          "source_page": 107,
+          "_rater_values": [
+            "16.67",
+            "None",
+            "16.67"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "ESun_G2",
+      "company_id": "ESun",
+      "company_name": "玉山金控",
+      "industry": "finance",
+      "indicator": "G2",
+      "indicator_name": "商業道德與反貪腐",
+      "std_code": "GRI 205-2/3",
+      "stage1": {
+        "relevant_pages": [
+          34,
+          111,
+          112,
+          113,
+          163,
+          164,
+          173
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "anti_corruption_training_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 112,
+          "_rater_values": [
+            "100",
+            "100",
+            "100"
+          ],
+          "_status": "unanimous"
+        },
+        "confirmed_corruption_incident_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 112,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "ESun_G3",
+      "company_id": "ESun",
+      "company_name": "玉山金控",
+      "industry": "finance",
+      "indicator": "G3",
+      "indicator_name": "風險管理與氣候風險",
+      "std_code": "GRI 2-12 / IFRS S2",
+      "stage1": {
+        "relevant_pages": [
+          19,
+          20,
+          47,
+          48,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          78,
+          118,
+          168,
+          176
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scenario_count": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "3",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "ESun_G4",
+      "company_id": "ESun",
+      "company_name": "玉山金控",
+      "industry": "finance",
+      "indicator": "G4",
+      "indicator_name": "資訊安全與隱私保護",
+      "std_code": "GRI 418-1",
+      "stage1": {
+        "relevant_pages": [
+          25,
+          36,
+          99,
+          100,
+          123,
+          124,
+          125,
+          126,
+          163,
+          166,
+          171,
+          186,
+          188,
+          189,
+          192
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "customer_data_breach_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 125,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "CTBC_E1",
+      "company_id": "CTBC",
+      "company_name": "中信金控",
+      "industry": "finance",
+      "indicator": "E1",
+      "indicator_name": "氣候變遷與溫室氣體管理",
+      "std_code": "IFRS S2 General",
+      "stage1": {
+        "relevant_pages": [
+          29,
+          51,
+          52,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          180
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scope1_tco2e": {
+          "raw_value": 4959.0,
+          "raw_unit": "公噸二氧化碳當量",
+          "source_page": 86,
+          "_rater_values": [
+            "4959",
+            "4959",
+            "4959"
+          ],
+          "_status": "unanimous"
+        },
+        "scope2_tco2e": {
+          "raw_value": 42296.0,
+          "raw_unit": "公噸二氧化碳當量",
+          "source_page": 86,
+          "_rater_values": [
+            "42296",
+            "42296",
+            "46021"
+          ],
+          "_status": "majority"
+        },
+        "scope3_tco2e": {
+          "raw_value": 19255766.0,
+          "raw_unit": "公噸二氧化碳當量",
+          "source_page": 86,
+          "_rater_values": [
+            "19255766",
+            "None",
+            "19255766"
+          ],
+          "_status": "majority"
+        },
+        "pfcs_tco2e": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "CTBC_E2",
+      "company_id": "CTBC",
+      "company_name": "中信金控",
+      "industry": "finance",
+      "indicator": "E2",
+      "indicator_name": "能源管理與再生能源",
+      "std_code": "IFRS S1 General",
+      "stage1": {
+        "relevant_pages": [
+          7,
+          29,
+          84,
+          85,
+          86,
+          87,
+          180,
+          181
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_energy_gj_or_kwh": {
+          "raw_value": 113631803.0,
+          "raw_unit": "度",
+          "source_page": 181,
+          "_rater_values": [
+            "113631803",
+            "113631803",
+            "113631803"
+          ],
+          "_status": "unanimous"
+        },
+        "grid_electricity_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "86.82"
+          ],
+          "_status": "not_disclosed"
+        },
+        "renewable_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "CTBC_E3",
+      "company_id": "CTBC",
+      "company_name": "中信金控",
+      "industry": "finance",
+      "indicator": "E3",
+      "indicator_name": "水資源管理",
+      "std_code": "IFRS S1 General",
+      "stage1": {
+        "relevant_pages": [
+          84,
+          85,
+          88,
+          182
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_withdrawn_1000m3": {
+          "raw_value": "514256",
+          "raw_unit": "立方米",
+          "source_page": 88,
+          "_rater_values": [
+            "514.256",
+            "514256",
+            "None"
+          ],
+          "_status": "human_verified"
+        },
+        "total_consumed_1000m3": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "CTBC_E4",
+      "company_id": "CTBC",
+      "company_name": "中信金控",
+      "industry": "finance",
+      "indicator": "E4",
+      "indicator_name": "廢棄物管理",
+      "std_code": "IFRS S1 General",
+      "stage1": {
+        "relevant_pages": [
+          84,
+          85,
+          88,
+          182
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ewaste_recycled_t": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        },
+        "recycling_rate_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "CTBC_S1",
+      "company_id": "CTBC",
+      "company_name": "中信金控",
+      "industry": "finance",
+      "indicator": "S1",
+      "indicator_name": "職業健康與安全",
+      "std_code": "IFRS S1 General",
+      "stage1": {
+        "relevant_pages": [
+          2,
+          109,
+          110,
+          111,
+          144,
+          147,
+          188
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ltir": {
+          "raw_value": 0.62,
+          "raw_unit": "件/百萬工時（失能傷害頻率FR）",
+          "source_page": 188,
+          "_rater_values": [
+            "0.62",
+            "0.62",
+            "None"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "CTBC_S2",
+      "company_id": "CTBC",
+      "company_name": "中信金控",
+      "industry": "finance",
+      "indicator": "S2",
+      "indicator_name": "人才培育與員工發展",
+      "std_code": "GRI 404-1/2/3",
+      "stage1": {
+        "relevant_pages": [
+          98,
+          101,
+          104,
+          105,
+          106,
+          107,
+          186
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "avg_training_hours": {
+          "raw_value": 69.0,
+          "raw_unit": "小時",
+          "source_page": 107,
+          "_rater_values": [
+            "69",
+            "69",
+            "69"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "CTBC_S3",
+      "company_id": "CTBC",
+      "company_name": "中信金控",
+      "industry": "finance",
+      "indicator": "S3",
+      "indicator_name": "多元平等與包容",
+      "std_code": "GRI 405-1/2",
+      "stage1": {
+        "relevant_pages": [
+          7,
+          98,
+          99,
+          100,
+          102,
+          144,
+          146,
+          182,
+          183,
+          184,
+          185,
+          186
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "female_employee_pct": {
+          "raw_value": 60.3,
+          "raw_unit": "%",
+          "source_page": 98,
+          "_rater_values": [
+            "60.3",
+            "60.3",
+            "60.3"
+          ],
+          "_status": "unanimous"
+        },
+        "female_manager_pct": {
+          "raw_value": 57.47,
+          "raw_unit": "%",
+          "source_page": 98,
+          "_rater_values": [
+            "57.47",
+            "57.47",
+            "57.47"
+          ],
+          "_status": "unanimous"
+        },
+        "turnover_rate_pct": {
+          "raw_value": 9.56,
+          "raw_unit": "%",
+          "source_page": 185,
+          "_rater_values": [
+            "9.49",
+            "9.56",
+            "9.56"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "CTBC_S4",
+      "company_id": "CTBC",
+      "company_name": "中信金控",
+      "industry": "finance",
+      "indicator": "S4",
+      "indicator_name": "供應鏈永續管理",
+      "std_code": "GRI 414-1/2",
+      "stage1": {
+        "relevant_pages": [
+          26,
+          41,
+          42,
+          91,
+          134,
+          142,
+          144,
+          174,
+          175,
+          189
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "supplier_audit_coverage_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "100",
+            "61.04",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        },
+        "major_violation_count": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "CTBC_G1",
+      "company_id": "CTBC",
+      "company_name": "中信金控",
+      "industry": "finance",
+      "indicator": "G1",
+      "indicator_name": "董事會治理與多元性",
+      "std_code": "GRI 2-9 / 405-1",
+      "stage1": {
+        "relevant_pages": [
+          100,
+          130,
+          131,
+          132,
+          133
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "independent_director_pct": {
+          "raw_value": 57.0,
+          "raw_unit": "%",
+          "source_page": 130,
+          "_rater_values": [
+            "57",
+            "57",
+            "57"
+          ],
+          "_status": "unanimous"
+        },
+        "female_director_pct": {
+          "raw_value": 11.32,
+          "raw_unit": "%",
+          "source_page": 100,
+          "_rater_values": [
+            "11.32",
+            "11.32",
+            "14.29"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "CTBC_G2",
+      "company_id": "CTBC",
+      "company_name": "中信金控",
+      "industry": "finance",
+      "indicator": "G2",
+      "indicator_name": "商業道德與反貪腐",
+      "std_code": "GRI 205-2/3",
+      "stage1": {
+        "relevant_pages": [
+          27,
+          134,
+          135,
+          188
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "anti_corruption_training_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 134,
+          "_rater_values": [
+            "100",
+            "100",
+            "100"
+          ],
+          "_status": "unanimous"
+        },
+        "confirmed_corruption_incident_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 134,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "CTBC_G3",
+      "company_id": "CTBC",
+      "company_name": "中信金控",
+      "industry": "finance",
+      "indicator": "G3",
+      "indicator_name": "風險管理與氣候風險",
+      "std_code": "GRI 2-12 / IFRS S2",
+      "stage1": {
+        "relevant_pages": [
+          29,
+          41,
+          42,
+          43,
+          48,
+          82,
+          83,
+          92,
+          139,
+          140,
+          141,
+          142,
+          143
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scenario_count": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "2",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "CTBC_G4",
+      "company_id": "CTBC",
+      "company_name": "中信金控",
+      "industry": "finance",
+      "indicator": "G4",
+      "indicator_name": "資訊安全與隱私保護",
+      "std_code": "GRI 418-1",
+      "stage1": {
+        "relevant_pages": [
+          2,
+          27,
+          67,
+          68,
+          72,
+          73,
+          75,
+          148,
+          149,
+          150,
+          151,
+          152,
+          188
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "customer_data_breach_count": {
+          "raw_value": 9.0,
+          "raw_unit": "件",
+          "source_page": 152,
+          "_rater_values": [
+            "9",
+            "9",
+            "9"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Fubon_E1",
+      "company_id": "Fubon",
+      "company_name": "富邦金控",
+      "industry": "finance",
+      "indicator": "E1",
+      "indicator_name": "氣候變遷與溫室氣體管理",
+      "std_code": "IFRS S2 General",
+      "stage1": {
+        "relevant_pages": [
+          8,
+          45,
+          46,
+          52,
+          53,
+          54,
+          55,
+          57,
+          103,
+          104,
+          106,
+          107,
+          110
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scope1_tco2e": {
+          "raw_value": 4026.0,
+          "raw_unit": "噸CO2e",
+          "source_page": 52,
+          "_rater_values": [
+            "4026",
+            "4026",
+            "4026"
+          ],
+          "_status": "unanimous"
+        },
+        "scope2_tco2e": {
+          "raw_value": 41568.0,
+          "raw_unit": "噸CO2e",
+          "source_page": 52,
+          "_rater_values": [
+            "41568",
+            "41568",
+            "41568"
+          ],
+          "_status": "unanimous"
+        },
+        "scope3_tco2e": {
+          "raw_value": 343024.0,
+          "raw_unit": "噸CO2e",
+          "source_page": 53,
+          "_rater_values": [
+            "343024",
+            "343024",
+            "343024"
+          ],
+          "_status": "unanimous"
+        },
+        "pfcs_tco2e": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "Fubon_E2",
+      "company_id": "Fubon",
+      "company_name": "富邦金控",
+      "industry": "finance",
+      "indicator": "E2",
+      "indicator_name": "能源管理與再生能源",
+      "std_code": "IFRS S1 General",
+      "stage1": {
+        "relevant_pages": [
+          8,
+          45,
+          54,
+          55,
+          56,
+          103,
+          104
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_energy_gj_or_kwh": {
+          "raw_value": 105774545.0,
+          "raw_unit": "電度",
+          "source_page": 54,
+          "_rater_values": [
+            "105774545",
+            "105774545",
+            "105774545"
+          ],
+          "_status": "unanimous"
+        },
+        "grid_electricity_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "80.0"
+          ],
+          "_status": "not_disclosed"
+        },
+        "renewable_pct": {
+          "raw_value": 16.4,
+          "raw_unit": "%",
+          "source_page": 54,
+          "_rater_values": [
+            "16.4",
+            "16.4",
+            "16.4"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Fubon_E3",
+      "company_id": "Fubon",
+      "company_name": "富邦金控",
+      "industry": "finance",
+      "indicator": "E3",
+      "indicator_name": "水資源管理",
+      "std_code": "IFRS S1 General",
+      "stage1": {
+        "relevant_pages": [
+          56
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_withdrawn_1000m3": {
+          "raw_value": 554285.0,
+          "raw_unit": "立方米",
+          "source_page": 56,
+          "_rater_values": [
+            "554285",
+            "554285",
+            "554285"
+          ],
+          "_status": "unanimous"
+        },
+        "total_consumed_1000m3": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "Fubon_E4",
+      "company_id": "Fubon",
+      "company_name": "富邦金控",
+      "industry": "finance",
+      "indicator": "E4",
+      "indicator_name": "廢棄物管理",
+      "std_code": "IFRS S1 General",
+      "stage1": {
+        "relevant_pages": [
+          56
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ewaste_recycled_t": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        },
+        "recycling_rate_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "Fubon_S1",
+      "company_id": "Fubon",
+      "company_name": "富邦金控",
+      "industry": "finance",
+      "indicator": "S1",
+      "indicator_name": "職業健康與安全",
+      "std_code": "IFRS S1 General",
+      "stage1": {
+        "relevant_pages": [
+          75,
+          83,
+          84,
+          85,
+          86,
+          104
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ltir": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "1.28",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "Fubon_S2",
+      "company_id": "Fubon",
+      "company_name": "富邦金控",
+      "industry": "finance",
+      "indicator": "S2",
+      "indicator_name": "人才培育與員工發展",
+      "std_code": "GRI 404-1/2/3",
+      "stage1": {
+        "relevant_pages": [
+          77,
+          78,
+          79
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "avg_training_hours": {
+          "raw_value": 70.5,
+          "raw_unit": "時",
+          "source_page": 77,
+          "_rater_values": [
+            "70.5",
+            "70.5",
+            "70.5"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Fubon_S3",
+      "company_id": "Fubon",
+      "company_name": "富邦金控",
+      "industry": "finance",
+      "indicator": "S3",
+      "indicator_name": "多元平等與包容",
+      "std_code": "GRI 405-1/2",
+      "stage1": {
+        "relevant_pages": [
+          12,
+          26,
+          71,
+          72,
+          73,
+          76,
+          79,
+          80,
+          81,
+          104
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "female_employee_pct": {
+          "raw_value": 61.8,
+          "raw_unit": "%",
+          "source_page": 71,
+          "_rater_values": [
+            "61.8",
+            "61.8",
+            "61.8"
+          ],
+          "_status": "unanimous"
+        },
+        "female_manager_pct": {
+          "raw_value": 55.8,
+          "raw_unit": "%",
+          "source_page": 71,
+          "_rater_values": [
+            "55.8",
+            "55.8",
+            "55.8"
+          ],
+          "_status": "unanimous"
+        },
+        "turnover_rate_pct": {
+          "raw_value": 14.8,
+          "raw_unit": "%",
+          "source_page": 81,
+          "_rater_values": [
+            "14.8",
+            "14.8",
+            "14.8"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Fubon_S4",
+      "company_id": "Fubon",
+      "company_name": "富邦金控",
+      "industry": "finance",
+      "indicator": "S4",
+      "indicator_name": "供應鏈永續管理",
+      "std_code": "GRI 414-1/2",
+      "stage1": {
+        "relevant_pages": [
+          20,
+          43,
+          44,
+          103,
+          104
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "supplier_audit_coverage_pct": {
+          "raw_value": 98.0,
+          "raw_unit": "%",
+          "source_page": 44,
+          "_rater_values": [
+            "98",
+            "98",
+            "None"
+          ],
+          "_status": "majority"
+        },
+        "major_violation_count": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "Fubon_G1",
+      "company_id": "Fubon",
+      "company_name": "富邦金控",
+      "industry": "finance",
+      "indicator": "G1",
+      "indicator_name": "董事會治理與多元性",
+      "std_code": "GRI 2-9 / 405-1",
+      "stage1": {
+        "relevant_pages": [
+          24,
+          25,
+          26,
+          103,
+          104
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "independent_director_pct": {
+          "raw_value": 40.0,
+          "raw_unit": "%",
+          "source_page": 25,
+          "_rater_values": [
+            "40",
+            "40",
+            "40"
+          ],
+          "_status": "unanimous"
+        },
+        "female_director_pct": {
+          "raw_value": 13.0,
+          "raw_unit": "%",
+          "source_page": 26,
+          "_rater_values": [
+            "13",
+            "13",
+            "13"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Fubon_G2",
+      "company_id": "Fubon",
+      "company_name": "富邦金控",
+      "industry": "finance",
+      "indicator": "G2",
+      "indicator_name": "商業道德與反貪腐",
+      "std_code": "GRI 205-2/3",
+      "stage1": {
+        "relevant_pages": [
+          29,
+          33,
+          103,
+          104,
+          110
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "anti_corruption_training_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 29,
+          "_rater_values": [
+            "100",
+            "100",
+            "100"
+          ],
+          "_status": "unanimous"
+        },
+        "confirmed_corruption_incident_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 29,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Fubon_G3",
+      "company_id": "Fubon",
+      "company_name": "富邦金控",
+      "industry": "finance",
+      "indicator": "G3",
+      "indicator_name": "風險管理與氣候風險",
+      "std_code": "GRI 2-12 / IFRS S2",
+      "stage1": {
+        "relevant_pages": [
+          40,
+          46,
+          106,
+          107,
+          108,
+          112
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scenario_count": {
+          "raw_value": 3.0,
+          "raw_unit": "種",
+          "source_page": 40,
+          "_rater_values": [
+            "8",
+            "3",
+            "3"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Fubon_G4",
+      "company_id": "Fubon",
+      "company_name": "富邦金控",
+      "industry": "finance",
+      "indicator": "G4",
+      "indicator_name": "資訊安全與隱私保護",
+      "std_code": "GRI 418-1",
+      "stage1": {
+        "relevant_pages": [
+          41,
+          42,
+          43,
+          68,
+          104,
+          105,
+          108,
+          109
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "customer_data_breach_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 42,
+          "_rater_values": [
+            "0",
+            "4",
+            "0"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Foxconn_E1",
+      "company_id": "Foxconn",
+      "company_name": "鴻海",
+      "industry": "ems",
+      "indicator": "E1",
+      "indicator_name": "氣候變遷與溫室氣體管理",
+      "std_code": "TC-ES-110a.1",
+      "stage1": {
+        "relevant_pages": [
+          4,
+          16,
+          18,
+          30,
+          115,
+          120,
+          122,
+          123,
+          124,
+          131,
+          132,
+          133,
+          134,
+          163,
+          171,
+          201,
+          209,
+          210
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scope1_tco2e": {
+          "raw_value": 341472.4,
+          "raw_unit": "ton CO2e",
+          "source_page": 208,
+          "_rater_values": [
+            "341472.4",
+            "341472.4",
+            "341472.4"
+          ],
+          "_status": "unanimous"
+        },
+        "scope2_tco2e": {
+          "raw_value": 2272277.12,
+          "raw_unit": "ton CO2e",
+          "source_page": 208,
+          "_rater_values": [
+            "2272277.12",
+            "2272277.12",
+            "2272277.12"
+          ],
+          "_status": "unanimous"
+        },
+        "scope3_tco2e": {
+          "raw_value": 20265302.49,
+          "raw_unit": "ton CO2e",
+          "source_page": 209,
+          "_rater_values": [
+            "20265302.49",
+            "20265302.49",
+            "None"
+          ],
+          "_status": "majority"
+        },
+        "pfcs_tco2e": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "Foxconn_E2",
+      "company_id": "Foxconn",
+      "company_name": "鴻海",
+      "industry": "ems",
+      "indicator": "E2",
+      "indicator_name": "能源管理與再生能源",
+      "std_code": "TC-ES-130a.1",
+      "stage1": {
+        "relevant_pages": [
+          4,
+          16,
+          30,
+          115,
+          122,
+          123,
+          124,
+          125,
+          126,
+          128,
+          163,
+          189,
+          190,
+          201,
+          207
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_energy_gj": {
+          "raw_value": 57946104.72,
+          "raw_unit": "GJ",
+          "source_page": 207,
+          "_rater_values": [
+            "57946104.72",
+            "57946104.72",
+            "57946104.72"
+          ],
+          "_status": "unanimous"
+        },
+        "grid_electricity_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "58.19",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        },
+        "renewable_pct": {
+          "raw_value": 41.81,
+          "raw_unit": "%",
+          "source_page": 207,
+          "_rater_values": [
+            "41.81",
+            "41.81",
+            "41.81"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Foxconn_E3",
+      "company_id": "Foxconn",
+      "company_name": "鴻海",
+      "industry": "ems",
+      "indicator": "E3",
+      "indicator_name": "水資源管理",
+      "std_code": "TC-ES-140a.1",
+      "stage1": {
+        "relevant_pages": [
+          16,
+          30,
+          122,
+          137,
+          138,
+          191,
+          192,
+          202,
+          206,
+          207
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_withdrawn_1000m3": {
+          "raw_value": 82690.39,
+          "raw_unit": "千立方公尺 (1,000m³)",
+          "source_page": 207,
+          "_rater_values": [
+            "82690.39",
+            "82690.39",
+            "82690.39"
+          ],
+          "_status": "unanimous"
+        },
+        "total_consumed_1000m3": {
+          "raw_value": 12237.41,
+          "raw_unit": "千立方公尺 (1,000m³)",
+          "source_page": 207,
+          "_rater_values": [
+            "12237.41",
+            "12237.41",
+            "12237.41"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Foxconn_E4",
+      "company_id": "Foxconn",
+      "company_name": "鴻海",
+      "industry": "ems",
+      "indicator": "E4",
+      "indicator_name": "廢棄物管理",
+      "std_code": "TC-ES-150a.1",
+      "stage1": {
+        "relevant_pages": [
+          30,
+          60,
+          61,
+          115,
+          127,
+          140,
+          141,
+          160,
+          161,
+          162,
+          192,
+          193,
+          202,
+          206,
+          207
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ewaste_recycled_t": {
+          "raw_value": 0.0,
+          "raw_unit": "噸",
+          "source_page": 205,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        },
+        "recycling_rate_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "Foxconn_S1",
+      "company_id": "Foxconn",
+      "company_name": "鴻海",
+      "industry": "ems",
+      "indicator": "S1",
+      "indicator_name": "職業健康與安全",
+      "std_code": "TC-ES-320a.1",
+      "stage1": {
+        "relevant_pages": [
+          32,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          101,
+          102,
+          103,
+          104,
+          109,
+          196,
+          204,
+          206,
+          207
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ltir": {
+          "raw_value": 0.101,
+          "raw_unit": "次/百萬工時",
+          "source_page": 32,
+          "_rater_values": [
+            "0.101",
+            "0.101",
+            "None"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Foxconn_S2",
+      "company_id": "Foxconn",
+      "company_name": "鴻海",
+      "industry": "ems",
+      "indicator": "S2",
+      "indicator_name": "人才培育與員工發展",
+      "std_code": "GRI 404-1/2/3",
+      "stage1": {
+        "relevant_pages": [
+          4,
+          31,
+          63,
+          70,
+          71,
+          72,
+          73,
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          80,
+          103,
+          117,
+          203,
+          204
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "avg_training_hours": {
+          "raw_value": 60.3,
+          "raw_unit": "小時",
+          "source_page": 4,
+          "_rater_values": [
+            "60.3",
+            "60.3",
+            "60.3"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Foxconn_S3",
+      "company_id": "Foxconn",
+      "company_name": "鴻海",
+      "industry": "ems",
+      "indicator": "S3",
+      "indicator_name": "多元平等與包容",
+      "std_code": "GRI 405-1/2",
+      "stage1": {
+        "relevant_pages": [
+          4,
+          15,
+          31,
+          33,
+          63,
+          64,
+          65,
+          66,
+          67,
+          68,
+          69,
+          70,
+          83,
+          87,
+          193,
+          194,
+          195,
+          203,
+          204
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "female_employee_pct": {
+          "raw_value": 36.47,
+          "raw_unit": "%",
+          "source_page": 66,
+          "_rater_values": [
+            "36.47",
+            "36.68",
+            "36.47"
+          ],
+          "_status": "unanimous"
+        },
+        "female_manager_pct": {
+          "raw_value": 30.74,
+          "raw_unit": "%",
+          "source_page": 62,
+          "_rater_values": [
+            "30.74",
+            "30.74",
+            "30.74"
+          ],
+          "_status": "unanimous"
+        },
+        "turnover_rate_pct": {
+          "raw_value": 5.37,
+          "raw_unit": "%",
+          "source_page": 62,
+          "_rater_values": [
+            "5.37",
+            "5.37",
+            "5.37"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Foxconn_S4",
+      "company_id": "Foxconn",
+      "company_name": "鴻海",
+      "industry": "ems",
+      "indicator": "S4",
+      "indicator_name": "供應鏈永續管理",
+      "std_code": "GRI 414-1/2",
+      "stage1": {
+        "relevant_pages": [
+          5,
+          12,
+          34,
+          60,
+          88,
+          89,
+          90,
+          91,
+          127,
+          152,
+          153,
+          154,
+          155,
+          156,
+          157,
+          158,
+          159,
+          160,
+          161,
+          162,
+          163,
+          164,
+          165,
+          166,
+          167,
+          168,
+          169,
+          170,
+          171,
+          205,
+          206
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "supplier_audit_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 158,
+          "_rater_values": [
+            "100",
+            "100",
+            "100"
+          ],
+          "_status": "unanimous"
+        },
+        "major_violation_count": {
+          "raw_value": 126.0,
+          "raw_unit": "家",
+          "source_page": 158,
+          "_rater_values": [
+            "126",
+            "126",
+            "70"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Foxconn_G1",
+      "company_id": "Foxconn",
+      "company_name": "鴻海",
+      "industry": "ems",
+      "indicator": "G1",
+      "indicator_name": "董事會治理與多元性",
+      "std_code": "GRI 2-9 / 405-1",
+      "stage1": {
+        "relevant_pages": [
+          15,
+          33,
+          37,
+          197,
+          198
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "independent_director_pct": {
+          "raw_value": 57.14,
+          "raw_unit": "%",
+          "source_page": 37,
+          "_rater_values": [
+            "57.14",
+            "None",
+            "57.14"
+          ],
+          "_status": "majority"
+        },
+        "female_director_pct": {
+          "raw_value": 28.57,
+          "raw_unit": "%",
+          "source_page": 33,
+          "_rater_values": [
+            "28.57",
+            "28.57",
+            "28.57"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Foxconn_G2",
+      "company_id": "Foxconn",
+      "company_name": "鴻海",
+      "industry": "ems",
+      "indicator": "G2",
+      "indicator_name": "商業道德與反貪腐",
+      "std_code": "GRI 205-2/3",
+      "stage1": {
+        "relevant_pages": [
+          33,
+          41,
+          42,
+          44,
+          88,
+          203
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "anti_corruption_training_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 42,
+          "_rater_values": [
+            "100",
+            "100",
+            "100"
+          ],
+          "_status": "unanimous"
+        },
+        "confirmed_corruption_incident_count": {
+          "raw_value": 2.0,
+          "raw_unit": "起",
+          "source_page": 44,
+          "_rater_values": [
+            "2",
+            "2",
+            "2"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Foxconn_G3",
+      "company_id": "Foxconn",
+      "company_name": "鴻海",
+      "industry": "ems",
+      "indicator": "G3",
+      "indicator_name": "風險管理與氣候風險",
+      "std_code": "GRI 2-12 / IFRS S2",
+      "stage1": {
+        "relevant_pages": [
+          18,
+          45,
+          46,
+          47,
+          48,
+          120,
+          121,
+          122,
+          123,
+          131,
+          135,
+          208,
+          210
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scenario_count": {
+          "raw_value": 2.0,
+          "raw_unit": "個",
+          "source_page": 121,
+          "_rater_values": [
+            "2",
+            "2",
+            "2"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Foxconn_G4",
+      "company_id": "Foxconn",
+      "company_name": "鴻海",
+      "industry": "ems",
+      "indicator": "G4",
+      "indicator_name": "資訊安全與隱私保護",
+      "std_code": "GRI 418-1",
+      "stage1": {
+        "relevant_pages": [
+          33,
+          50,
+          52,
+          53,
+          54,
+          55,
+          172,
+          173,
+          205
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "customer_data_breach_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 54,
+          "_rater_values": [
+            "0",
+            "0",
+            "None"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Quanta_E1",
+      "company_id": "Quanta",
+      "company_name": "廣達",
+      "industry": "ems",
+      "indicator": "E1",
+      "indicator_name": "氣候變遷與溫室氣體管理",
+      "std_code": "TC-ES-110a.1",
+      "stage1": {
+        "relevant_pages": [
+          19,
+          20,
+          33,
+          76,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          89,
+          90,
+          91,
+          162,
+          167
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scope1_tco2e": {
+          "raw_value": 29161.8899,
+          "raw_unit": "噸CO₂當量",
+          "source_page": 90,
+          "_rater_values": [
+            "29161.8899",
+            "29161.8899",
+            "None"
+          ],
+          "_status": "majority"
+        },
+        "scope2_tco2e": {
+          "raw_value": 246960.4374,
+          "raw_unit": "噸CO₂當量",
+          "source_page": 90,
+          "_rater_values": [
+            "246960.4374",
+            "246960.4374",
+            "None"
+          ],
+          "_status": "majority"
+        },
+        "scope3_tco2e": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        },
+        "pfcs_tco2e": {
+          "raw_value": 0.0,
+          "raw_unit": "噸CO₂當量",
+          "source_page": 90,
+          "_rater_values": [
+            "0",
+            "0",
+            "None"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Quanta_E2",
+      "company_id": "Quanta",
+      "company_name": "廣達",
+      "industry": "ems",
+      "indicator": "E2",
+      "indicator_name": "能源管理與再生能源",
+      "std_code": "TC-ES-130a.1",
+      "stage1": {
+        "relevant_pages": [
+          19,
+          20,
+          33,
+          85,
+          86,
+          87,
+          88,
+          162,
+          163,
+          168
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_energy_gj": {
+          "raw_value": 3410887.5391,
+          "raw_unit": "千兆焦耳(GJ)",
+          "source_page": 86,
+          "_rater_values": [
+            "3410887.5391",
+            "3410887.5391",
+            "3410887.5391"
+          ],
+          "_status": "unanimous"
+        },
+        "grid_electricity_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        },
+        "renewable_pct": {
+          "raw_value": 47.51,
+          "raw_unit": "%",
+          "source_page": 86,
+          "_rater_values": [
+            "47.51",
+            "45.25",
+            "47.51"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Quanta_E3",
+      "company_id": "Quanta",
+      "company_name": "廣達",
+      "industry": "ems",
+      "indicator": "E3",
+      "indicator_name": "水資源管理",
+      "std_code": "TC-ES-140a.1",
+      "stage1": {
+        "relevant_pages": [
+          83,
+          92,
+          93,
+          94,
+          95,
+          163,
+          165,
+          168
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_withdrawn_1000m3": {
+          "raw_value": 4738902.446,
+          "raw_unit": "立方公尺",
+          "source_page": 92,
+          "_rater_values": [
+            "4738.9024",
+            "4738902.446",
+            "4738902.446"
+          ],
+          "_status": "majority"
+        },
+        "total_consumed_1000m3": {
+          "raw_value": 756614.298,
+          "raw_unit": "立方公尺",
+          "source_page": 92,
+          "_rater_values": [
+            "756.6143",
+            "756614.298",
+            "756614.298"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Quanta_E4",
+      "company_id": "Quanta",
+      "company_name": "廣達",
+      "industry": "ems",
+      "indicator": "E4",
+      "indicator_name": "廢棄物管理",
+      "std_code": "TC-ES-150a.1",
+      "stage1": {
+        "relevant_pages": [
+          20,
+          21,
+          96,
+          97,
+          98,
+          99,
+          100,
+          163,
+          165,
+          166,
+          168
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ewaste_recycled_t": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        },
+        "recycling_rate_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "Quanta_S1",
+      "company_id": "Quanta",
+      "company_name": "廣達",
+      "industry": "ems",
+      "indicator": "S1",
+      "indicator_name": "職業健康與安全",
+      "std_code": "TC-ES-320a.1",
+      "stage1": {
+        "relevant_pages": [
+          126,
+          127,
+          128,
+          129,
+          130,
+          131,
+          132,
+          133,
+          134,
+          135,
+          136,
+          137,
+          138,
+          139,
+          164,
+          165,
+          166
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ltir": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "Quanta_S2",
+      "company_id": "Quanta",
+      "company_name": "廣達",
+      "industry": "ems",
+      "indicator": "S2",
+      "indicator_name": "人才培育與員工發展",
+      "std_code": "GRI 404-1/2/3",
+      "stage1": {
+        "relevant_pages": [
+          19,
+          32,
+          115,
+          116,
+          160,
+          161
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "avg_training_hours": {
+          "raw_value": 23.15,
+          "raw_unit": "小時/人",
+          "source_page": 115,
+          "_rater_values": [
+            "23.1",
+            "None",
+            "23.2"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Quanta_S3",
+      "company_id": "Quanta",
+      "company_name": "廣達",
+      "industry": "ems",
+      "indicator": "S3",
+      "indicator_name": "多元平等與包容",
+      "std_code": "GRI 405-1/2",
+      "stage1": {
+        "relevant_pages": [
+          32,
+          103,
+          104,
+          105,
+          106,
+          109,
+          131,
+          161,
+          164
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "female_employee_pct": {
+          "raw_value": 39.0,
+          "raw_unit": "%",
+          "source_page": 106,
+          "_rater_values": [
+            "39",
+            "39",
+            "39"
+          ],
+          "_status": "unanimous"
+        },
+        "female_manager_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "11",
+            "None",
+            "28"
+          ],
+          "_status": "not_disclosed"
+        },
+        "turnover_rate_pct": {
+          "raw_value": 67.28,
+          "raw_unit": "%",
+          "source_page": 109,
+          "_rater_values": [
+            "67.28",
+            "67.28",
+            "67.28"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Quanta_S4",
+      "company_id": "Quanta",
+      "company_name": "廣達",
+      "industry": "ems",
+      "indicator": "S4",
+      "indicator_name": "供應鏈永續管理",
+      "std_code": "GRI 414-1/2",
+      "stage1": {
+        "relevant_pages": [
+          21,
+          32,
+          60,
+          61,
+          62,
+          63,
+          64,
+          65,
+          134,
+          161,
+          166
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "supplier_audit_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 60,
+          "_rater_values": [
+            "100",
+            "100",
+            "100"
+          ],
+          "_status": "unanimous"
+        },
+        "major_violation_count": {
+          "raw_value": 0.0,
+          "raw_unit": "間",
+          "source_page": 63,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Quanta_G1",
+      "company_id": "Quanta",
+      "company_name": "廣達",
+      "industry": "ems",
+      "indicator": "G1",
+      "indicator_name": "董事會治理與多元性",
+      "std_code": "GRI 2-9 / 405-1",
+      "stage1": {
+        "relevant_pages": [
+          18,
+          31,
+          36
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "independent_director_pct": {
+          "raw_value": 43.0,
+          "raw_unit": "%",
+          "source_page": 31,
+          "_rater_values": [
+            "43",
+            "43",
+            "43"
+          ],
+          "_status": "unanimous"
+        },
+        "female_director_pct": {
+          "raw_value": 14.0,
+          "raw_unit": "%",
+          "source_page": 36,
+          "_rater_values": [
+            "14",
+            "14",
+            "14"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Quanta_G2",
+      "company_id": "Quanta",
+      "company_name": "廣達",
+      "industry": "ems",
+      "indicator": "G2",
+      "indicator_name": "商業道德與反貪腐",
+      "std_code": "GRI 205-2/3",
+      "stage1": {
+        "relevant_pages": [
+          18,
+          33,
+          40,
+          41,
+          42,
+          161
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "anti_corruption_training_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 41,
+          "_rater_values": [
+            "100",
+            "100",
+            "100"
+          ],
+          "_status": "unanimous"
+        },
+        "confirmed_corruption_incident_count": {
+          "raw_value": 0.0,
+          "raw_unit": "案件",
+          "source_page": 33,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Quanta_G3",
+      "company_id": "Quanta",
+      "company_name": "廣達",
+      "industry": "ems",
+      "indicator": "G3",
+      "indicator_name": "風險管理與氣候風險",
+      "std_code": "GRI 2-12 / IFRS S2",
+      "stage1": {
+        "relevant_pages": [
+          16,
+          17,
+          33,
+          44,
+          45,
+          46,
+          47,
+          48,
+          49,
+          77,
+          78,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          162,
+          167
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scenario_count": {
+          "raw_value": 4.0,
+          "raw_unit": "個",
+          "source_page": 83,
+          "_rater_values": [
+            "4",
+            "4",
+            "4"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Quanta_G4",
+      "company_id": "Quanta",
+      "company_name": "廣達",
+      "industry": "ems",
+      "indicator": "G4",
+      "indicator_name": "資訊安全與隱私保護",
+      "std_code": "GRI 418-1",
+      "stage1": {
+        "relevant_pages": [
+          18,
+          31,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          160
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "customer_data_breach_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 31,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Compal_E1",
+      "company_id": "Compal",
+      "company_name": "仁寶",
+      "industry": "ems",
+      "indicator": "E1",
+      "indicator_name": "氣候變遷與溫室氣體管理",
+      "std_code": "TC-ES-110a.1",
+      "stage1": {
+        "relevant_pages": [
+          9,
+          19,
+          41,
+          78,
+          79,
+          80,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          109,
+          114,
+          202
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scope1_tco2e": {
+          "raw_value": 13114.88,
+          "raw_unit": "tCO2e",
+          "source_page": 88,
+          "_rater_values": [
+            "12296.021",
+            "13114.88",
+            "13114.88"
+          ],
+          "_status": "majority"
+        },
+        "scope2_tco2e": {
+          "raw_value": "136917.713",
+          "raw_unit": "tCO2e",
+          "source_page": 88,
+          "_rater_values": [
+            "161413.398",
+            "136917.713",
+            "205280.209"
+          ],
+          "_status": "human_verified"
+        },
+        "scope3_tco2e": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        },
+        "pfcs_tco2e": {
+          "raw_value": 0.0,
+          "raw_unit": "tCO2e",
+          "source_page": 87,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Compal_E2",
+      "company_id": "Compal",
+      "company_name": "仁寶",
+      "industry": "ems",
+      "indicator": "E2",
+      "indicator_name": "能源管理與再生能源",
+      "std_code": "TC-ES-130a.1",
+      "stage1": {
+        "relevant_pages": [
+          8,
+          16,
+          19,
+          41,
+          45,
+          78,
+          79,
+          80,
+          82,
+          85,
+          86,
+          87,
+          88,
+          94,
+          109,
+          110
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_energy_gj": {
+          "raw_value": 1042573.3,
+          "raw_unit": "千兆焦耳（GJ）",
+          "source_page": 110,
+          "_rater_values": [
+            "1042573.3",
+            "None",
+            "1042573.3"
+          ],
+          "_status": "majority"
+        },
+        "grid_electricity_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        },
+        "renewable_pct": {
+          "raw_value": 45.15,
+          "raw_unit": "%",
+          "source_page": 109,
+          "_rater_values": [
+            "45.15",
+            "45.15",
+            "45.15"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Compal_E3",
+      "company_id": "Compal",
+      "company_name": "仁寶",
+      "industry": "ems",
+      "indicator": "E3",
+      "indicator_name": "水資源管理",
+      "std_code": "TC-ES-140a.1",
+      "stage1": {
+        "relevant_pages": [
+          19,
+          41,
+          92,
+          93,
+          94,
+          111,
+          112,
+          113,
+          209
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_withdrawn_1000m3": {
+          "raw_value": 1597409.0,
+          "raw_unit": "m3",
+          "source_page": 209,
+          "_rater_values": [
+            "1597.409",
+            "1597409",
+            "1597409"
+          ],
+          "_status": "majority"
+        },
+        "total_consumed_1000m3": {
+          "raw_value": 319482.0,
+          "raw_unit": "m3",
+          "source_page": 209,
+          "_rater_values": [
+            "319.482",
+            "319482",
+            "319482"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Compal_E4",
+      "company_id": "Compal",
+      "company_name": "仁寶",
+      "industry": "ems",
+      "indicator": "E4",
+      "indicator_name": "廢棄物管理",
+      "std_code": "TC-ES-150a.1",
+      "stage1": {
+        "relevant_pages": [
+          19,
+          41,
+          46,
+          89,
+          94,
+          114,
+          115,
+          116,
+          209,
+          210
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ewaste_recycled_t": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        },
+        "recycling_rate_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "94.1",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "Compal_S1",
+      "company_id": "Compal",
+      "company_name": "仁寶",
+      "industry": "ems",
+      "indicator": "S1",
+      "indicator_name": "職業健康與安全",
+      "std_code": "TC-ES-320a.1",
+      "stage1": {
+        "relevant_pages": [
+          16,
+          41,
+          121,
+          122,
+          167,
+          170,
+          171,
+          172,
+          209
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ltir": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "Compal_S2",
+      "company_id": "Compal",
+      "company_name": "仁寶",
+      "industry": "ems",
+      "indicator": "S2",
+      "indicator_name": "人才培育與員工發展",
+      "std_code": "GRI 404-1/2/3",
+      "stage1": {
+        "relevant_pages": [
+          9,
+          16,
+          20,
+          41,
+          122,
+          139,
+          140,
+          141,
+          144,
+          150,
+          151,
+          152,
+          153
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "avg_training_hours": {
+          "raw_value": 20.78,
+          "raw_unit": "小時",
+          "source_page": 140,
+          "_rater_values": [
+            "20.78",
+            "20.78",
+            "20.78"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Compal_S3",
+      "company_id": "Compal",
+      "company_name": "仁寶",
+      "industry": "ems",
+      "indicator": "S3",
+      "indicator_name": "多元平等與包容",
+      "std_code": "GRI 405-1/2",
+      "stage1": {
+        "relevant_pages": [
+          9,
+          16,
+          20,
+          121,
+          122,
+          126,
+          127,
+          128,
+          129,
+          131,
+          133,
+          138,
+          153,
+          160
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "female_employee_pct": {
+          "raw_value": 38.45,
+          "raw_unit": "%",
+          "source_page": 9,
+          "_rater_values": [
+            "38.45",
+            "38.45",
+            "38.45"
+          ],
+          "_status": "unanimous"
+        },
+        "female_manager_pct": {
+          "raw_value": 30.04,
+          "raw_unit": "%",
+          "source_page": 9,
+          "_rater_values": [
+            "30.04",
+            "30.04",
+            "30.04"
+          ],
+          "_status": "unanimous"
+        },
+        "turnover_rate_pct": {
+          "raw_value": 45.87,
+          "raw_unit": "%",
+          "source_page": 127,
+          "_rater_values": [
+            "45.87",
+            "45.87",
+            "45.87"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Compal_S4",
+      "company_id": "Compal",
+      "company_name": "仁寶",
+      "industry": "ems",
+      "indicator": "S4",
+      "indicator_name": "供應鏈永續管理",
+      "std_code": "GRI 414-1/2",
+      "stage1": {
+        "relevant_pages": [
+          9,
+          16,
+          20,
+          25,
+          34,
+          45,
+          71,
+          84,
+          85,
+          89,
+          92,
+          105,
+          106,
+          158,
+          189,
+          190,
+          193,
+          194,
+          195,
+          196,
+          197,
+          198,
+          199,
+          200,
+          201,
+          202,
+          203,
+          204,
+          209,
+          210
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "supplier_audit_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 194,
+          "_rater_values": [
+            "100",
+            "10",
+            "100"
+          ],
+          "_status": "majority"
+        },
+        "major_violation_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 199,
+          "_rater_values": [
+            "0",
+            "None",
+            "0"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Compal_G1",
+      "company_id": "Compal",
+      "company_name": "仁寶",
+      "industry": "ems",
+      "indicator": "G1",
+      "indicator_name": "董事會治理與多元性",
+      "std_code": "GRI 2-9 / 405-1",
+      "stage1": {
+        "relevant_pages": [
+          8,
+          18,
+          47,
+          48,
+          52,
+          53
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "independent_director_pct": {
+          "raw_value": 33.0,
+          "raw_unit": "%",
+          "source_page": 8,
+          "_rater_values": [
+            "33",
+            "33",
+            "33"
+          ],
+          "_status": "unanimous"
+        },
+        "female_director_pct": {
+          "raw_value": 6.835,
+          "raw_unit": "%",
+          "source_page": 53,
+          "_rater_values": [
+            "6.67",
+            "None",
+            "7"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Compal_G2",
+      "company_id": "Compal",
+      "company_name": "仁寶",
+      "industry": "ems",
+      "indicator": "G2",
+      "indicator_name": "商業道德與反貪腐",
+      "std_code": "GRI 205-2/3",
+      "stage1": {
+        "relevant_pages": [
+          21,
+          68,
+          69,
+          70,
+          71,
+          72
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "anti_corruption_training_coverage_pct": {
+          "raw_value": 99.905,
+          "raw_unit": "%",
+          "source_page": 71,
+          "_rater_values": [
+            "None",
+            "100",
+            "99.81"
+          ],
+          "_status": "majority"
+        },
+        "confirmed_corruption_incident_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 21,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Compal_G3",
+      "company_id": "Compal",
+      "company_name": "仁寶",
+      "industry": "ems",
+      "indicator": "G3",
+      "indicator_name": "風險管理與氣候風險",
+      "std_code": "GRI 2-12 / IFRS S2",
+      "stage1": {
+        "relevant_pages": [
+          21,
+          36,
+          37,
+          43,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          90,
+          91,
+          92,
+          93,
+          111
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scenario_count": {
+          "raw_value": 4.0,
+          "raw_unit": "個",
+          "source_page": 82,
+          "_rater_values": [
+            "4",
+            "4",
+            "1"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Compal_G4",
+      "company_id": "Compal",
+      "company_name": "仁寶",
+      "industry": "ems",
+      "indicator": "G4",
+      "indicator_name": "資訊安全與隱私保護",
+      "std_code": "GRI 418-1",
+      "stage1": {
+        "relevant_pages": [
+          16,
+          21,
+          34,
+          48,
+          74,
+          75,
+          76
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "customer_data_breach_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 75,
+          "_rater_values": [
+            "0",
+            "0",
+            "None"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Wistron_E1",
+      "company_id": "Wistron",
+      "company_name": "緯創",
+      "industry": "ems",
+      "indicator": "E1",
+      "indicator_name": "氣候變遷與溫室氣體管理",
+      "std_code": "TC-ES-110a.1",
+      "stage1": {
+        "relevant_pages": [
+          6,
+          9,
+          15,
+          21,
+          37,
+          65,
+          69,
+          70,
+          72,
+          81,
+          89,
+          90,
+          96,
+          100,
+          108,
+          109,
+          110,
+          112,
+          250,
+          251,
+          260,
+          261,
+          267,
+          276,
+          277,
+          279,
+          280,
+          281,
+          282,
+          283
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scope1_tco2e": {
+          "raw_value": 13915.42,
+          "raw_unit": "公噸 CO2e",
+          "source_page": 108,
+          "_rater_values": [
+            "13915.42",
+            "13915.42",
+            "13915.42"
+          ],
+          "_status": "unanimous"
+        },
+        "scope2_tco2e": {
+          "raw_value": 54279.35,
+          "raw_unit": "公噸 CO2e",
+          "source_page": 108,
+          "_rater_values": [
+            "54279.35",
+            "54279.35",
+            "54279.35"
+          ],
+          "_status": "unanimous"
+        },
+        "scope3_tco2e": {
+          "raw_value": 16722873.23,
+          "raw_unit": "公噸 CO2e",
+          "source_page": 109,
+          "_rater_values": [
+            "16722873.23",
+            "16722873.23",
+            "16722873.23"
+          ],
+          "_status": "unanimous"
+        },
+        "pfcs_tco2e": {
+          "raw_value": 0.0,
+          "raw_unit": "公噸 CO2e",
+          "source_page": 108,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Wistron_E2",
+      "company_id": "Wistron",
+      "company_name": "緯創",
+      "industry": "ems",
+      "indicator": "E2",
+      "indicator_name": "能源管理與再生能源",
+      "std_code": "TC-ES-130a.1",
+      "stage1": {
+        "relevant_pages": [
+          6,
+          22,
+          37,
+          48,
+          65,
+          81,
+          85,
+          86,
+          87,
+          88,
+          96,
+          100,
+          104,
+          105,
+          110,
+          111,
+          112,
+          263,
+          267,
+          275,
+          277,
+          280,
+          283
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_energy_gj": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        },
+        "grid_electricity_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        },
+        "renewable_pct": {
+          "raw_value": "70.02",
+          "raw_unit": "%",
+          "source_page": 105,
+          "_rater_values": [
+            "74.74",
+            "70.02",
+            "None"
+          ],
+          "_status": "human_verified"
+        }
+      }
+    },
+    {
+      "unit_id": "Wistron_E3",
+      "company_id": "Wistron",
+      "company_name": "緯創",
+      "industry": "ems",
+      "indicator": "E3",
+      "indicator_name": "水資源管理",
+      "std_code": "TC-ES-140a.1",
+      "stage1": {
+        "relevant_pages": [
+          6,
+          37,
+          48,
+          81,
+          96,
+          97,
+          98,
+          99,
+          100,
+          113,
+          114,
+          115,
+          116,
+          273,
+          275,
+          277,
+          278
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_withdrawn_1000m3": {
+          "raw_value": 2.49,
+          "raw_unit": "百萬立方公尺",
+          "source_page": 116,
+          "_rater_values": [
+            "2487.96",
+            "2.49",
+            "2.49"
+          ],
+          "_status": "majority"
+        },
+        "total_consumed_1000m3": {
+          "raw_value": 0.54,
+          "raw_unit": "百萬立方公尺",
+          "source_page": 116,
+          "_rater_values": [
+            "0.54",
+            "0.54",
+            "0.54"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Wistron_E4",
+      "company_id": "Wistron",
+      "company_name": "緯創",
+      "industry": "ems",
+      "indicator": "E4",
+      "indicator_name": "廢棄物管理",
+      "std_code": "TC-ES-150a.1",
+      "stage1": {
+        "relevant_pages": [
+          38,
+          48,
+          63,
+          65,
+          67,
+          71,
+          72,
+          73,
+          74,
+          81,
+          97,
+          100,
+          118,
+          119,
+          120,
+          121,
+          252,
+          271,
+          274,
+          275
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ewaste_recycled_t": {
+          "raw_value": 4319.0,
+          "raw_unit": "噸",
+          "source_page": 71,
+          "_rater_values": [
+            "4319",
+            "4319",
+            "4319"
+          ],
+          "_status": "unanimous"
+        },
+        "recycling_rate_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "92.8",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "Wistron_S1",
+      "company_id": "Wistron",
+      "company_name": "緯創",
+      "industry": "ems",
+      "indicator": "S1",
+      "indicator_name": "職業健康與安全",
+      "std_code": "TC-ES-320a.1",
+      "stage1": {
+        "relevant_pages": [
+          24,
+          38,
+          46,
+          49,
+          123,
+          168,
+          169,
+          170,
+          171,
+          172,
+          173,
+          269,
+          274,
+          275
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ltir": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "Wistron_S2",
+      "company_id": "Wistron",
+      "company_name": "緯創",
+      "industry": "ems",
+      "indicator": "S2",
+      "indicator_name": "人才培育與員工發展",
+      "std_code": "GRI 404-1/2/3",
+      "stage1": {
+        "relevant_pages": [
+          23,
+          25,
+          26,
+          38,
+          75,
+          123,
+          124,
+          125,
+          141,
+          142,
+          143,
+          144,
+          145,
+          146,
+          147,
+          148,
+          149,
+          150,
+          151,
+          152,
+          153,
+          270,
+          273
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "avg_training_hours": {
+          "raw_value": 42.15,
+          "raw_unit": "小時",
+          "source_page": 141,
+          "_rater_values": [
+            "42.15",
+            "42.15",
+            "42.15"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Wistron_S3",
+      "company_id": "Wistron",
+      "company_name": "緯創",
+      "industry": "ems",
+      "indicator": "S3",
+      "indicator_name": "多元平等與包容",
+      "std_code": "GRI 405-1/2",
+      "stage1": {
+        "relevant_pages": [
+          14,
+          23,
+          26,
+          123,
+          124,
+          125,
+          126,
+          129,
+          130,
+          131,
+          132,
+          133,
+          134,
+          137,
+          138,
+          157,
+          166,
+          167,
+          257,
+          272
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "female_employee_pct": {
+          "raw_value": 38.88,
+          "raw_unit": "%",
+          "source_page": 130,
+          "_rater_values": [
+            "38.88",
+            "38.88",
+            "38.88"
+          ],
+          "_status": "unanimous"
+        },
+        "female_manager_pct": {
+          "raw_value": 25.65,
+          "raw_unit": "%",
+          "source_page": 130,
+          "_rater_values": [
+            "25.65",
+            "25.65",
+            "25.65"
+          ],
+          "_status": "unanimous"
+        },
+        "turnover_rate_pct": {
+          "raw_value": 27.43,
+          "raw_unit": "%",
+          "source_page": 138,
+          "_rater_values": [
+            "27.43",
+            "27.43",
+            "27.43"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Wistron_S4",
+      "company_id": "Wistron",
+      "company_name": "緯創",
+      "industry": "ems",
+      "indicator": "S4",
+      "indicator_name": "供應鏈永續管理",
+      "std_code": "GRI 414-1/2",
+      "stage1": {
+        "relevant_pages": [
+          15,
+          21,
+          24,
+          25,
+          28,
+          46,
+          63,
+          154,
+          155,
+          158,
+          205,
+          206,
+          240,
+          241,
+          242,
+          243,
+          244,
+          245,
+          246,
+          247,
+          248,
+          249,
+          250,
+          251,
+          252,
+          253,
+          254,
+          269,
+          274
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "supplier_audit_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 205,
+          "_rater_values": [
+            "100",
+            "100",
+            "100"
+          ],
+          "_status": "unanimous"
+        },
+        "major_violation_count": {
+          "raw_value": 0.0,
+          "raw_unit": "家",
+          "source_page": 248,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Wistron_G1",
+      "company_id": "Wistron",
+      "company_name": "緯創",
+      "industry": "ems",
+      "indicator": "G1",
+      "indicator_name": "董事會治理與多元性",
+      "std_code": "GRI 2-9 / 405-1",
+      "stage1": {
+        "relevant_pages": [
+          19,
+          130,
+          204,
+          211,
+          265,
+          272
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "independent_director_pct": {
+          "raw_value": 56.0,
+          "raw_unit": "%",
+          "source_page": 211,
+          "_rater_values": [
+            "55.6",
+            "56",
+            "56"
+          ],
+          "_status": "unanimous"
+        },
+        "female_director_pct": {
+          "raw_value": 22.2,
+          "raw_unit": "%",
+          "source_page": 130,
+          "_rater_values": [
+            "22.2",
+            "22.2",
+            "22.2"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Wistron_G2",
+      "company_id": "Wistron",
+      "company_name": "緯創",
+      "industry": "ems",
+      "indicator": "G2",
+      "indicator_name": "商業道德與反貪腐",
+      "std_code": "GRI 205-2/3",
+      "stage1": {
+        "relevant_pages": [
+          6,
+          26,
+          49,
+          159,
+          214,
+          215,
+          217,
+          218,
+          268
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "anti_corruption_training_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 214,
+          "_rater_values": [
+            "100",
+            "100",
+            "100"
+          ],
+          "_status": "unanimous"
+        },
+        "confirmed_corruption_incident_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 217,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Wistron_G3",
+      "company_id": "Wistron",
+      "company_name": "緯創",
+      "industry": "ems",
+      "indicator": "G3",
+      "indicator_name": "風險管理與氣候風險",
+      "std_code": "GRI 2-12 / IFRS S2",
+      "stage1": {
+        "relevant_pages": [
+          9,
+          46,
+          47,
+          48,
+          83,
+          84,
+          85,
+          86,
+          87,
+          88,
+          89,
+          90,
+          92,
+          93,
+          94,
+          95,
+          96,
+          97,
+          98,
+          99,
+          100,
+          224,
+          225,
+          226,
+          267,
+          276,
+          277,
+          278,
+          279,
+          280
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scenario_count": {
+          "raw_value": 4.0,
+          "raw_unit": "種",
+          "source_page": 83,
+          "_rater_values": [
+            "4",
+            "4",
+            "4"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Wistron_G4",
+      "company_id": "Wistron",
+      "company_name": "緯創",
+      "industry": "ems",
+      "indicator": "G4",
+      "indicator_name": "資訊安全與隱私保護",
+      "std_code": "GRI 418-1",
+      "stage1": {
+        "relevant_pages": [
+          5,
+          46,
+          47,
+          205,
+          230,
+          231,
+          232,
+          233,
+          234,
+          235,
+          236,
+          237,
+          267,
+          270
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "customer_data_breach_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 237,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Inventec_E1",
+      "company_id": "Inventec",
+      "company_name": "英業達",
+      "industry": "ems",
+      "indicator": "E1",
+      "indicator_name": "氣候變遷與溫室氣體管理",
+      "std_code": "TC-ES-110a.1",
+      "stage1": {
+        "relevant_pages": [
+          4,
+          25,
+          35,
+          37,
+          42,
+          72,
+          73,
+          74,
+          77,
+          84,
+          96,
+          104,
+          113
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scope1_tco2e": {
+          "raw_value": 8293.0,
+          "raw_unit": "公噸 CO2e",
+          "source_page": 73,
+          "_rater_values": [
+            "8293",
+            "8293",
+            "8293"
+          ],
+          "_status": "unanimous"
+        },
+        "scope2_tco2e": {
+          "raw_value": 125221.0,
+          "raw_unit": "公噸 CO2e",
+          "source_page": 73,
+          "_rater_values": [
+            "125221",
+            "125221",
+            "87002"
+          ],
+          "_status": "majority"
+        },
+        "scope3_tco2e": {
+          "raw_value": 6784092.0,
+          "raw_unit": "公噸 CO2e",
+          "source_page": 73,
+          "_rater_values": [
+            "6784092",
+            "6784092",
+            "6784092"
+          ],
+          "_status": "unanimous"
+        },
+        "pfcs_tco2e": {
+          "raw_value": 2.0,
+          "raw_unit": "公噸 CO2e",
+          "source_page": 74,
+          "_rater_values": [
+            "2",
+            "2",
+            "2"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Inventec_E2",
+      "company_id": "Inventec",
+      "company_name": "英業達",
+      "industry": "ems",
+      "indicator": "E2",
+      "indicator_name": "能源管理與再生能源",
+      "std_code": "TC-ES-130a.1",
+      "stage1": {
+        "relevant_pages": [
+          4,
+          17,
+          43,
+          75,
+          76,
+          77,
+          78,
+          113
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_energy_gj": {
+          "raw_value": 1049625.0,
+          "raw_unit": "GJ",
+          "source_page": 75,
+          "_rater_values": [
+            "1049625",
+            "1049625",
+            "1049625"
+          ],
+          "_status": "unanimous"
+        },
+        "grid_electricity_pct": {
+          "raw_value": 94.0,
+          "raw_unit": "%",
+          "source_page": 75,
+          "_rater_values": [
+            "94",
+            "94",
+            "94"
+          ],
+          "_status": "unanimous"
+        },
+        "renewable_pct": {
+          "raw_value": 28.0,
+          "raw_unit": "%",
+          "source_page": 75,
+          "_rater_values": [
+            "28",
+            "28",
+            "28"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Inventec_E3",
+      "company_id": "Inventec",
+      "company_name": "英業達",
+      "industry": "ems",
+      "indicator": "E3",
+      "indicator_name": "水資源管理",
+      "std_code": "TC-ES-140a.1",
+      "stage1": {
+        "relevant_pages": [
+          81,
+          82,
+          83,
+          162
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "total_withdrawn_1000m3": {
+          "raw_value": 1165.0,
+          "raw_unit": "千立方公尺",
+          "source_page": 162,
+          "_rater_values": [
+            "1165",
+            "1165",
+            "None"
+          ],
+          "_status": "majority"
+        },
+        "total_consumed_1000m3": {
+          "raw_value": 358.0,
+          "raw_unit": "千立方公尺",
+          "source_page": 162,
+          "_rater_values": [
+            "358",
+            "358",
+            "None"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Inventec_E4",
+      "company_id": "Inventec",
+      "company_name": "英業達",
+      "industry": "ems",
+      "indicator": "E4",
+      "indicator_name": "廢棄物管理",
+      "std_code": "TC-ES-150a.1",
+      "stage1": {
+        "relevant_pages": [
+          4,
+          85,
+          86,
+          87,
+          90,
+          112,
+          156,
+          163
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ewaste_recycled_t": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        },
+        "recycling_rate_pct": {
+          "raw_value": "not_disclosed",
+          "raw_unit": null,
+          "source_page": null,
+          "_rater_values": [
+            "None",
+            "None",
+            "None"
+          ],
+          "_status": "not_disclosed"
+        }
+      }
+    },
+    {
+      "unit_id": "Inventec_S1",
+      "company_id": "Inventec",
+      "company_name": "英業達",
+      "industry": "ems",
+      "indicator": "S1",
+      "indicator_name": "職業健康與安全",
+      "std_code": "TC-ES-320a.1",
+      "stage1": {
+        "relevant_pages": [
+          4,
+          35,
+          36,
+          37,
+          41,
+          134,
+          135,
+          136,
+          137,
+          138,
+          139,
+          140,
+          141,
+          156,
+          163,
+          164
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "ltir": {
+          "raw_value": 0.42,
+          "raw_unit": "件/百萬工時（FR）",
+          "source_page": 137,
+          "_rater_values": [
+            "0.42",
+            "0.42",
+            "None"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Inventec_S2",
+      "company_id": "Inventec",
+      "company_name": "英業達",
+      "industry": "ems",
+      "indicator": "S2",
+      "indicator_name": "人才培育與員工發展",
+      "std_code": "GRI 404-1/2/3",
+      "stage1": {
+        "relevant_pages": [
+          4,
+          35,
+          36,
+          121,
+          125,
+          135,
+          153
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "avg_training_hours": {
+          "raw_value": 134.12,
+          "raw_unit": "小時",
+          "source_page": 4,
+          "_rater_values": [
+            "134.12",
+            "134.12",
+            "134.12"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Inventec_S3",
+      "company_id": "Inventec",
+      "company_name": "英業達",
+      "industry": "ems",
+      "indicator": "S3",
+      "indicator_name": "多元平等與包容",
+      "std_code": "GRI 405-1/2",
+      "stage1": {
+        "relevant_pages": [
+          4,
+          16,
+          35,
+          36,
+          121,
+          147,
+          148,
+          149,
+          150,
+          151,
+          152,
+          153,
+          155
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "female_employee_pct": {
+          "raw_value": 46.84,
+          "raw_unit": "%",
+          "source_page": 148,
+          "_rater_values": [
+            "46.84",
+            "46.84",
+            "46.84"
+          ],
+          "_status": "unanimous"
+        },
+        "female_manager_pct": {
+          "raw_value": 31.78,
+          "raw_unit": "%",
+          "source_page": 121,
+          "_rater_values": [
+            "31.78",
+            "31.78",
+            "31.78"
+          ],
+          "_status": "unanimous"
+        },
+        "turnover_rate_pct": {
+          "raw_value": 70.985,
+          "raw_unit": "%",
+          "source_page": 151,
+          "_rater_values": [
+            "70.98",
+            "70.99",
+            "41.55"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Inventec_S4",
+      "company_id": "Inventec",
+      "company_name": "英業達",
+      "industry": "ems",
+      "indicator": "S4",
+      "indicator_name": "供應鏈永續管理",
+      "std_code": "GRI 414-1/2",
+      "stage1": {
+        "relevant_pages": [
+          4,
+          19,
+          49,
+          50,
+          51,
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          131,
+          132,
+          163
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "supplier_audit_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 55,
+          "_rater_values": [
+            "100",
+            "100",
+            "None"
+          ],
+          "_status": "majority"
+        },
+        "major_violation_count": {
+          "raw_value": 0.0,
+          "raw_unit": "家",
+          "source_page": 55,
+          "_rater_values": [
+            "0",
+            "0",
+            "None"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Inventec_G1",
+      "company_id": "Inventec",
+      "company_name": "英業達",
+      "industry": "ems",
+      "indicator": "G1",
+      "indicator_name": "董事會治理與多元性",
+      "std_code": "GRI 2-9 / 405-1",
+      "stage1": {
+        "relevant_pages": [
+          15,
+          16,
+          17,
+          35,
+          147
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "independent_director_pct": {
+          "raw_value": 33.33,
+          "raw_unit": "%",
+          "source_page": 15,
+          "_rater_values": [
+            "33.33",
+            "3",
+            "33.33"
+          ],
+          "_status": "majority"
+        },
+        "female_director_pct": {
+          "raw_value": 0.0,
+          "raw_unit": "人",
+          "source_page": 147,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    },
+    {
+      "unit_id": "Inventec_G2",
+      "company_id": "Inventec",
+      "company_name": "英業達",
+      "industry": "ems",
+      "indicator": "G2",
+      "indicator_name": "商業道德與反貪腐",
+      "std_code": "GRI 205-2/3",
+      "stage1": {
+        "relevant_pages": [
+          4,
+          18,
+          19,
+          35,
+          37,
+          42,
+          125,
+          147
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "anti_corruption_training_coverage_pct": {
+          "raw_value": 100.0,
+          "raw_unit": "%",
+          "source_page": 19,
+          "_rater_values": [
+            "100",
+            "None",
+            "100"
+          ],
+          "_status": "majority"
+        },
+        "confirmed_corruption_incident_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 19,
+          "_rater_values": [
+            "0",
+            "None",
+            "0"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Inventec_G3",
+      "company_id": "Inventec",
+      "company_name": "英業達",
+      "industry": "ems",
+      "indicator": "G3",
+      "indicator_name": "風險管理與氣候風險",
+      "std_code": "GRI 2-12 / IFRS S2",
+      "stage1": {
+        "relevant_pages": [
+          20,
+          23,
+          25,
+          66,
+          67,
+          68,
+          69,
+          70,
+          71,
+          92,
+          93,
+          94,
+          95,
+          96
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "scenario_count": {
+          "raw_value": 2.0,
+          "raw_unit": "個",
+          "source_page": 70,
+          "_rater_values": [
+            "2",
+            "2",
+            "None"
+          ],
+          "_status": "majority"
+        }
+      }
+    },
+    {
+      "unit_id": "Inventec_G4",
+      "company_id": "Inventec",
+      "company_name": "英業達",
+      "industry": "ems",
+      "indicator": "G4",
+      "indicator_name": "資訊安全與隱私保護",
+      "std_code": "GRI 418-1",
+      "stage1": {
+        "relevant_pages": [
+          4,
+          20,
+          21,
+          23,
+          24,
+          28,
+          29,
+          30,
+          31,
+          48
+        ],
+        "is_disclosed": true
+      },
+      "layer1": {
+        "customer_data_breach_count": {
+          "raw_value": 0.0,
+          "raw_unit": "件",
+          "source_page": 4,
+          "_rater_values": [
+            "0",
+            "0",
+            "0"
+          ],
+          "_status": "unanimous"
+        }
+      }
+    }
+  ],
+  "removed_fields": [
+    "E4.hazardous_product_revenue_pct",
+    "S1.occupational_disease_rate"
+  ],
+  "l1_krippendorff_alpha": 0.5571,
+  "l1_alpha_interpretation": "Moderate",
+  "l1_alpha_field_count": 360
+}

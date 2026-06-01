@@ -1,0 +1,56 @@
+[
+  {
+    "id": "G3-UMC-01",
+    "topic": "風險管理與氣候情境",
+    "indicator_code": "IFRS S2 Risk",
+    "variant_type": "method",
+    "raw_text": "在全球氣候變遷與低碳市場轉型下，聯電積極關注氣候變遷可能帶來的風險與衍生的機會，為了促使氣候相關風險及機會之資訊揭露透明化，因此我們參考 TCFD（Task Forced on Climate-related Financial Disclosures）氣候相關財務揭露建議，自主發展氣候變遷風險與機會評估工具，並 結合氣候情境資料、廠區環境特性、過去實際災損等資料，以科學化的方式量化、評估氣候風險帶來的營運衝擊，透過相關權責單位依據政策與法規（包含現今與新興法規）、市場與科技的轉變、商譽、法律（含訴訟）及實質性風險等面向分別進行風險與機會分析，發展調適減緩策略，並藉由連結永續策略藍圖，定期檢視各指標達成狀況以落實管理目的。",
+    "normalized_text": "在全球氣候變遷與低碳市場轉型下，本公司積極關注氣候變遷可能帶來的風險與衍生的機會，為促使氣候相關風險及機會之資訊揭露透明化，參考TCFD（氣候相關財務揭露建議）框架，自主發展氣候變遷風險與機會評估工具，並結合氣候情境資料、主要廠區環境特性、過去實際災損等資料，以科學化的方式量化、評估氣候風險帶來的營運衝擊。透過相關權責單位依據政策與法規（包含現今與新興法規）、市場與科技的轉變、商譽、法律（含訴訟）及實質性風險等面向分別進行風險與機會分析，發展調適減緩策略。並藉由連結永續策略藍圖，定期檢視各指標達成狀況以落實管理目的。",
+    "source_company": "UMC",
+    "source_year": 2024,
+    "source_page": 50,
+    "selection_reason": "段落完整描述氣候風險評估方法論，涵蓋TCFD框架參考、情境分析工具建置、實體與轉型風險鑑別及調適策略發展等管理行動，符合IFRS S2 Risk指標的敘事邏輯，句數達3句以上且含豐富專業術語。",
+    "normalization_actions": [
+      "公司名去識別化：聯電→本公司",
+      "廠區名去識別化：廠區環境特性→主要廠區環境特性",
+      "保留專業術語 (TCFD、實質性風險、調適減緩策略、氣候情境)",
+      "保留正式語氣動詞：積極關注、定期檢視、落實管理",
+      "移除括號內英文全稱冗餘說明，保留縮寫與中文對應"
+    ],
+    "numeric_masking_policy": "本段無精確數值，無需佔位符處理",
+    "entity_replacement_policy": "公司名→本公司；廠區名→主要廠區",
+    "quality_check": "pass",
+    "style_tags": [
+      "formal",
+      "technical",
+      "management-system"
+    ]
+  },
+  {
+    "id": "G3-UMC-02",
+    "topic": "風險管理與氣候情境",
+    "indicator_code": "IFRS S2 Risk",
+    "variant_type": "method",
+    "raw_text": "以不同情境進行氣候風險分析，包含考量國際能源署（International Energy Agency, IEA）淨零情境（Net Zero, NZE）、國際能源署宣布的承諾情境（Announced Pledges Scenario, APS）、國家自主貢獻（Nationally Determined Contribution, NDCs）、國際能源署的既定政策情境（Stated Policies Scenario, STEPS）等轉型情境及政府間氣候變化專門委員位（IPCC）之AR6 SSP1-2.6 及SSP5-8.5 等實體情境。",
+    "normalized_text": "本公司以不同情境進行氣候風險分析，涵蓋轉型風險情境與實體風險情境兩大類。轉型風險情境包含國際能源署（IEA）淨零情境（NZE）、宣布的承諾情境（APS）、國家自主貢獻情境（NDCs）及既定政策情境（STEPS）；實體風險情境則採用政府間氣候變化專門委員會（IPCC）第六次評估報告（AR6）之SSP1-2.6（預測2100年全球平均氣溫上升低於2°C）及SSP5-8.5（預測2100年全球氣溫上升超過4°C）情境。透過上述多情境框架，本公司得以系統性評估短、中、長期氣候風險對營運之潛在衝擊，並據以發展對應之調適與減緩因應對策。",
+    "source_company": "UMC",
+    "source_year": 2024,
+    "source_page": 50,
+    "selection_reason": "段落明確列舉多組氣候情境（含溫升路徑SSP1-2.6對應<2°C、SSP5-8.5對應>4°C及IEA轉型情境），涵蓋實體風險與轉型風險雙軸分析框架，專業術語密度高，符合IFRS S2 Risk情境分析要求。",
+    "normalization_actions": [
+      "公司名去識別化：聯電→本公司",
+      "保留專業術語 (SSP1-2.6、SSP5-8.5、NZE、APS、NDCs、STEPS、IPCC AR6、實體風險、轉型風險)",
+      "補充溫升數值語意說明以強化情境敘事邏輯（原文表格資訊整合入段落）",
+      "新增結尾句以完整呈現策略→措施→成效敘事結構，符合R1規則",
+      "數值2°C、4°C為情境定義參數，保留原值（非公司KPI數字）"
+    ],
+    "numeric_masking_policy": "情境定義溫升閾值（2°C、4°C）屬氣候科學標準參數，非公司特定KPI，依語意保留；無需佔位符處理",
+    "entity_replacement_policy": "公司名→本公司；廠區名稱未出現於本段",
+    "quality_check": "pass",
+    "style_tags": [
+      "formal",
+      "technical",
+      "analytical"
+    ]
+  }
+]

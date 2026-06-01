@@ -1,0 +1,57 @@
+[
+  {
+    "id": "S1-UMC-01",
+    "topic": "職業健康安全",
+    "indicator_code": "TC-SC-320a.1",
+    "variant_type": "method",
+    "raw_text": "聯電集團持續實踐「安全優先」文化，要求同仁作業不因追求效率而忽略工作安全。另外，參考國際經驗，建立適用自身之「安全氣候主動指標」， 發掘及改善不安全行為及環境。每季定期統計各廠指標績效，並以季報燈號方式， 呈現各廠安全氣候整體績效表現，預防事故發生，以持續降低失能傷害頻率（Disabling Injury Frequency Rate, FR）、失能傷害嚴重率（Disabling Injury Severity Rate, SR）。",
+    "normalized_text": "本公司持續實踐「安全優先」文化，要求工作者作業不因追求效率而忽略工作安全。另外，參考國際經驗，建立適用自身之安全氣候主動指標，發掘及改善不安全行為及環境。每季定期統計各主要廠區指標績效，並以季報燈號方式呈現各廠安全氣候整體績效表現，預防事故發生，以持續降低失能傷害頻率（Disabling Injury Frequency Rate, FR）及失能傷害嚴重率（Disabling Injury Severity Rate, SR）。",
+    "source_company": "UMC",
+    "source_year": 2024,
+    "source_page": 160,
+    "selection_reason": "段落包含安全氣候主動指標建立、季度績效追蹤等具體管理措施，並明確提及失能傷害頻率（FR）與失能傷害嚴重率（SR）等職安核心專業術語，符合敘事邏輯與術語要求。",
+    "normalization_actions": [
+      "公司名去識別化：聯電集團→本公司",
+      "移除內部品牌專案名稱引號標記，改為中性描述",
+      "廠區描述中性化：各廠→各主要廠區",
+      "保留專業術語：失能傷害頻率（FR）、失能傷害嚴重率（SR）",
+      "無精確數值，無需佔位符處理"
+    ],
+    "numeric_masking_policy": "本段無精確數值，不適用佔位符替換",
+    "entity_replacement_policy": "公司名→本公司；廠區名→主要廠區",
+    "quality_check": "pass",
+    "style_tags": [
+      "formal",
+      "technical",
+      "management-system"
+    ]
+  },
+  {
+    "id": "S1-UMC-02",
+    "topic": "職業健康安全",
+    "indicator_code": "TC-SC-320a.1",
+    "variant_type": "governance",
+    "raw_text": "聯電集團之安全衛生管理架構，係依循 ISO 45001 之管理精神，以「計劃－執行－查核－行動（Plan-Do-Check-Action）」架構建置，適用聯電集團所有工作者。所有廠區均取得ISO 45001 證書，內外部稽核涵蓋率100%。\n聯電集團以零災害為目標，致力公司在「安全優先」的文化下，維持穩健發展，確保組織競爭力。",
+    "normalized_text": "本公司之安全衛生管理架構，係依循ISO 45001之管理精神，以「計劃－執行－查核－行動（Plan-Do-Check-Action）」架構建置，適用集團所有工作者。所有主要廠區均取得ISO 45001證書，內外部稽核涵蓋率達[具體比例(%)]。本公司以零災害為目標，致力於在「安全優先」的文化下維持穩健發展，確保組織持續運作能力。",
+    "source_company": "UMC",
+    "source_year": 2024,
+    "source_page": 160,
+    "selection_reason": "段落明確描述ISO 45001管理系統架構、全廠區認證取得及稽核涵蓋率等治理層面內容，含管理系統專業術語且具敘事邏輯，符合納入條件。",
+    "normalization_actions": [
+      "公司名去識別化：聯電集團→本公司／集團",
+      "廠區描述中性化：所有廠區→所有主要廠區",
+      "數值語意佔位符化：100%→[具體比例(%)]",
+      "保留專業術語：ISO 45001、Plan-Do-Check-Action",
+      "移除行銷語句：「確保組織競爭力」改為中性表述「確保組織持續運作能力」"
+    ],
+    "numeric_masking_policy": "Semantic Placeholders [具體比例(%)]",
+    "entity_replacement_policy": "公司名→本公司；廠區名→主要廠區",
+    "quality_check": "pass",
+    "style_tags": [
+      "formal",
+      "technical",
+      "management-system",
+      "governance"
+    ]
+  }
+]
