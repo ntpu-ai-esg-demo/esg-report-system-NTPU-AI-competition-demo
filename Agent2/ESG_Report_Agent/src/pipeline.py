@@ -24,12 +24,12 @@ class ESGPipeline:
         print(" Pipeline 初始化完成！\n")
 
     def _get_facts(self, company_name: str, topic: str) -> dict:
-        """內部方法：安全地提取事實數據"""
-        if company_name not in self.fact_db:
-            raise ValueError(f"Fact Database 中找不到公司: {company_name}")
-        if topic not in self.fact_db[company_name]:
-            raise ValueError(f"公司 {company_name} 中找不到主題: {topic}")
-        return self.fact_db[company_name][topic]
+        """內部方法：安全地提取事實數據，找不到時回傳空 dict（不中斷流程）。"""
+        company_data = self.fact_db.get(company_name, {})
+        facts = company_data.get(topic, {})
+        if not facts:
+            print(f"  [警告] fact_db 中找不到 {company_name}/{topic} 的資料，將以空事實生成。")
+        return facts
 
     # ==========================================
     # One-Shot: Company-Provided Custom Style

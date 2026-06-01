@@ -22,14 +22,16 @@ class ShadowQueryAgent:
     def generate_shadow_query(self, company_name: str, topic: str) -> str:
         """
         根據公司與特定主題的事實數據，生成 1~2 句的影子查詢 (產業特徵描述)。
+        找不到 fact_db 資料時，以主題名稱生成通用描述（不中斷流程）。
         """
         # 1. 確定性檢索 (Deterministic Retrieval)：精準抽出該公司該主題的數據
-        if company_name not in self.fact_db:
-            raise ValueError(f"Fact Database 中找不到公司: {company_name}")
-        if topic not in self.fact_db[company_name]:
-            raise ValueError(f"公司 {company_name} 中找不到主題: {topic}")
-            
-        facts = self.fact_db[company_name][topic]
+        company_data = self.fact_db.get(company_name, {})
+        facts = company_data.get(topic, {})
+
+        # 無 CSV 資料時，回傳通用 shadow query（仍可驅動向量檢索）
+        if not facts:
+            print(f"  [Shadow Query] 無 fact_db 資料，使用通用描述（{topic}）")
+            return f"半導體製造業在{topic}主題下的永續管理實踐與績效揭露。"
         
         # 將 Dict 轉為排版好的 JSON 字串，方便 LLM 閱讀
         facts_str = json.dumps(facts, ensure_ascii=False, indent=2)

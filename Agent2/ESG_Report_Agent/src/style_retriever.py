@@ -41,9 +41,11 @@ class StyleRetriever:
         
         # 1. 為了提高精準度，先過濾出相同「主題」的風格範本
         candidates = [item for item in self.style_kb if item.get("topic") == topic]
-        
+
         if not candidates:
-            raise ValueError(f"Style KB 中找不到主題為 '{topic}' 的範本")
+            # topic 不在 KB 時，回傳空範本讓生成層自主發揮（不中斷流程）
+            print(f"  [Style KB] 找不到主題 '{topic}' 的範本，跳過風格檢索。")
+            return {"normalized_text": "", "source_company": "N/A"}
             
         print(f" 在 Style KB 中找到 {len(candidates)} 筆 [{topic}] 的候選範本，開始計算相似度...")
         

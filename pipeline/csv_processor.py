@@ -1,7 +1,7 @@
 """
 csv_processor.py
 解析從台灣證交所 ESG 數位平台下載的 CSV 檔，
-提取 E1（溫室氣體排放）、E2（能源管理）、E3（水管理）相關指標，
+提取 12 個 ESG 指標的數據，
 輸出兩種格式：
   1. fact_db 格式（供 Agent2 生成層使用）
   2. compliance_facts 格式（供 Agent3 合規驗證使用）
@@ -10,6 +10,22 @@ csv_processor.py
 import csv
 import io
 import re
+
+# ── 指標代碼 → 正規化 topic 名稱（與 style_kb 一致）──────────────
+INDICATOR_TOPIC = {
+    "E1": "溫室氣體排放",
+    "E2": "能源管理",
+    "E3": "水資源管理",
+    "E4": "廢棄物管理",
+    "S1": "職業健康安全",
+    "S2": "人才培育留任",
+    "S3": "多元平等共融",
+    "S4": "供應鏈勞動標準",
+    "G1": "董事會多元性",
+    "G2": "商業道德反貪腐",
+    "G3": "風險管理與氣候情境",
+    "G4": "資訊安全與隱私保護",
+}
 
 # ── TWSE CSV 議題名稱 → 指標代碼 的對應 ───────────────────────────
 TOPIC_TO_INDICATOR = {
@@ -21,13 +37,17 @@ TOPIC_TO_INDICATOR = {
     "職業健康安全": "S1",
     "人才培育":     "S2",
     "員工發展":     "S2",
+    "人才培育留任": "S2",
     "多元共融":     "S3",
     "員工多元性":   "S3",
+    "多元平等共融": "S3",
     "供應鏈管理":   "S4",
     "供應商管理":   "S4",
+    "供應鏈勞動標準": "S4",
     "董事會多元性": "G1",
     "商業道德":     "G2",
     "反貪腐":       "G2",
+    "商業道德反貪腐": "G2",
     "資訊安全":     "G4",
     "隱私保護":     "G4",
 }
@@ -204,15 +224,17 @@ def process_csv(csv_path: str, company_name: str) -> dict:
         value    = (row.get("數據") or "").strip()
 
         if topic not in TOPIC_TO_INDICATOR:
-            continue  # 只處理 E1/E2/E3 對應的主題
+            continue
+
+        indicator_code  = TOPIC_TO_INDICATOR[topic]
+        canonical_topic = INDICATOR_TOPIC[indicator_code]  # 正規化 topic，與 style_kb 一致
 
         # ── fact_db 格式（供 Agent2）──
-        if topic not in fact_db_topics:
-            fact_db_topics[topic] = {}
-        fact_db_topics[topic][ind_name] = value
+        if canonical_topic not in fact_db_topics:
+            fact_db_topics[canonical_topic] = {}
+        fact_db_topics[canonical_topic][ind_name] = value
 
         # ── compliance_facts 格式（供 Agent3）──
-        indicator_code = TOPIC_TO_INDICATOR[topic]
         sasb_code = INDICATOR_TO_SASB[indicator_code]
         sasb_field = _match_csv_to_sasb(ind_name)
         if sasb_field:
