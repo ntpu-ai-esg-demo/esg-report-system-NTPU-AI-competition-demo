@@ -1,6 +1,6 @@
 > [English](README.md)
 
-# 多智能體 ESG 報告書自動生成與合規驗證系統
+# Multi-Agent 驅動之 ESG 報告生成與合規驗證系統
 
 > 國立臺北大學 AI 競賽 Demo — 台灣，2026
 
