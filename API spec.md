@@ -1,119 +1,105 @@
-# FastAPI Backend for ESG Report System
+> [繁體中文版](API%20spec.zh-TW.md)
 
-## Context
+# API Reference — ESG Report System
 
-Frontend UX flow:
-1. **Upload** — user uploads PDF + CSV
-2. **Trigger** — "Start Generating ESG Report" button
-3. **Progress** — stage-by-stage updates from each agent, showing partial output as it is produced
-4. **Editing** — after Agent2 completes, user reviews/edits generated paragraphs before compliance check
-5. **Compliance** — user triggers Agent3 (optionally uploading an edited `.txt` file instead of in-page edits)
-6. **Results** — display generated content with compliance badges, download output files
-
-The background task must emit granular per-indicator progress (not just which agent is running) and accumulate partial results in the job store so the frontend can render them progressively.
+Base URL (development): `http://localhost:8000`  
+Frontend dev server: `http://localhost:5173` (proxies `/api/*` → `:8000`)
 
 ---
 
-## Files to Create / Modify
+## Overview
 
-### Create
+### Job state machine
+
 ```
-api/__init__.py
-api/main.py
-api/job_store.py
-api/routers/__init__.py
-api/routers/pipeline.py    ← POST /api/pipeline/run, GET /api/pipeline/status/{job_id}
-api/routers/reports.py     ← GET /api/reports/{company_id}, GET /api/reports/{company_id}/download
-api/models/__init__.py
-api/models/job.py
-api/models/report.py
+queued
+  → agent1_stage1_running   (PDF page localization)
+  → agent1_stage2_running   (content extraction per indicator)
+  → agent2_running          (de-identification + generation per metric)
+  → agent2_completed        ← frontend transitions to EditingView here
+       ↓  POST /api/pipeline/{job_id}/run-compliance
+  → agent3_running          (verification per metric)
+  → completed
+  ↘ failed  (from any stage)
+
+  User may return to editing and re-POST run-compliance:
+  completed → agent3_running → completed
 ```
 
-### Modify
-- `requirements.txt` — add `fastapi>=0.111.0`, `uvicorn[standard]>=0.29.0`, `python-multipart>=0.0.9`
-- `frontend/vite.config.js` — add dev proxy `/api → http://localhost:8000`
+### Progress mapping
+
+| Status | `progress_pct` |
+|--------|----------------|
+| `queued` | 0 |
+| `agent1_stage1_running` | 5 |
+| `agent1_stage2_running` | 15 |
+| Agent2 de-identification | 38 |
+| `agent2_running` — k of N metrics | 40 + (k−1)/N × 30 → 40–70 |
+| `agent2_completed` | 70 |
+| `agent3_running` — k of N metrics | 70 + (k−1)/N × 25 → 70–95 |
+| `completed` | 100 |
 
 ---
 
 ## Endpoints
 
 ### GET /api/health
+
 ```json
 { "status": "ok" }
 ```
 
 ---
 
-### POST /api/pipeline/run  _(Steps 1 + 2)_
+### POST /api/pipeline/run
 
-`multipart/form-data`:
+Start a new pipeline job. Accepts `multipart/form-data`.
 
-| Field | Type | Required | Default |
-|---|---|---|---|
-| `pdf_file` | UploadFile | yes | — |
-| `csv_file` | UploadFile | yes | — |
-| `company_id` | str | yes | — |
-| `company_name` | str | yes | — |
-| `model` | str | no | `"claude-sonnet-4-6"` |
+**At least one file (PDF or CSV) must be provided.** Both are optional individually.
 
-Behaviour:
-1. Validate `.pdf` / `.csv` extensions
-2. Return `409` if a job is already running
-3. **Save files to `input data/` folder** (project root `input data/{job_id}_input.pdf`, `input data/{job_id}_input.csv`)
-4. Create job, enqueue `run_pipeline_job` via `BackgroundTasks`
-5. Return `202`
+| Field | Type | Required | Default | Notes |
+|-------|------|----------|---------|-------|
+| `pdf_file` | file | No\* | — | `.pdf` extension required |
+| `csv_file` | file | No\* | — | `.csv` or `.xlsx` extension required |
+| `company_id` | string | Yes | — | Used as output file key |
+| `company_name` | string | Yes | — | Passed to all agents |
+| `model` | string | No | `claude-sonnet-4-6` | Claude model ID for Agent1 + Agent2 |
+| `indicators` | string (JSON array) | No | `["E1","E2","E3"]` | Subset of E1–E4, S1–S4, G1–G4 |
+| `example_e` | string | No | — | User-supplied Chinese paragraph for E dimension (one-shot style) |
+| `example_s` | string | No | — | User-supplied Chinese paragraph for S dimension |
+| `example_g` | string | No | — | User-supplied Chinese paragraph for G dimension |
 
-Response `202`:
+\* At least one of `pdf_file` / `csv_file` must be present.
+
+**Behavior:**
+1. Validates file extensions and indicator list.
+2. Returns `409` if a job is already running.
+3. Wipes `input data/`, `output/`, and Agent1 stage caches.
+4. Saves uploaded files to `input data/{job_id}_input.pdf` / `…_input.csv`.
+5. Enqueues `run_pipeline_job` as a background task.
+6. Returns `202`.
+
+**Response 202:**
 ```json
-{ "job_id": "uuid", "status": "queued", "message": "Pipeline started. Poll /api/pipeline/status/{job_id} for progress." }
+{
+  "job_id": "550e8400-e29b-41d4-a716-446655440000",
+  "status": "queued",
+  "message": "Pipeline started. Poll /api/pipeline/status/{job_id} for progress."
+}
 ```
 
-Errors: `400` bad file type, `409` job already running.
+**Errors:** `400` bad file type / empty indicator list / invalid JSON, `409` job already running.
 
 ---
 
-### GET /api/pipeline/status/{job_id}  _(Step 3 — poll every 3–5s)_
+### GET /api/pipeline/status/{job_id}
 
-Returns current state **plus all partial results accumulated so far**.
+Poll for current job state and all partial results accumulated so far. Call every 3 s.
 
-**State machine:**
-```
-queued
-  → agent1_stage1_running   (PDF page localization)
-  → agent1_stage2_running   (content extraction per indicator)
-  → agent2_running          (generation per SASB metric code)
-  → agent2_completed        (waiting for user to review / trigger compliance)
-       ↓  POST /api/pipeline/{job_id}/run-compliance
-  → agent3_running          (verification per SASB metric code)
-  → completed
-  ↘ failed  (from any stage)
-
-  (user may return to editing and re-POST run-compliance: completed → agent3_running → completed)
-```
-
-**`current_stage` strings** (displayed to user):
-| State | `current_stage` |
-|---|---|
-| `queued` | `"Queued — waiting to start"` |
-| `agent1_stage1_running` | `"Agent1 Stage1: Locating indicator pages in PDF"` |
-| `agent1_stage2_running` | `"Agent1 Stage2: Extracting {indicator} content (page {n})"` |
-| `agent2_running` | `"Agent2: Generating {indicator} ({metric_code}) [{k}/{total}]"` |
-| `agent2_completed` | `"等待確認生成內容"` |
-| `agent3_running` | `"Agent3: Verifying {indicator} ({metric_code}) [{k}/{total}]"` |
-| `completed` | `"Pipeline complete"` |
-| `failed` | `"Failed at: {last_stage}"` |
-
-**`progress_pct` per sub-step:**
-- queued=0, agent1_stage1=5, agent1_stage2=15
-- agent2 per indicator: 40 + (k/total)*30 (→ 40–70 as each completes)
-- agent2_completed=70 (held until user triggers compliance)
-- agent3 per verification: 70 + (k/total)*25 (→ 70–95 as each completes)
-- completed=100
-
-Response `200`:
+**Response 200:**
 ```json
 {
-  "job_id": "uuid",
+  "job_id": "550e8400-e29b-41d4-a716-446655440000",
   "status": "agent2_running",
   "current_stage": "Agent2: Generating E1 (TC-SC-110a.1) [1/4]",
   "progress_pct": 48,
@@ -123,17 +109,23 @@ Response `200`:
     "agent3": { "status": "pending", "duration_seconds": null }
   },
   "agent1_result": {
-    "page_locations": { "E1": [112, 113, 266], "E2": [...], "E3": [...] },
-    "compliance_facts": { "TC-SC-110a.1": { "scope1": 1819396.29, "unit": "t-CO2e" }, ... }
+    "page_locations": { "E1": [112, 113, 266], "E2": [88], "E3": [95] },
+    "compliance_facts": {
+      "TC-SC-110a.1": { "scope1": 1819396.29, "unit": "t-CO2e" }
+    }
   },
   "agent2_records": [
     {
       "indicator": "E1",
       "metric_code": "TC-SC-110a.1",
       "topic": "溫室氣體排放",
+      "company": "台積電",
+      "source_file": "2024年永續報告書(中)台積電2330.pdf",
       "generated_text": "...",
+      "ground_truth_facts": {},
       "shadow_query": "...",
-      "retrieved_style_source": "..."
+      "retrieved_style_source": "...",
+      "retrieved_style_text": "..."
     }
   ],
   "agent3_records": [],
@@ -143,285 +135,186 @@ Response `200`:
 }
 ```
 
-After `status == "agent2_completed"`, `agent2_records` is fully populated and the frontend transitions to the editing view. `agent3_records` will be empty until the user triggers compliance.
+**Stage status values:** `"pending"` | `"running"` | `"done"` | `"error"`
 
-After `status == "completed"`, all three result arrays are fully populated and match `pipeline_report.json`.
+**Key transitions for the frontend:**
+- `status == "agent2_completed"` → `agent2_records` is fully populated; transition to EditingView.
+- `status == "completed"` → all records populated; transition to ResultsView.
+- `status == "failed"` → `error` field contains the exception message.
 
-`stages.agent1.status` / `agent2.status` / `agent3.status` values: `"pending"` | `"running"` | `"done"` | `"error"`.
-
-Error: `404` for unknown job_id.
+**Error:** `404` unknown `job_id`.
 
 ---
 
-### POST /api/pipeline/{job_id}/run-compliance  _(user-triggered Agent3)_
+### POST /api/pipeline/{job_id}/run-compliance
 
-Accepts the user's (possibly edited) generated paragraphs and starts Agent3 in the background.
+Submit (possibly edited) Agent 2 records and start Agent 3. Can be called when `status` is `"agent2_completed"` or `"completed"` (re-run after editing).
 
 **Request body** `application/json`:
 ```json
 {
   "records": [
-    { "metric_code": "TC-SC-110a.1", "generated_text": "..." },
+    { "metric_code": "TC-SC-110a.1", "generated_text": "edited paragraph..." },
     { "metric_code": "TC-SC-110a.2", "generated_text": "..." }
   ]
 }
 ```
 
-Each entry must include `metric_code` and `generated_text`. Other fields are ignored — the server merges edits into the stored `agent2_records` by `metric_code`, preserving all other fields (indicator, topic, shadow_query, etc.).
+Each entry must include `metric_code` and `generated_text`. The server merges edits into stored `agent2_records` by `metric_code`, preserving all other fields.
 
-Behaviour:
-1. Validate job exists and `status` is `"agent2_completed"` or `"completed"` (re-run allowed); return `409` otherwise.
-2. Apply `generated_text` edits into `job["agent2_records"]` by `metric_code`.
-3. Reset Agent3 state: `agent3_records = []`, `stages.agent3 = {status:"pending", duration_seconds:null}`.
-4. Set `status = "agent3_running"`, `progress_pct = 70`, `completed_at = null`.
-5. Enqueue `run_agent3_job(job_id)` via `BackgroundTasks`.
+**Behavior:**
+1. Validates job exists and is in an editable state.
+2. Applies `generated_text` edits to stored `agent2_records`.
+3. Persists updated `output/agent2_output.json`.
+4. Resets `agent3_records` and `stages.agent3` to pending.
+5. Sets `status = "agent3_running"`, `progress_pct = 70`.
+6. Enqueues `run_agent3_job` as a background task.
 
-Response `202`:
+**Response 202:**
 ```json
-{ "job_id": "uuid", "status": "agent3_running" }
+{ "job_id": "...", "status": "agent3_running" }
 ```
 
-Errors: `404` unknown job, `409` job not in an editable state.
+**Errors:** `404` unknown job, `409` job not in editable state, `500` Agent1 output missing.
 
 ---
 
-### GET /api/reports/{company_id}  _(Step 4 — full results)_
+### GET /api/pipeline/jobs
+
+Returns the 10 most recent jobs.
+
+```json
+{ "jobs": [ { "job_id": "...", "status": "completed", "company_id": "TSMC", ... } ] }
+```
+
+---
+
+### GET /api/reports/{company_id}
 
 Reads and returns `output/pipeline_report.json`. Validates `meta.company_id` matches (case-insensitive).
 
-Errors: `404` not found, `500` malformed file.
+**Errors:** `404` file not found, `500` malformed file.
 
 ---
 
-### GET /api/reports/{company_id}/download  _(Step 4 — download)_
+### GET /api/reports/{company_id}/download
 
-Returns a ZIP of all four output files: `agent1_output.json`, `agent2_output.json`, `agent3_output.json`, `pipeline_report.json`.
+Returns a ZIP archive of all four output files:
+- `agent1_output.json`
+- `agent2_output.json`
+- `agent3_output.json`
+- `pipeline_report.json`
 
-Built in memory via `zipfile` + `io.BytesIO`, returned as `StreamingResponse` with:
-- `Content-Type: application/zip`
-- `Content-Disposition: attachment; filename="{company_id}_esg_report.zip"`
+Built in-memory via `zipfile` + `io.BytesIO`.
 
-Error: `404` if `output/pipeline_report.json` does not exist.
+```
+Content-Type: application/zip
+Content-Disposition: attachment; filename="{company_id}_esg_report.zip"
+```
+
+**Error:** `404` if `output/pipeline_report.json` does not exist.
 
 ---
 
-## Background Tasks — Granular Per-Indicator Loop
+## Pydantic Schemas
 
-Two background functions, both regular `def` (blocking — run in FastAPI's thread pool).
+### `api/models/job.py`
 
-**Instead of calling `run_agent1/2/3` from `pipeline/main.py` as black boxes**, inline the inner loops to emit progress after each sub-step. Import the low-level functions directly:
-
-```python
-# Agent1 — call stage1 and stage2 separately
-from Agent1.stage1_page_locator import run_single_pdf as s1_run, build_client
-from Agent1.stage2_content_extractor import run_single_pdf as s2_run
-from pipeline.csv_processor import process_csv
-from pipeline.main import INDICATOR_META, DEMO_INDICATORS, OUTPUT_DIR, generate_pipeline_report
-
-# Agent2 — import pipeline class directly to loop per-indicator
-from src.pipeline import ESGPipeline
-from src.config import FACT_DATA_PATH
-
-# Agent3 — import agent directly to loop per-record
-from Agent3.compliance_agent import ComplianceAgent
+```
+StageDetail         { status: str, duration_seconds: float | None }
+Agent1Result        { page_locations: dict[str, list[int]], compliance_facts: dict }
+Agent2Record        { indicator, metric_code, topic, company, source_file,
+                      generated_text, ground_truth_facts, shadow_query,
+                      retrieved_style_source, retrieved_style_text }
+Agent3Record        { indicator, metric_code, status,
+                      passed_checkpoints, failed_checkpoints,
+                      warnings, errors: list[ErrorDetail] }
+ErrorDetail         { checkpoint_id, type, message, suggestion: str | None }
+JobStatusResponse   { job_id, status, current_stage, progress_pct,
+                      stages: dict[str, StageDetail],
+                      agent1_result: Agent1Result | None,
+                      agent2_records: list[Agent2Record],
+                      agent3_records: list[Agent3Record],
+                      error: str | None, company_id,
+                      completed_at: str | None }
+JobCreatedResponse  { job_id, status: "queued", message }
 ```
 
-**`run_pipeline_job` pseudocode** (Agents 1 + 2 only; stops at `agent2_completed`):
-```python
-def run_pipeline_job(job_id, pdf_path, csv_path, company_id, company_name, model):
-  try:
-    client = build_client(model)
+### `api/models/report.py`
 
-    # --- Agent 1 Stage 1 ---
-    update_job(job_id, status="agent1_stage1_running",
-               current_stage="Agent1 Stage1: Locating indicator pages in PDF", progress_pct=5)
-    t0 = time.time()
-    s1_result = s1_run(pdf_path, company_id, company_name, "semiconductor", model, client)
-
-    # --- Agent 1 Stage 2 ---
-    update_job(job_id, status="agent1_stage2_running",
-               current_stage="Agent1 Stage2: Extracting indicator content", progress_pct=15)
-    s2_result = s2_run(pdf_path, company_id, company_name, "semiconductor", model, client,
-                       stage1_result=s1_result, target_indicators=DEMO_INDICATORS)
-    csv_data = process_csv(csv_path, company_name)
-
-    agent1_output = build_agent1_output(company_id, company_name, s1_result, s2_result, csv_data, pdf_path, csv_path)
-    # save output/agent1_output.json
-    update_job(job_id, stages_agent1_done=time.time()-t0,
-               agent1_result={"page_locations": s1_result["stage1"],
-                              "compliance_facts": csv_data["compliance_facts"]})
-
-    # Write fact_db to FACT_DATA_PATH for ESGPipeline
-    FACT_DATA_PATH.parent.mkdir(parents=True, exist_ok=True)
-    json.dump(agent1_output["fact_db"], open(FACT_DATA_PATH, "w", encoding="utf-8"), ...)
-
-    # --- Agent 2 — per-indicator loop ---
-    esg_pipeline = ESGPipeline()
-    agent2_records = []
-    all_codes = []  # flatten INDICATOR_META into ordered list of (indicator, sasb_code, topic)
-    for indicator in DEMO_INDICATORS:
-        meta = INDICATOR_META[indicator]
-        all_codes.append((indicator, meta["sasb_primary"], meta["topic"]))
-        if meta["sasb_strategy"]:
-            all_codes.append((indicator, meta["sasb_strategy"], meta["topic"]))
-    total_a2 = len(all_codes)
-
-    t1 = time.time()
-    for k, (indicator, sasb_code, topic) in enumerate(all_codes, 1):
-        update_job(job_id, status="agent2_running",
-                   current_stage=f"Agent2: Generating {indicator} ({sasb_code}) [{k}/{total_a2}]",
-                   progress_pct=40 + int((k-1)/total_a2 * 30))
-        result = esg_pipeline.run_proposed(company_name=company_name, topic=topic,
-                                           metric_code=sasb_code, source_file=agent1_output["source_pdf"])
-        record = { "indicator": indicator, "metric_code": sasb_code, "topic": topic,
-                   "company": company_name, "generated_text": result["generated_text"],
-                   "ground_truth_facts": result.get("ground_truth_facts", {}),
-                   "shadow_query": result.get("shadow_query"),
-                   "retrieved_style_source": result.get("retrieved_style_source"),
-                   "retrieved_style_text": result.get("retrieved_style_text") }
-        agent2_records.append(record)
-        append_agent2_record(job_id, record)   # job_store helper — appends to job["agent2_records"]
-
-    # save output/agent2_output.json
-    update_job(job_id, stages_agent2_done=time.time()-t1)
-
-    # Store full agent1_output internally for Agent3 re-runs (NOT exposed in JobStatusResponse)
-    update_job(job_id, agent1_output_full=agent1_output)
-    update_job(job_id, status="agent2_completed", current_stage="等待確認生成內容", progress_pct=70)
-    # Pipeline pauses here; user triggers Agent3 via POST /run-compliance
-
-  except Exception as e:
-    update_job(job_id, status="failed", error=str(e),
-               completed_at=datetime.now().isoformat())
-  finally:
-    set_active_job(None)
-```
-
-**`run_agent3_job` pseudocode** (enqueued by `POST /run-compliance`):
-```python
-def run_agent3_job(job_id):
-  try:
-    job = get_job(job_id)
-    agent2_records   = job["agent2_records"]      # contains user edits
-    agent1_output    = job["agent1_output_full"]  # stored by run_pipeline_job
-    compliance_facts = agent1_output["compliance_facts"]
-
-    compliance_agent = ComplianceAgent(str(PROJECT_ROOT / "Agent3/compliance_checklist.json"))
-    total_a3 = len(agent2_records)
-
-    t2 = time.time()
-    agent3_records = []
-    for k, record in enumerate(agent2_records, 1):
-        metric_code = record["metric_code"]
-        update_job(job_id, status="agent3_running",
-                   current_stage=f"Agent3: Verifying {record['indicator']} ({metric_code}) [{k}/{total_a3}]",
-                   progress_pct=70 + int((k-1)/total_a3 * 25))
-        gt = compliance_facts.get(metric_code, {}).copy()
-        verification = compliance_agent.run({"generated_text": record["generated_text"],
-                                             "metric_code": metric_code,
-                                             "ground_truth_data": gt, "company": record["company"]})
-        a3_record = { "indicator": record["indicator"], "metric_code": metric_code,
-                      "status": verification.get("status"),
-                      "passed_checkpoints": verification.get("passed_checkpoints", []),
-                      "failed_checkpoints": verification.get("failed_checkpoints", []),
-                      "errors": verification.get("errors", []) }
-        agent3_records.append(a3_record)
-        append_agent3_record(job_id, a3_record)
-
-    update_job(job_id, stages_agent3_done=time.time()-t2)
-
-    generate_pipeline_report(agent1_output, agent2_records, agent3_records)
-    update_job(job_id, status="completed", current_stage="Pipeline complete", progress_pct=100,
-               completed_at=datetime.now().isoformat())
-
-  except Exception as e:
-    update_job(job_id, status="failed", error=str(e),
-               completed_at=datetime.now().isoformat())
-  finally:
-    set_active_job(None)
-```
+Full mirror of `pipeline_report.json`. `passed_checkpoints` / `failed_checkpoints` naming matches `pipeline_report.json` (differs from `agent3_output.json` which uses `passed` / `failed`).
 
 ---
 
 ## Job Store (`api/job_store.py`)
 
-Internal job dict per entry:
-```python
-{
-  "job_id": str,
-  "status": str,               # state machine value
-  "current_stage": str,
-  "progress_pct": int,
-  "stages": {
-    "agent1": { "status": str, "duration_seconds": float | None },
-    "agent2": { "status": str, "duration_seconds": float | None },
-    "agent3": { "status": str, "duration_seconds": float | None },
-  },
-  "agent1_result": dict | None,      # page_locations + compliance_facts (set after agent1 done)
-  "agent1_output_full": dict | None, # full agent1_output kept for Agent3 re-runs; NOT in JobStatusResponse
-  "agent2_records": list[dict],      # appended after each indicator generates; user edits applied here
-  "agent3_records": list[dict],      # appended after each record verifies; cleared on re-run
-  "error": str | None,
-  "company_id": str,
-  "created_at": str,
-  "completed_at": str | None,
-}
-```
+In-memory dict per job. Lost on server restart (acceptable for demo).
 
-Functions:
+**Internal job fields:**
+
+| Field | Type | Notes |
+|-------|------|-------|
+| `job_id` | str | UUID |
+| `status` | str | State machine value |
+| `current_stage` | str | Human-readable stage description |
+| `progress_pct` | int | 0–100 |
+| `stages` | dict | Per-agent `{status, duration_seconds}` |
+| `agent1_result` | dict\|None | `{page_locations, compliance_facts}` — in JobStatusResponse |
+| `agent1_output_full` | dict\|None | Full Agent1 output — **not** in JobStatusResponse; kept for Agent3 re-runs |
+| `agent2_records` | list | Grows as each indicator generates; user edits applied here |
+| `agent3_records` | list | Grows as each record verifies; cleared on re-run |
+| `error` | str\|None | Exception message if `status == "failed"` |
+| `company_id` | str | |
+| `created_at` | str | ISO 8601 |
+| `completed_at` | str\|None | ISO 8601; set when `completed` or `failed` |
+
+**Functions:**
 - `create_job(job_id, company_id) -> dict`
 - `get_job(job_id) -> dict | None`
-- `update_job(job_id, **kwargs)` — merges kwargs into job dict; special keys `stages_agent1_done`, `stages_agent2_done`, `stages_agent3_done` mark stage timing
-- `append_agent2_record(job_id, record)` — appends to `agent2_records`
-- `append_agent3_record(job_id, record)` — appends to `agent3_records`
-- `set_agent2_records(job_id, records)` — replaces entire `agent2_records` list (used by run-compliance to apply bulk edits)
-- `clear_agent3_records(job_id)` — empties `agent3_records` and resets `stages.agent3` to `{status:"pending", duration_seconds:null}`
+- `update_job(job_id, **kwargs)` — merges kwargs; special keys `stages_agent1_done`, `stages_agent2_done`, `stages_agent3_done` record timing
+- `append_agent2_record(job_id, record)` — appends one record to `agent2_records`
+- `append_agent3_record(job_id, record)` — appends one record to `agent3_records`
+- `set_agent2_records(job_id, records)` — replaces entire `agent2_records` (used by run-compliance)
+- `clear_agent3_records(job_id)` — empties `agent3_records`, resets `stages.agent3` to pending
 - `list_jobs(limit=10) -> list[dict]`
 - `is_any_job_running() -> bool`
 - `set_active_job(job_id | None)`
 
 ---
 
-## Pydantic Models
+## Background Tasks
 
-### `api/models/job.py`
-```
-StageDetail:        { status: str, duration_seconds: float | None }
-Agent1Result:       { page_locations: dict[str, list[int]], compliance_facts: dict }
-Agent2Record:       { indicator, metric_code, topic, generated_text, shadow_query,
-                      retrieved_style_source, retrieved_style_text, ground_truth_facts }
-Agent3Record:       { indicator, metric_code, status, passed_checkpoints, failed_checkpoints,
-                      errors: list[ErrorDetail] }
-ErrorDetail:        { checkpoint_id, type, message, suggestion: str | None }
-JobStatusResponse:  { job_id, status, current_stage, progress_pct,
-                      stages: dict[str, StageDetail],
-                      agent1_result: Agent1Result | None,
-                      agent2_records: list[Agent2Record],
-                      agent3_records: list[Agent3Record],
-                      error: str | None, company_id, completed_at: str | None }
-JobCreatedResponse: { job_id, status: "queued", message }
-```
+Both functions are regular `def` (blocking), run in FastAPI's thread pool.
 
-### `api/models/report.py`
-Full mirror of `pipeline_report.json`. Notably `passed_checkpoints`/`failed_checkpoints` (matches `pipeline_report.json` naming, not `agent3_output.json` which uses `passed`/`failed`).
+### `run_pipeline_job` — Agents 1 + 2
 
----
+1. **Agent1 Stage 1** (if PDF provided): `stage1_page_locator.run_single_pdf()` → maps indicators to PDF pages.
+2. **Agent1 Stage 2** (if PDF provided): `stage2_content_extractor.run_single_pdf()` → extracts Layer1/Layer2 fields.
+3. **CSV processing** (if CSV provided): `pipeline.csv_processor.process_csv()` → `fact_db` + `compliance_facts`.
+4. **Merge**: `_supplement_fact_db_from_pdf()` fills `fact_db` topics that are missing from CSV using PDF Layer1 values.
+5. Saves `output/agent1_output.json`.
+6. **De-identification** (if `example_e/s/g` provided): `DeidentificationAgent.deidentify()` strips company details from user-supplied example paragraphs.
+7. **Agent2 loop** — for each `(indicator, sasb_code, topic)`:
+   - If a de-identified example exists for that dimension: `ESGPipeline.run_with_custom_style()`
+   - Otherwise: `ESGPipeline.run_proposed()`
+   - Appends record to job store immediately (frontend sees it before loop ends).
+8. Saves `output/agent2_output.json`.
+9. Sets `status = "agent2_completed"` — pipeline pauses until user triggers compliance.
 
-## `api/main.py` Key Details
+### `run_agent3_job` — Agent 3
 
-```python
-PROJECT_ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(PROJECT_ROOT))
-sys.path.insert(0, str(PROJECT_ROOT / "Agent2" / "ESG_Report_Agent"))
-```
-
-Lifespan creates `input data/` (already exists) — no mkdir needed; just ensure it at startup. CORS: `allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"]`.
-
-All routers mounted under prefix `/api`.
+1. For each record in `agent2_records` (which may contain user edits):
+   - `ComplianceAgent.run()` → `{status, passed_checkpoints, failed_checkpoints, warnings, errors}`
+   - Appends record to job store immediately.
+2. Saves `output/agent3_output.json`.
+3. Calls `pipeline.main.generate_pipeline_report()` → `output/pipeline_report.json`.
+4. Sets `status = "completed"`.
 
 ---
 
-## Vite Proxy (`frontend/vite.config.js`)
+## Frontend Integration Notes
+
+### Vite proxy (`frontend/vite.config.js`)
 
 ```javascript
 server: {
@@ -434,14 +327,25 @@ server: {
 
 No path rewrite — FastAPI routes already include `/api`.
 
----
-
-## `requirements.txt` Additions
+### Polling pattern
 
 ```
-fastapi>=0.111.0
-uvicorn[standard]>=0.29.0
-python-multipart>=0.0.9
+POST /api/pipeline/run  →  store job_id
+setInterval(3000, () => {
+  GET /api/pipeline/status/{job_id}
+  if status == 'agent2_completed' → transition to EditingView, stop poll
+  if status == 'completed'        → transition to ResultsView, stop poll
+  if status == 'failed'           → transition to ErrorView, stop poll
+})
+```
+
+### Re-run compliance
+
+After user edits paragraphs in EditingView:
+```
+POST /api/pipeline/{job_id}/run-compliance  { records: [...] }
+→ resume polling same status endpoint
+→ status 'completed' → ResultsView
 ```
 
 ---
@@ -456,20 +360,20 @@ uvicorn api.main:app --host 0.0.0.0 --port 8000 --reload
 cd frontend && npm run dev
 ```
 
----
-
-## Verification
+## Verification Checklist
 
 1. `GET /api/health` → `{ "status": "ok" }`
 2. `POST /api/pipeline/run` with TSMC PDF + CSV → `202` + `job_id`; files appear in `input data/`
-3. `GET /api/pipeline/status/{job_id}` — poll every 3s:
-   - Status progresses through all sub-states up to `agent2_completed`
+3. Poll `GET /api/pipeline/status/{job_id}` every 3 s:
+   - Status progresses through sub-states up to `agent2_completed`
    - `agent2_records` grows by one entry after each indicator generates
    - `agent3_records` is empty at `agent2_completed`
 4. `POST /api/pipeline/{job_id}/run-compliance` with edited records → `202`; status becomes `agent3_running`
 5. Poll again — `agent3_records` grows; status reaches `completed`
-6. After `status == "completed"`, `GET /api/reports/TSMC` returns full report
+6. `GET /api/reports/TSMC` returns full report
 7. `GET /api/reports/TSMC/download` → ZIP with 4 JSON files
-8. Re-running compliance: POST `/run-compliance` again from `completed` → `agent3_running` → `completed`
+8. Re-run compliance: POST `/run-compliance` again from `completed` → `agent3_running` → `completed`
 9. `GET http://localhost:8000/docs` → Swagger UI shows all endpoints
 10. From React `fetch('/api/health')` — no CORS errors, proxied correctly
+11. CSV-only run: upload CSV without PDF → Agent1 PDF steps skipped; Agent2 still generates
+12. PDF-only run: upload PDF without CSV → `compliance_facts` is empty; Agent2 uses PDF Layer1 values

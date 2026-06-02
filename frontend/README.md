@@ -1,3 +1,5 @@
+> [繁體中文版](README.zh-TW.md)
+
 # ESG Report System — Frontend
 
 React 19 + Vite 8 SPA for the NTPU AI Competition ESG Report Generation System.
@@ -48,13 +50,13 @@ final_report         ← TipTap rich-text editor, print-to-PDF export
 upload
 ```
 
-Any stage can transition to `error` on API failure. The header home button (🏠) is available on all non-upload views.
+Any stage can transition to `error` on API failure. The header home button is available on all non-upload views (via the step strip or header icon).
 
 ## Components
 
 | Component | Description |
 |---|---|
-| `UploadForm` | PDF + CSV file pickers, company name/ID fields, model selector |
+| `UploadForm` | PDF + CSV file pickers (both optional; at least one required), company name/ID fields, model selector, indicator checkboxes (E1–E4, S1–S4, G1–G4), optional example paragraph textareas per E/S/G dimension |
 | `ProgressView` | Progress bar, 3 agent status cards, live Agent 2/3 record streaming |
 | `EditingView` | Per-record textareas with read-only gate + warning banner; trigger compliance |
 | `ResultsView` | Report cards with Pass/Fail badges, compliance score, checkpoint details |
@@ -64,13 +66,13 @@ Any stage can transition to `error` on API failure. The header home button (🏠
 
 | Group | Buttons |
 |---|---|
-| Link | 🔗 insert/edit hyperlink |
-| Formatting | **B** bold · *I* italic · <u>U</u> underline · ~~S~~ strikethrough · **A** text colour |
+| Link | insert/edit hyperlink |
+| Formatting | **B** bold · *I* italic · U underline · ~~S~~ strikethrough · **A** text colour |
 | Headings | H1 · H2 · H3 |
-| Lists | ≡ bullet · 1≡ ordered |
-| Content | ❝ blockquote · 🖼 insert image (local file upload; drag corners to resize) |
-| Alignment | single dropdown icon → left / centre / right |
-| History | ↩ undo · ↪ redo |
+| Lists | bullet · ordered |
+| Content | blockquote · insert image (local file upload; drag corners to resize) |
+| Alignment | dropdown → left / centre / right |
+| History | undo · redo |
 
 **PDF export** — `window.print()` with a `@media print` stylesheet that hides all chrome and renders only the clean report content (no compliance metadata, SASB codes, or system UI).
 
@@ -99,7 +101,7 @@ frontend/
 │   └── fonts/                    NotoSansTC-Regular/Bold .woff2 (for PDF)
 ├── src/
 │   ├── App.jsx                   6-state machine + API handlers
-│   ├── App.css                   App shell — header, main, error view
+│   ├── App.css                   App shell — header, step strip, main, error view
 │   ├── index.css                 Design system tokens + global utilities
 │   ├── constants.js              Chinese label maps (STATUS_LABELS, etc.)
 │   └── components/
@@ -126,6 +128,19 @@ frontend/
 "@tiptap/extension-image":         base image node (extended with drag-resize)
 "@fontsource/noto-sans-tc":        Traditional Chinese font (CJK print support)
 ```
+
+## API Integration
+
+All requests go through the Vite proxy (`/api → http://localhost:8000`). The main flows:
+
+| Action | Request |
+|--------|---------|
+| Start pipeline | `POST /api/pipeline/run` (multipart/form-data) |
+| Poll progress | `GET /api/pipeline/status/{job_id}` every 3 s |
+| Submit edited paragraphs | `POST /api/pipeline/{job_id}/run-compliance` (JSON) |
+| Download results | `GET /api/reports/{company_id}/download` |
+
+See [../API spec.md](../API%20spec.md) for full endpoint reference.
 
 ## Production Build
 
