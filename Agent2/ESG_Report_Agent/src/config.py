@@ -23,10 +23,6 @@ SASB_CHECKLIST_PATH = DATA_DIR / "sasb_checklist.json"
 # ==========================================
 # API Key：從環境變數讀取（請在 .env 或系統環境中設定）
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "")
-GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY", "")
 
 # 生成模型
 GENERATOR_MODEL = "claude-sonnet-4-6"
-
-# 語意檢索模型：Gemini text-embedding-004（免費額度，不需下載本地模型）
-EMBEDDING_MODEL = "gemini-embedding-2"
