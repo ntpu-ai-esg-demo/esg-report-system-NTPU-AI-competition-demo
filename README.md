@@ -284,3 +284,18 @@ To deploy to **Render.com**:
 1. **Multimodal document processing (VLM)** — automate recognition of scanned utility bills, invoices, and complex tables
 2. **Extended indicators** — TNFD (nature-related) and social indicators; industry-specific logic for finance and petrochemicals
 3. **On-premise private deployment** — lightweight local model option for enterprises with ESG data security requirements
+
+---
+## Copyright Notice
+
+Copyright (c) 2026 Ting-Chi Wang, Bor-Jen Chen. All rights reserved.
+
+This repository is published under **No License (All Rights Reserved)**. The source code, documentation, and associated assets are provided solely for public viewing, portfolio demonstration, and educational review. 
+
+**Strictly prohibited actions include:**
+* Any form of copying, downloading, modification, or distribution.
+* Commercial utilization or monetization of any part of this project.
+* Utilizing this code for training, fine-tuning, or developing Artificial Intelligence (AI) models.
+
+For detailed terms, please refer to the full [LICENSE](./LICENSE) file.
+
