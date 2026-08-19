@@ -4,6 +4,8 @@
 
 全端系統，自動化撰寫並驗證企業 ESG 永續報告書。輸入公司年報 PDF 與 ESG 數據 CSV，系統自動產出符合 IFRS 規範的段落、執行規則型合規稽核，並提供瀏覽器內嵌的編輯與 PDF 匯出功能。
 
+Demo video: https://youtu.be/QBRo-tYjudw?si=dY7jPoMCba0cq4TD
+
 ---
 
 ## 背景與動機
